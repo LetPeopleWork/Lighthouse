@@ -64,7 +64,7 @@ Decided earlier, in Story #6964 (maintainer, 2026-12-27): the list of fields for
 | O23 | **The create wizard shows the placeholder and the help text of the query on every level** | Confirmed (maintainer, 2027-01-02) |
 | O24 | **B0 starts beside part A's EXAMINE**, in a worktree of its own, and U follows B0. The run holds after U; part B waits for the maintainer's word | Maintainer, 2027-01-02 |
 | O25 | **The Cycle Time Scatterplot marks the days of recurring rules too**, like the run charts. An older gap. The server works out the days of a range (new field `blackoutDays`), the chart only draws them | Maintainer, 2027-01-02 |
-| O26 | **The Cycle Times part of a unit's settings uses the organisation's word for Cycle Time** in its heading, text, buttons and messages, on every level. An older gap. The heading is singular, because the organisation names no plural | Maintainer, 2027-01-02. The singular heading is the host's choice, to show at the hold |
+| O26 | **The Cycle Times part of a unit's settings uses the organisation's word for Cycle Time** in its heading, text, buttons and messages, on every level. An older gap. The heading is singular, because the organisation names no plural. The two labels of the staleness threshold of blocked items use the word for Blocked as well: the same gap on the same page | Maintainer, 2027-01-02. The singular heading is the host's choice, to show at the hold |
 
 ## Wave: DISCUSS / Promises
 

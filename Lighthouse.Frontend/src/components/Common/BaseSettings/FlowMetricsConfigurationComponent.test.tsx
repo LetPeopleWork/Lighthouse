@@ -1207,6 +1207,25 @@ describe("FlowMetricsConfigurationComponent", () => {
 			expect(screen.getByLabelText(BLOCKED_FIELD_LABEL)).toHaveValue(9);
 		});
 
+		it("names the threshold with the organisation's word for blocked", () => {
+			termsRef.current = { [TERMINOLOGY_KEYS.BLOCKED]: "Stuck" };
+
+			render(
+				<FlowMetricsConfigurationComponent
+					settings={{ ...mockSettings, blockedStalenessThresholdDays: 9 }}
+					onSettingsChange={mockOnSettingsChange}
+					stalenessSeedDefault={5}
+				/>,
+			);
+
+			expect(
+				screen.getByLabelText("Set Stuck Work Items Staleness Threshold"),
+			).toBeChecked();
+			expect(
+				screen.getByLabelText("Stuck Work Items Staleness Threshold (days)"),
+			).toHaveValue(9);
+		});
+
 		it("seeds the blocked staleness threshold with the owner-specific default on enable", async () => {
 			const user = userEvent.setup();
 			vi.clearAllMocks();

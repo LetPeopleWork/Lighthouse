@@ -576,13 +576,13 @@ const FlowMetricsConfigurationComponent = <T extends IBaseSettings>({
 							}
 						/>
 					}
-					label={`Set Blocked ${workItemsTerm} Staleness Threshold`}
+					label={`Set ${blockedTerm} ${workItemsTerm} Staleness Threshold`}
 				/>
 			</Grid>
 			{isBlockedStalenessEnabled && (
 				<Grid size={{ xs: 12 }}>
 					<TextField
-						label={`Blocked ${workItemsTerm} Staleness Threshold (days)`}
+						label={`${blockedTerm} ${workItemsTerm} Staleness Threshold (days)`}
 						type="number"
 						fullWidth
 						margin="normal"
