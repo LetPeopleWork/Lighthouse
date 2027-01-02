@@ -1,0 +1,251 @@
+{
+"counters": {
+"E": 6,
+"F": 36,
+"P": 6,
+"S": 1
+},
+"design": {
+"paradigm": "object_oriented",
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CasesShareOneGraphQlSchemaTest.cs",
+"public_oracle": {
+"expected": "F11",
+"falsifier": "F12",
+"promises": [
+"P1",
+"P2",
+"P3",
+"P4",
+"P5",
+"P6"
+],
+"stimulus": "F10"
+},
+"records": {
+"constraints": [
+"F19"
+],
+"decisions": [
+"F13",
+"F14",
+"F15",
+"F16",
+"F17",
+"F18"
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "test-base-class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/GraphQlAtThePortTest.cs",
+"reason": "F21"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test-classes",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance",
+"reason": "F22"
+}
+],
+"not_applicable": [
+{
+"analysis": "agreement",
+"reason": "F23"
+},
+{
+"analysis": "contract_tests",
+"reason": "F24"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/GraphQlAtThePortTest.cs:386",
+"reason": "F20",
+"symbol": "TheSchemaLighthouseBuilds"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/TheSchemaIsHandedOnlyTheLogTest.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/TheSchemaLighthouseBuilds.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/GraphQlAtThePortTest.cs"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter (FullyQualifiedName~CasesShareOneGraphQlSchemaTest|FullyQualifiedName~TheSchemaIsHandedOnlyTheLogTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration"
+]
+}
+}
+},
+"expectations": {
+"rows": [
+{
+"blocking": "yes",
+"id": "E1",
+"isolated": "no",
+"lacuna": "F26",
+"promises": [
+"P1"
+],
+"text": "F25"
+},
+{
+"blocking": "yes",
+"id": "E2",
+"isolated": "no",
+"lacuna": "F28",
+"promises": [
+"P2"
+],
+"text": "F27"
+},
+{
+"blocking": "yes",
+"id": "E3",
+"isolated": "no",
+"lacuna": "F30",
+"promises": [
+"P3"
+],
+"text": "F29"
+},
+{
+"blocking": "yes",
+"id": "E4",
+"isolated": "no",
+"lacuna": "F32",
+"promises": [
+"P4"
+],
+"text": "F31"
+},
+{
+"blocking": "yes",
+"id": "E5",
+"isolated": "no",
+"lacuna": "F34",
+"promises": [
+"P5"
+],
+"text": "F33"
+},
+{
+"blocking": "yes",
+"id": "E6",
+"isolated": "no",
+"lacuna": "F36",
+"promises": [
+"P6"
+],
+"text": "F35"
+}
+]
+},
+"facts": {
+"F1": "GraphQL tests: build the schema once instead of for every test (ADO Story 7042). Measure first. Build the schema once per test class, or once per run, and share it between the cases; each case keeps a database and services of its own. A test that puts a stand-in in place of a service, or adds to the schema, still gets what it asks for, with a schema of its own where it needs one. Done when: the time per case is written down before and after; nothing carries over from one case to the next, in any order; no test was removed or weakened to save time; the GraphQL classes that were over the budget are compared from a CI run.",
+"F10": "Run the tests that ask the GraphQL schema in process, and have two cases that are alive at the same time ask in turn",
+"F11": "Both are answered by the same schema; each answers from its own database and stand-ins, a field one of them added is unknown to the other, and an unexpected error is in the log of the case it happened in only",
+"F12": "A case builds the schema again, or a case sees data, a stand-in, an added field or a log line of another case",
+"F13": "One schema per run, not per class: nothing in it belongs to a class.",
+"F14": "TheSchemaLighthouseBuilds owns the shared schema in a file of its own. Without an addition it hands out the shared one, with an addition a new one; the tests that only read the schema use it the same way.",
+"F15": "The shared schema gets a logger factory that passes each line on to the case that is asking. WhenAsked names that case in an AsyncLocal before it runs the query, because classes run in parallel.",
+"F16": "A case builds a schema of its own exactly when it passes moreSchema. Stand-ins for services never need one: each request brings the services of its case.",
+"F17": "The container of a case keeps its GraphQL registrations: it needs the data loaders, and some tests build a container from the same registrations.",
+"F18": "A rule fails when the product hands the schema any service other than ILoggerFactory, because such a service would come from the shared container unnoticed.",
+"F19": "No production code changes, and the methods a test class calls on GraphQlAtThePortTest keep their names and arguments (maintainer decisions M1 and M2).",
+"F2": "The GraphQL tests take clearly less time, and every case still stands on its own",
+"F20": "It already builds the schema from complete registrations, and CommittedGraphQlSchemaTest proves that its schema is the committed one.",
+"F21": "WhenAsked asks the shared schema; the class that builds schemas moves to its own file.",
+"F22": "52 classes use the base class and call the same methods; a prototype passed all 674 cases unchanged.",
+"F23": "No schema, wire format or stored data changes; only test code does.",
+"F24": "Everything runs inside one test assembly.",
+"F25": "Running the GraphQL test cases that add nothing to the schema builds the schema once for the whole run, not once per case.",
+"F26": "Shows only test names and outcomes, not how many times the schema was built or how long building took.",
+"F27": "Each test case starts with an empty database, its own services and its own log; results do not change with case order or with classes run in parallel.",
+"F28": "Covers only the orders and parallel runs actually executed; timing-dependent interleavings and leftovers in unexecuted cases are not seen.",
+"F29": "A test case that replaces a service with a stand-in gets that stand-in, and no other case gets it.",
+"F3": "GraphQL test cases that add nothing to the schema share one built schema for the whole test run instead of each building it",
+"F30": "Sees only the cases that were run and the stand-ins they reported; a stand-in leaking into a case not named in the run stays invisible.",
+"F31": "A test case that adds to the schema sees its addition, and no other case sees it.",
+"F32": "Sees only the additions exercised by the run; an addition that leaks into a case outside the selected fragment is not visible.",
+"F33": "Before and after the change, the same tests exist under the same names, none is removed or weakened, and no product code changes.",
+"F34": "Name comparison shows presence, not whether an assertion inside a test body was weakened, and it does not show source diffs.",
+"F35": "The schema is given no service of a test case except its log, and a check fails when that changes.",
+"F36": "Shows only whether the check passes or fails in the runs made; it cannot show that the check covers every service or that no unrun path breaks it.",
+"F4": "Each case has a database, services and a log of its own; nothing carries over from one case to another, in any order and with classes running in parallel",
+"F5": "A case that puts a stand-in in place of a service gets that stand-in, and no other case does",
+"F6": "A case that adds to the schema gets its addition, and no other case sees it",
+"F7": "The same tests, by name, run before and after, none is removed or weakened, and no product code changes",
+"F8": "The schema is handed no service of a case except the log, and a check fails when that changes",
+"F9": "The in-process GraphQL tests share one built schema, and each case still has its own database, services, stand-ins, added fields and log"
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F6"
+},
+{
+"id": "P5",
+"kind": "Outcome",
+"text": "F7"
+},
+{
+"id": "P6",
+"kind": "Outcome",
+"text": "F8"
+}
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F9",
+"promises": [
+"P1",
+"P2",
+"P3",
+"P4",
+"P5",
+"P6"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "story-7042-graphql-schema-built-once",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "S",
+"value": "F2"
+}
+}
