@@ -177,9 +177,14 @@ const rangesOf = (declarations: string): [number, number][] =>
 const theTypefacesParts = (): TypefacePart[] =>
 	Array.from(
 		readFileSync(THE_TYPEFACES_STYLES, "utf8").matchAll(
-			/\/\* quicksand-([\w-]+)-wght-normal \*\/\s*@font-face\s*\{([^}]*)\}/g,
+			/@font-face\s*\{([^}]*)\}/g,
 		),
-	).map(([, name, declarations]) => ({ name, ranges: rangesOf(declarations) }));
+	).map(([, declarations]) => ({
+		name:
+			/files\/quicksand-([\w-]+)-wght-normal\.woff2/.exec(declarations)?.[1] ??
+			"",
+		ranges: rangesOf(declarations),
+	}));
 
 const draws = (part: TypefacePart, text: string) =>
 	Array.from(text).some((letter) => {
@@ -323,7 +328,7 @@ describe("the browser's print effects, made for the app's own window", () => {
 		const fetched = theBrowserHoldsTheTypeface();
 		const parts = theTypefacesParts().map(({ name }) => name);
 		expect(parts).toEqual(
-			expect.arrayContaining(["latin", "latin-ext", "vietnamese"]),
+			expect.arrayContaining(["latin", "latin-ext", "vietnamese", "extra"]),
 		);
 
 		const answer = await forTheAppsWindow().loadFonts(THE_PRINTED_FACES);

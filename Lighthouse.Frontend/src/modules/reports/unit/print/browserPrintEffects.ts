@@ -3,10 +3,10 @@ import type { PrintEffectPort, PrintLoadOutcome } from "./usePrintOnce";
 /** A browser window with its own constructors, such as the app's or the print frame's. */
 export type PrintWindow = Window & typeof globalThis;
 
-// The typeface ships as one file per part of the alphabet, and the browser fetches only the parts that draw the text
-// it is asked about. A basic Latin, a Central European and a Vietnamese letter ask for every part, so a name in any of
-// them prints in the typeface rather than in a fallback font.
-const A_LETTER_FROM_EVERY_PART = "AĀạ";
+// The typeface ships as one file per part of its characters, and the browser fetches only the parts that draw the text
+// it is asked about. A basic Latin, a Central European and a Vietnamese letter and a symbol ask for every part, so a
+// name with any of them prints in the typeface rather than in a fallback font.
+const A_CHARACTER_FROM_EVERY_PART = "AĀạ≤";
 
 const PRINT_FRAME_TITLE = "Report PDF";
 
@@ -17,7 +17,7 @@ const loadTheFaces = async (
 	try {
 		const found = await Promise.all(
 			faces.map((face) =>
-				target.document.fonts.load(face, A_LETTER_FROM_EVERY_PART),
+				target.document.fonts.load(face, A_CHARACTER_FROM_EVERY_PART),
 			),
 		);
 		await target.document.fonts.ready;
