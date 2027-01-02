@@ -975,8 +975,8 @@ describe("PortfolioDetail - RBAC Access Tab and Write Controls Visibility", () =
 			screen.getByRole("button", { name: "System WIP Limit" }),
 		).toBeInTheDocument();
 	});
-	// Epic #5511 slice 01 / AC-01.6, portfolio half. Until this slice a refresh that broke arrived as
-	// "Completed", so the icon went back to idle and nothing on the page said the data had stopped moving.
+	// A refresh that broke must not read as "Completed": the icon would go back to idle and nothing on
+	// the page would say the data had stopped moving.
 	describe("a refresh that failed", () => {
 		let featuresCallback: ((update: IUpdateStatus) => void) | null;
 

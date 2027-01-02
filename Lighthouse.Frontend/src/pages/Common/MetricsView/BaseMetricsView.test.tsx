@@ -307,7 +307,7 @@ vi.mock(
 
 // Stubbed to expose the scope the dashboard hands down: the widget — not the
 // widget's own guess at the metrics service's shape — decides which metric
-// families to offer, so the wiring is what this seam has to prove (D8).
+// families to offer, so the wiring is what this seam has to prove.
 vi.mock("./PbcOverTimeWidget", () => ({
 	default: ({ ownerType }: { ownerType: "team" | "portfolio" }) => (
 		<div data-testid="pbc-over-time-widget">
@@ -2201,7 +2201,7 @@ describe("BaseMetricsView component", () => {
 		});
 	});
 
-	// --- Epic #4127 slice 01: the wiring between the endpoint and the dialog's risk column ---
+	// --- The wiring between the endpoint and the dialog's risk column ---
 	//
 	// What the risk means is the backend's promise and what a coach can do with the column is the
 	// dialog's; the claim here is only that the page asks the right question and hands the answer on.
@@ -2285,7 +2285,7 @@ describe("BaseMetricsView component", () => {
 		});
 
 		it("counts the at-risk items on the card a coach lands on, and lists the same ones behind it", async () => {
-			// AC-02.4 is the point of this test: the card's number and the list one click behind it
+			// The point of this test: the card's number and the list one click behind it
 			// are two readings of one answer, so they are checked together or not at all.
 			renderTeamAnswering(
 				[

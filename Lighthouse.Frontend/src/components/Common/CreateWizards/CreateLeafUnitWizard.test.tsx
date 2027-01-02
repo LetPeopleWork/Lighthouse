@@ -744,9 +744,9 @@ describe("CreateLeafUnitWizard", () => {
 		});
 	});
 
-	// Story #5610 slice 01, AC-A5. The coach meets the blank query field while CREATING a team, not
-	// while editing one — and this wizard renders its own field rather than GeneralSettingsComponent,
-	// so guidance that only reaches the settings screen never reaches them (dogfood, 2026-08-01).
+	// The coach meets the blank query field while CREATING a team, not while editing one, and this
+	// wizard renders its own field rather than GeneralSettingsComponent, so guidance that only reaches
+	// the settings screen never reaches them.
 	describe("telling a flow coach what the query field wants", () => {
 		const WORKED_EXAMPLE = "active=true^priority=1";
 
@@ -785,7 +785,7 @@ describe("CreateLeafUnitWizard", () => {
 			expect(screen.getByText(GUIDANCE)).toBeInTheDocument();
 		});
 
-		// AC-A2. The guidance rides on the schema, so a connector with nothing to explain gets no
+		// The guidance rides on the schema, so a connector with nothing to explain gets no
 		// placeholder and no empty helper row.
 		it("leaves a connector with nothing to explain exactly as it was", async () => {
 			await goToConfigureOn(mockConnections[1]);
