@@ -1,55 +1,42 @@
-import { z } from "zod";
-import { UnitLevelSchema } from "./UnitLevel";
-
 /** A type a level lists; `onBothLevels` is true when the connection maps it onto both levels, which is allowed and warned about. */
-export const MappedTypeSchema = z.object({
-	name: z.string(),
-	onBothLevels: z.boolean(),
-});
+export interface IMappedType {
+	name: string;
+	onBothLevels: boolean;
+}
 
 /**
  * One level's shared defaults. A setting the level does not offer is absent; one it offers but that is not set is null.
  */
-export const LevelDefaultsSchema = z.object({
-	parentSources: z
-		.array(
-			z.object({
-				kind: z.enum(["TrackerParent", "AdditionalField"]),
-				additionalFieldDefinitionId: z.number().int().nullish(),
-			}),
-		)
-		.nullish(),
-	estimation: z
-		.object({
-			additionalFieldDefinitionId: z.number().int().nullish(),
-			unit: z.string().nullish(),
-			useNonNumericEstimation: z.boolean().nullish(),
-			estimationCategoryValues: z.array(z.string()).nullish(),
-		})
-		.nullish(),
-	dependencyField: z.number().int().nullish(),
-	sizeEstimateField: z.number().int().nullish(),
-	featureOwnerField: z.number().int().nullish(),
-});
+export interface ILevelDefaults {
+	parentSources?:
+		| {
+				kind: "TrackerParent" | "AdditionalField";
+				additionalFieldDefinitionId?: number | null;
+		  }[]
+		| null;
+	estimation?: {
+		additionalFieldDefinitionId?: number | null;
+		unit?: string | null;
+		useNonNumericEstimation?: boolean | null;
+		estimationCategoryValues?: string[] | null;
+	} | null;
+	dependencyField?: number | null;
+	sizeEstimateField?: number | null;
+	featureOwnerField?: number | null;
+}
 
 /**
  * One level of a connection's mapping. `level` is the number of the level (1, 2); `unitCount` is how many units of
  * the level are on the connection and could read a type mapped here; `types` are in the order and spelling the level lists them.
  */
-export const MappedLevelSchema = z.object({
-	level: UnitLevelSchema,
-	unitCount: z.number().int().nonnegative(),
-	types: z.array(MappedTypeSchema),
-	defaults: LevelDefaultsSchema.optional(),
-	defaultsVersion: z.string().optional(),
-	writeBackScope: z.enum(["Team", "Portfolio"]).optional(),
-});
-
-export type IMappedType = z.infer<typeof MappedTypeSchema>;
-
-export type IMappedLevel = z.infer<typeof MappedLevelSchema>;
-
-export type ILevelDefaults = z.infer<typeof LevelDefaultsSchema>;
+export interface IMappedLevel {
+	level: number;
+	unitCount: number;
+	types: IMappedType[];
+	defaults?: ILevelDefaults;
+	defaultsVersion?: string;
+	writeBackScope?: "Team" | "Portfolio";
+}
 
 /**
  * How one connection's item types are mapped onto the levels. `version` is opaque and goes back with every write,

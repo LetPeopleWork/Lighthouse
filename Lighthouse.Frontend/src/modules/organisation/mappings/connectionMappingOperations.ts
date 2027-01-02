@@ -128,6 +128,21 @@ export const readMapping = async (
 	};
 };
 
+/** A unit as an answer names it: its `number` is the id the app knows it by. */
+export const unitFromAnswer = ({
+	level,
+	number,
+	name,
+}: {
+	level: number;
+	number: number;
+	name: string;
+}): IUnitReading => ({ level, id: number, name });
+
+/** The units the admin confirmed, as a change sends them back. */
+export const unitsAsSent = (units: readonly IUnitKey[]) =>
+	units.map(({ level, id }) => ({ level, number: id }));
+
 // Write-back is stored under these two words, and the blocks beside the levels are still asked for by them.
 const writeBackScopeOf = (level: number) =>
 	level === TEAM_LEVEL ? "Team" : "Portfolio";
@@ -139,11 +154,7 @@ export const readMappingReaders = async (
 ): Promise<IUnitReading[]> =>
 	(
 		await askGraphQl(mappingReadersQuery, { connectionId, level, type })
-	).mappingReaders.map((reader) => ({
-		level: reader.level,
-		id: reader.number,
-		name: reader.name,
-	}));
+	).mappingReaders.map(unitFromAnswer);
 
 export const readItemTypeProposals = async (
 	tracker: WorkTrackingSystemType,
@@ -179,10 +190,7 @@ export const removeItemType = async (
 		level,
 		type,
 		version,
-		confirmedUnits: confirmedUnits.map((unit) => ({
-			level: unit.level,
-			number: unit.id,
-		})),
+		confirmedUnits: unitsAsSent(confirmedUnits),
 	});
 	failWhenRefused(answered.removeItemType.refusal);
 };

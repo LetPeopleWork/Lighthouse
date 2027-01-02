@@ -3,6 +3,7 @@ import type { IUnitKey } from "../../../models/Mapping/ConnectionMapping";
 import type { IMappingCopyPreview } from "../../../models/Mapping/MappingCopyPreview";
 import { askGraphQl } from "../../../services/Api/askGraphQl";
 import { failWhenRefused } from "../refusedChange";
+import { unitFromAnswer, unitsAsSent } from "./connectionMappingOperations";
 
 const mappingCopyPreviewQuery = graphql(`
 	query MappingCopyPreview($connectionId: Int!, $from: Int!) {
@@ -79,17 +80,11 @@ export const readMappingCopyPreview = async (
 			types: types.map((type) => ({ ...type })),
 		})),
 		removed: preview.removed.map((removed) => ({ ...removed })),
-		stopReading: preview.stopReading.map(({ level, number, name, types }) => ({
-			level,
-			id: number,
-			name,
+		stopReading: preview.stopReading.map(({ types, ...unit }) => ({
+			...unitFromAnswer(unit),
 			types: [...types],
 		})),
-		leftWithNone: preview.leftWithNone.map(({ level, number, name }) => ({
-			level,
-			id: number,
-			name,
-		})),
+		leftWithNone: preview.leftWithNone.map(unitFromAnswer),
 	};
 };
 
@@ -105,10 +100,7 @@ export const copyMapping = async (
 		from: sourceConnectionId,
 		targetVersion,
 		sourceVersion,
-		confirmedUnits: confirmedUnits.map((unit) => ({
-			level: unit.level,
-			number: unit.id,
-		})),
+		confirmedUnits: unitsAsSent(confirmedUnits),
 	});
 	failWhenRefused(answered.copyMapping.refusal);
 };
