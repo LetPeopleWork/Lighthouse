@@ -39,7 +39,7 @@ Decided earlier, in Story #6964 (maintainer, 2026-12-27): the list of fields for
 
 | # | Decision | Status |
 |---|---|---|
-| O1 | Nothing changes for the user, except O2, O9, O11, O17 and O19 | Confirmed (G5 of the Epic) |
+| O1 | Nothing changes for the user, except O2, O9, O11, O17, O19 and O21 to O23 | Confirmed (G5 of the Epic) |
 | O2 | **Screens that move show a could-not-load message with Retry** where they hide a failed load today | Confirmed (maintainer, 2026-12-30) |
 | O3 | **One Story, several nwdes features**, A before B, because unit settings read levels and mappings. Two at first, four since 2027-01-01 (B0 and U) | Confirmed (maintainer, 2026-12-30) |
 | O4 | #6966 follows the git connector of Epic #6427. A short check of this design against the code comes first | Confirmed (maintainer, 2026-12-30, with the joint plan) |
@@ -59,6 +59,10 @@ Decided earlier, in Story #6964 (maintainer, 2026-12-27): the list of fields for
 | O18 | **State suggestions that cannot be loaded give one message above the three lists** (sketch B): "State suggestions couldn't be loaded. You can still type a state." with Retry. It blocks no save and keeps the states already entered; the same on every level | Confirmed (maintainer, 2027-01-01) |
 | O19 | **A refused update frees the button and says why** (sketch C), in the existing error message at the top of the page: "The update couldn't be started: <reason>", or "The update couldn't be started. Try again." without a reason. No Retry in it, and the mark for a failed update stays as it was. **After creating a unit, a refused first update still goes on to the new unit's page** and shows the message there, on every level (U-S3); today the create page of a non-leaf unit stays open although the unit exists | Confirmed (maintainer, 2027-01-01) |
 | O20 | **Removing an item type whose units cannot be loaded** (sketch D): "The Teams that read it couldn't be loaded." with Retry, in the level's own word. Remove stays greyed out until the list is there. A removal that fails keeps "Could not save. Try again." | Confirmed (maintainer, 2027-01-01) |
+| O21 | **After a save in Settings the page of a unit reads the unit again**, on every level. Today only the leaf unit's page does | Confirmed (maintainer, 2027-01-02) |
+| O22 | **Creating and editing a unit offer only the connections that fill its level**, with the existing texts when none can, on every level | Confirmed (maintainer, 2027-01-02) |
+| O23 | **The create wizard shows the placeholder and the help text of the query on every level** | Confirmed (maintainer, 2027-01-02) |
+| O24 | **B0 starts beside part A's EXAMINE**, in a worktree of its own, and U follows B0. The run holds after U; part B waits for the maintainer's word | Maintainer, 2027-01-02 |
 
 ## Wave: DISCUSS / Promises
 
@@ -350,9 +354,9 @@ Frontend only; the REST calls stay as they are. It does not wait for A or B0, an
 
 | Slice | Delivers | Promises | Sketches and decisions | Rigor (accepted 2027-01-01) |
 |---|---|---|---|---|
-| **U-S1** | One page for a unit on any level, in place of `LeafUnitDetail` and `UpperUnitOnItsLevel` | U1, U2 | A, O15, O17; C and O19 for the update button | `standard` |
+| **U-S1** | One page for a unit on any level, in place of `LeafUnitDetail` and `UpperUnitOnItsLevel` | U1, U2 | A, O15, O17, O21; C and O19 for the update button | `standard` |
 | **U-S2** | One settings form, in place of `ModifyTeamSettings` and `ModifyUpperUnitSettings`. Same sections in the same order; some show only on the levels that have them | U3 | none | `thorough`, because of autosave |
-| **U-S3** | One create wizard and one page to create, copy and edit | U4 | C and O19 after creating; O16 in the wizard | `standard` |
+| **U-S3** | One create wizard and one page to create, copy and edit | U4 | C and O19 after creating; O16, O22 and O23 in the wizard | `standard` |
 
 **What differs per level today and stays**, each with a test on the one page or form:
 
@@ -365,7 +369,7 @@ Frontend only; the REST calls stay as they are. It does not wait for A or B0, an
   and asks for new forecasts of the non-leaf unit.
 - What blocks autosave, and the query fields a tracker asks for.
 
-**What differs without a reason and becomes the same** (host proposals, 2027-01-01; the maintainer sees them at the hold before part U):
+**What differs without a reason and becomes the same** (accepted by the maintainer, 2027-01-02: O21 to O23):
 
 - After a save in Settings the page reads the unit again, on every level. Today only the leaf unit's page does.
 - Create and edit offer only the connections that fill the level, with the existing texts when none can. Today the leaf unit's edit page
@@ -523,6 +527,8 @@ Found by the architect while recording part A. None changes what a user sees.
 | H9 | nWave's review rule lets a crafter add no unit test beyond the approved ones, while our test rules want the rules of a deleted host test proven by a cheap one | Our test rules win. A reviewer judges such a test by whether it can fail and repeats nothing. The review of A-S1 stays recorded as rejected on this one point; its other findings are fixed or withdrawn |
 | H10 | The design names no arguments for the blackout changes of A-S2 | `createBlackoutPeriod`, `editBlackoutPeriod`, `deleteBlackoutPeriod` and the same three for `RecurringBlackoutRule`, with flat arguments. Dates are `LocalDate`, weekdays an enum. The period dialog keeps its fixed sentence and the rule dialog the server's, as today |
 | H11 | The REST refusal without Premium of the six blackout changes is proven today only by host tests that are to go | Before the crafter of A-S2 deletes those host rows, one cheap row per change in `BlackoutPeriodsControllerTest` and `RecurringBlackoutRulesControllerTest` pins both guards on the action (system admin, Premium), the way `LevelsControllerTest` does; the reads stay without the Premium guard, pinned the same way. Every status and sentence of the lifecycle host rows that go is first proven by a controller or service test. The guards' own answer stays proven by `LicenseGuardAttributeTest` and `LicenseGuardAttributeRefusalTest`. The slice review checks this. |
+| H12 | The wizard that creates a **connection** decides its item types step from the tracker's name (`hasItemTypesStage`), while O16 wants the server to say it. No answer of the server exists before the connection does, and the server counts CSV among the trackers with item types, so following it would add a step for CSV (against O1) | A-S4 leaves the wizard as it is. **Open for the maintainer**: keep it, or let the server say per tracker whether the step is shown |
+| H13 | A Kanban as Code connection refuses an item type with "Linear does not use types; nothing to map." | Kept word for word in A-S4 (O1). **Open for the maintainer**: a sentence that names no tracker |
 
 ## Before DELIVER
 
