@@ -160,7 +160,7 @@ type Query {
   itemTypeProposals(tracker: Tracker!): [ProposedLevel!]!
   connectionMapping(connectionId: Int!): ConnectionMapping!          # any signed-in user: levels, types, defaults, version
   mappingReaders(connectionId: Int!, level: Int!, type: String!): [UnitReading!]!  # System Admin
-  mappingCopyPreview(connectionId: Int!, from: Int!): CopyPreviewPayload!           # System Admin
+  mappingCopyPreview(connectionId: Int!, from: Int!): MappingCopyPreviewPayload!    # System Admin
   units(level: Int!): [UnitSummary!]!  stateSuggestions(level: Int!): StateSuggestions!
 }
 type Unit { summary: UnitSummary!  settings: UnitSettings!  forecastFilterFields: [RuleField!] }
