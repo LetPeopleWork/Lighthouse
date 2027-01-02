@@ -67,7 +67,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
 
             public ILogger CreateLogger(string categoryName) => new PassedOn(Asking, categoryName);
 
-            public void AddProvider(ILoggerProvider provider) => throw new NotSupportedException("The shared schema writes to the log of whoever asks, and has no provider of its own.");
+            public void AddProvider(ILoggerProvider provider) => throw new NotSupportedException("WHAT: a log provider was added to the shared schema. WHY: it writes to the log of the scenario that asks and has no provider of its own. HOW: add the provider to the services of the scenario, in the standIns of GivenAccessRulesAreOn.");
 
             public void Dispose()
             {
