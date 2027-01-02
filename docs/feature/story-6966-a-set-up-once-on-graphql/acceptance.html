@@ -1735,10 +1735,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P6</p>
 
-<pre><code>Someone signed in without a role asks for the mapping of a filled connection on three levels and of an untouched connection of each tracker
+<pre><code>Someone signed in without a role asks for the mapping of a filled connection with a unit and three different default fields, on three levels, and of an untouched connection of each tracker
 </code></pre>
 
-<pre><code>The same types, unit counts, versions, offered settings and defaults as the REST answer, and whether the tracker uses item types
+<pre><code>The same types, unit counts (one of them above zero), versions, offered settings and defaults as the REST answer, each field in its own place, and whether the tracker uses item types
 </code></pre>
 
 <pre><code>Everybody sees how a connection is mapped
@@ -1763,13 +1763,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P6</p>
 
-<pre><code>The mapping, or the units that read a type, are asked for a connection that does not exist
+<pre><code>The mapping, or the units that read a type, are asked for a connection that does not exist, and the units are asked for a level that does not exist
 </code></pre>
 
-<pre><code>An error with the code for not found
+<pre><code>An error with the code for not found; for the level it names the level in today&#x27;s words, without the REST address
 </code></pre>
 
-<pre><code>The page does not show an empty mapping for a deleted connection
+<pre><code>The page does not show an empty mapping, or nobody reading a type, for something that is gone
 </code></pre>
 
 <h5>Disposition</h5>
@@ -1780,7 +1780,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/ItemTypesAndLevelDefaultsOverGraphQlTest.cs</p>
 
-<pre><code>a missing level is answered as an ordinary error with another text
+<pre><code>the words for a missing connection change
 </code></pre>
 
 <h6>Obligations</h6>
@@ -1903,7 +1903,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P6</p>
 
-<pre><code>A type is added or removed on a missing connection, a missing level, without a name, twice, where it is not listed, on a connection to cards, above the reach of the tracker, with an older version, or with other units than the ones found
+<pre><code>A type is added or removed on a missing connection, a missing level, without a name, twice, where it is not listed, on a connection to cards, above the reach of the tracker, with an older version, or with other units than the ones found; a removal with the right units but an older version too
 </code></pre>
 
 <pre><code>Each is refused with its reason and today&#x27;s sentence, without the REST address, and nothing is stored
@@ -1931,13 +1931,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P7</p>
 
-<pre><code>A System Admin saves defaults that leave some settings out and send others empty, and saves the first defaults of an untouched level
+<pre><code>A System Admin saves defaults that leave some settings out and send others empty, then moves size, owner and dependency to three different fields, then sends size and owner empty, and saves the first defaults of an untouched level
 </code></pre>
 
-<pre><code>Left-out settings stay, empty ones are cleared, the estimation keeps its four parts
+<pre><code>Left-out settings stay, empty ones are cleared, each field is read back in its own place, the estimation keeps its four parts
 </code></pre>
 
-<pre><code>Editing one setting never loses another
+<pre><code>Editing one setting never loses or swaps another
 </code></pre>
 
 <h5>Disposition</h5>

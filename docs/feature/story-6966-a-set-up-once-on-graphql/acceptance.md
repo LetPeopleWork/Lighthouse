@@ -1802,11 +1802,11 @@ the fields are not built yet; the level rows see that
 P6
 
 ```text
-Someone signed in without a role asks for the mapping of a filled connection on three levels and of an untouched connection of each tracker
+Someone signed in without a role asks for the mapping of a filled connection with a unit and three different default fields, on three levels, and of an untouched connection of each tracker
 ```
 
 ```text
-The same types, unit counts, versions, offered settings and defaults as the REST answer, and whether the tracker uses item types
+The same types, unit counts (one of them above zero), versions, offered settings and defaults as the REST answer, each field in its own place, and whether the tracker uses item types
 ```
 
 ```text
@@ -1834,15 +1834,15 @@ None.
 P6
 
 ```text
-The mapping, or the units that read a type, are asked for a connection that does not exist
+The mapping, or the units that read a type, are asked for a connection that does not exist, and the units are asked for a level that does not exist
 ```
 
 ```text
-An error with the code for not found
+An error with the code for not found; for the level it names the level in today's words, without the REST address
 ```
 
 ```text
-The page does not show an empty mapping for a deleted connection
+The page does not show an empty mapping, or nobody reading a type, for something that is gone
 ```
 
 ##### Disposition
@@ -1854,7 +1854,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOv
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/ItemTypesAndLevelDefaultsOverGraphQlTest\.cs
 
 ```text
-a missing level is answered as an ordinary error with another text
+the words for a missing connection change
 ```
 
 ###### Obligations
@@ -1994,7 +1994,7 @@ None.
 P6
 
 ```text
-A type is added or removed on a missing connection, a missing level, without a name, twice, where it is not listed, on a connection to cards, above the reach of the tracker, with an older version, or with other units than the ones found
+A type is added or removed on a missing connection, a missing level, without a name, twice, where it is not listed, on a connection to cards, above the reach of the tracker, with an older version, or with other units than the ones found; a removal with the right units but an older version too
 ```
 
 ```text
@@ -2026,15 +2026,15 @@ None.
 P7
 
 ```text
-A System Admin saves defaults that leave some settings out and send others empty, and saves the first defaults of an untouched level
+A System Admin saves defaults that leave some settings out and send others empty, then moves size, owner and dependency to three different fields, then sends size and owner empty, and saves the first defaults of an untouched level
 ```
 
 ```text
-Left-out settings stay, empty ones are cleared, the estimation keeps its four parts
+Left-out settings stay, empty ones are cleared, each field is read back in its own place, the estimation keeps its four parts
 ```
 
 ```text
-Editing one setting never loses another
+Editing one setting never loses or swaps another
 ```
 
 ##### Disposition

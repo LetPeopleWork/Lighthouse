@@ -830,8 +830,8 @@
 "test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/ItemTypesAndLevelDefaultsOverGraphQlTest.cs",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/ItemTypesAndLevelDefaultsOverGraphQlTest.cs"
 },
-"expected": "F383",
-"stimulus": "F382",
+"expected": "F477",
+"stimulus": "F476",
 "user_result": "F384"
 },
 {
@@ -840,13 +840,13 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F389",
+"still_passes_if": "F481",
 "test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/ItemTypesAndLevelDefaultsOverGraphQlTest.cs",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/ItemTypesAndLevelDefaultsOverGraphQlTest.cs"
 },
-"expected": "F387",
-"stimulus": "F386",
-"user_result": "F388"
+"expected": "F479",
+"stimulus": "F478",
+"user_result": "F480"
 },
 {
 "covers": [
@@ -915,7 +915,7 @@
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/ItemTypesAndLevelDefaultsOverGraphQlTest.cs"
 },
 "expected": "F406",
-"stimulus": "F405",
+"stimulus": "F482",
 "user_result": "F407"
 },
 {
@@ -928,9 +928,9 @@
 "test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/ItemTypesAndLevelDefaultsOverGraphQlTest.cs",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/ItemTypesAndLevelDefaultsOverGraphQlTest.cs"
 },
-"expected": "F410",
-"stimulus": "F409",
-"user_result": "F411"
+"expected": "F484",
+"stimulus": "F483",
+"user_result": "F485"
 },
 {
 "covers": [
@@ -1199,7 +1199,7 @@
 "C": 1,
 "D": 15,
 "E": 16,
-"F": 475,
+"F": 485,
 "K": 5,
 "P": 9,
 "S": 5,
@@ -8682,14 +8682,8 @@
 "F38": "OrganisationSetup stores",
 "F380": "the fields are not built yet; the level rows see that",
 "F381": "Byte for byte equal, every field says how it checks access, no Team or Portfolio named",
-"F382": "Someone signed in without a role asks for the mapping of a filled connection on three levels and of an untouched connection of each tracker",
-"F383": "The same types, unit counts, versions, offered settings and defaults as the REST answer, and whether the tracker uses item types",
 "F384": "Everybody sees how a connection is mapped",
 "F385": "the order of the offered settings differs",
-"F386": "The mapping, or the units that read a type, are asked for a connection that does not exist",
-"F387": "An error with the code for not found",
-"F388": "The page does not show an empty mapping for a deleted connection",
-"F389": "a missing level is answered as an ordinary error with another text",
 "F39": "Licensing Contracts ILicenseService",
 "F390": "Someone signed in without a role asks which types each tracker proposes",
 "F391": "The same levels and types as the REST answer for every tracker",
@@ -8708,14 +8702,10 @@
 "F402": "The first choice is stored, the second is refused as changed meanwhile",
 "F403": "Types an admin stored are never replaced by a second start",
 "F404": "a blank type in the start list is refused with other words",
-"F405": "A type is added or removed on a missing connection, a missing level, without a name, twice, where it is not listed, on a connection to cards, above the reach of the tracker, with an older version, or with other units than the ones found",
 "F406": "Each is refused with its reason and today's sentence, without the REST address, and nothing is stored",
 "F407": "The admin reads what to do, and a change by someone else is never overwritten",
 "F408": "a refusal nobody named in this row changes its words",
-"F409": "A System Admin saves defaults that leave some settings out and send others empty, and saves the first defaults of an untouched level",
 "F41": "A caller lacks the right",
-"F410": "Left-out settings stay, empty ones are cleared, the estimation keeps its four parts",
-"F411": "Editing one setting never loses another",
 "F412": "the units that follow are told twice",
 "F413": "A System Admin changes the parent sources and chooses to update now or only to save",
 "F414": "The units that follow are told to update only when that was chosen",
@@ -8786,7 +8776,17 @@
 "F473": "They are the same, every field says how it checks access, and no name speaks of Teams or Portfolios",
 "F474": "The app asks for what the server answers, on any level",
 "F475": "a field of this slice is missing from both; the other rows of this slice see that",
+"F476": "Someone signed in without a role asks for the mapping of a filled connection with a unit and three different default fields, on three levels, and of an untouched connection of each tracker",
+"F477": "The same types, unit counts (one of them above zero), versions, offered settings and defaults as the REST answer, each field in its own place, and whether the tracker uses item types",
+"F478": "The mapping, or the units that read a type, are asked for a connection that does not exist, and the units are asked for a level that does not exist",
+"F479": "An error with the code for not found; for the level it names the level in today's words, without the REST address",
 "F48": "The screen's could-not-load look with Retry, or built-in words",
+"F480": "The page does not show an empty mapping, or nobody reading a type, for something that is gone",
+"F481": "the words for a missing connection change",
+"F482": "A type is added or removed on a missing connection, a missing level, without a name, twice, where it is not listed, on a connection to cards, above the reach of the tracker, with an older version, or with other units than the ones found; a removal with the right units but an older version too",
+"F483": "A System Admin saves defaults that leave some settings out and send others empty, then moves size, owner and dependency to three different fields, then sends size and owner empty, and saves the first defaults of an untouched level",
+"F484": "Left-out settings stay, empty ones are cleared, each field is read back in its own place, the estimation keeps its four parts",
+"F485": "Editing one setting never loses or swaps another",
 "F49": "The payload of a GraphQL query or mutation: values, or a refusal with reason and sentence",
 "F5": "Blackout days and recurring rules can be read by everyone signed in, and changed under today's rules. Forecasts and charts react as before",
 "F50": "Which store method ran, and the order of writes",

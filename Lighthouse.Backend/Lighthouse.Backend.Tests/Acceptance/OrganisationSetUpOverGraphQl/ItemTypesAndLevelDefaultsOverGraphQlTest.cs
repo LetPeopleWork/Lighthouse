@@ -59,14 +59,17 @@ namespace Lighthouse.Backend.Tests.Acceptance.OrganisationSetUpOverGraphQl
         {
             await GivenThreeLevels();
             var filled = await GivenAConnectionWithEveryDefault();
+            var (withAUnit, _) = await GivenAUnitThatReads("User Story");
             var untouched = new List<int>();
             foreach (var tracker in Enum.GetValues<WorkTrackingSystems>())
             {
                 untouched.Add(await GivenAConnection(tracker));
             }
 
+            Assert.That((await LevelOf(withAUnit, 1)).UnitCount, Is.GreaterThan(0), "Setting up the scenario: one of the compared connections has a unit.");
+
             var answers = new Dictionary<int, JsonNode>();
-            foreach (var connection in untouched.Prepend(filled))
+            foreach (var connection in untouched.Prepend(withAUnit).Prepend(filled))
             {
                 answers[connection] = Data(await WhenAsked(Ines, MappingOf(connection)), "connectionMapping");
             }
@@ -83,14 +86,20 @@ namespace Lighthouse.Backend.Tests.Acceptance.OrganisationSetUpOverGraphQl
         }
 
         [Test]
-        public async Task A_connection_there_is_not_is_an_error_that_says_so()
+        public async Task A_connection_or_a_level_there_is_not_is_an_error_that_says_so()
         {
             await GivenThreeLevels();
+            var connection = await GivenAConnection(WorkTrackingSystems.Jira);
 
             var mapping = await WhenAsked(Ines, MappingOf(NoSuchConnection));
             var readers = await WhenAsked(Alex, ReadersOf(NoSuchConnection, 1, "Bug"));
+            var ofNoLevel = await WhenAsked(Alex, ReadersOf(connection, 9, "Bug"));
 
-            Assert.That(new[] { CodeIn(mapping), CodeIn(readers) }, Is.All.EqualTo("not-found"), $"WHAT: a missing connection is not said to be missing. WHY: the page must not show an empty mapping for it. HOW: fail the read with this code. {mapping} {readers}");
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(new[] { CodeIn(mapping), CodeIn(readers), CodeIn(ofNoLevel) }, Is.All.EqualTo("not-found"), $"WHAT: something missing is not said to be missing. WHY: the page must not show an empty mapping, or that nobody reads the type. HOW: fail the read with this code. {mapping} {readers} {ofNoLevel}");
+                Assert.That(MessageIn(ofNoLevel), Does.StartWith("There is no level 9, so nothing on it was read or changed.").And.Not.Contain("api/latest"), "WHAT: the missing level is not named in today's words, without the REST address. WHY: that address is going. HOW: say to read the levels, not where.");
+            }
         }
 
         [Test]
@@ -201,6 +210,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OrganisationSetUpOverGraphQl
                 ("addItemType", Add(serviceNow, 2, "Epic", await VersionOf(serviceNow)), "NOT_ACCEPTED: ServiceNow fills the levels up to the Team level only, so this level takes no item types from this connection and nothing was changed. Map types on the Team level or a level below it, and read this level through a connection to a tracker that fills it."),
                 ("addItemType", Add(jira, 1, "Bug", "an older version"), ChangedMeanwhile),
                 ("removeItemType", Remove(jira, 1, "Story", version, new UnitId(LevelId.Team, 77)), ChangedMeanwhile),
+                ("removeItemType", Remove(jira, 1, "Story", "an older version"), ChangedMeanwhile),
             ];
             var answered = new List<string>();
             foreach (var (change, question, _) in refused)
@@ -225,16 +235,23 @@ namespace Lighthouse.Backend.Tests.Acceptance.OrganisationSetUpOverGraphQl
         {
             await GivenThreeLevels();
             var connection = await GivenAConnectionWithEveryDefault();
-            var field = Read(context => context.Set<AdditionalFieldDefinition>().OrderBy(one => one.Id).First().Id);
+            var (points, depends, size, owner) = (FieldNamed("Story Points"), FieldNamed("Depends On"), FieldNamed("Feature Size"), FieldNamed("Owning Unit"));
 
-            var saved = await WhenAsked(Alex, SaveDefaults(connection, 2, await DefaultsVersionOf(connection, 2), "dependencyField: null, estimation: null, parentSources: [{ kind: ADDITIONAL_FIELD, additionalFieldId: " + field + " }, { kind: TRACKER_PARENT }]"));
+            var saved = await WhenAsked(Alex, SaveDefaults(connection, 2, await DefaultsVersionOf(connection, 2), $"dependencyField: null, estimation: null, parentSources: [{{ kind: ADDITIONAL_FIELD, additionalFieldId: {points} }}, {{ kind: TRACKER_PARENT }}]"));
+            var afterSaved = await DefaultsOn(connection, 2);
+            var moved = await WhenAsked(Alex, SaveDefaults(connection, 2, await DefaultsVersionOf(connection, 2), $"dependencyField: {size}, sizeEstimateField: {owner}, featureOwnerField: {depends}"));
+            var afterMoved = await DefaultsOn(connection, 2);
+            var cleared = await WhenAsked(Alex, SaveDefaults(connection, 2, await DefaultsVersionOf(connection, 2), "sizeEstimateField: null, featureOwnerField: null"));
+            var afterCleared = await DefaultsOn(connection, 2);
             var untouched = await GivenAConnection(WorkTrackingSystems.Jira);
             var first = await WhenAsked(Alex, SaveDefaults(untouched, 1, null, $"estimation: {{ additionalFieldId: {await GivenAField(untouched)}, unit: \"days\", useNonNumericEstimation: true, estimationCategoryValues: [\"S\", \"M\"] }}"));
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(RefusalIn(saved, "saveLevelDefaults"), Is.EqualTo("none"));
-                Assert.That(await DefaultsOn(connection, 2), Is.EqualTo($"parents [{field}, own]; estimation none; dependency none; size {field}; owner {field}"), "WHAT: a setting that was left out changed, or one sent as null was kept. WHY: a page sends only the setting it edits. HOW: tell a missing setting from one sent as null.");
+                Assert.That(new[] { saved, moved, cleared }.Select(answer => RefusalIn(answer, "saveLevelDefaults")), Is.All.EqualTo("none"));
+                Assert.That(afterSaved, Is.EqualTo($"parents [{points}, own]; estimation none; dependency none; size {size}; owner {owner}"), "WHAT: a setting that was left out changed, or one sent as null was kept. WHY: a page sends only the setting it edits. HOW: tell a missing setting from one sent as null.");
+                Assert.That(afterMoved, Is.EqualTo($"parents [{points}, own]; estimation none; dependency {size}; size {owner}; owner {depends}"), "WHAT: a field was not stored for the setting it was sent for. WHY: each setting reads a field of its own. HOW: pass each of the three on to its own setting.");
+                Assert.That(afterCleared, Is.EqualTo($"parents [{points}, own]; estimation none; dependency {size}; size none; owner none"), "WHAT: the size or the owner sent as null was kept, or the dependency left out was lost. WHY: null clears and leaving out keeps, for every setting. HOW: tell the two apart for each.");
                 Assert.That(RefusalIn(first, "saveLevelDefaults"), Is.EqualTo("none"), "WHAT: the first save on a level was refused. WHY: nothing is stored there, so there is no version to name. HOW: take a missing version as nothing stored.");
                 Assert.That(await DefaultsOn(untouched, 1), Does.Contain("days, categories S/M"), "WHAT: a part of the estimation was lost. WHY: its parts belong together. HOW: pass on all four.");
             }
@@ -361,9 +378,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.OrganisationSetUpOverGraphQl
             return connection.Id;
         }
 
-        private async Task<int> GivenAField(int connection)
+        private async Task<int> GivenAField(int connection, string name = "Story Points")
         {
-            var field = new AdditionalFieldDefinition { DisplayName = "Story Points", Reference = "customfield_1" };
+            var field = new AdditionalFieldDefinition { DisplayName = name, Reference = name };
             await Seed(context => context.WorkTrackingSystemConnections.Include(one => one.AdditionalFieldDefinitions).Single(one => one.Id == connection).AdditionalFieldDefinitions.Add(field));
             return field.Id;
         }
@@ -381,13 +398,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.OrganisationSetUpOverGraphQl
         {
             var connection = await GivenAConnection(WorkTrackingSystems.Jira);
             var field = await GivenAField(connection);
+            var (depends, size, owner) = (await GivenAField(connection, "Depends On"), await GivenAField(connection, "Feature Size"), await GivenAField(connection, "Owning Unit"));
             await GivenTypes(connection, ["Story", "Bug"], ["Epic", "Bug"], ["Initiative"]);
             var parents = ParentSources.Of([ParentSourceEntry.Field(field), ParentSourceEntry.TrackerParent]).List!;
             await Seed(context =>
             {
                 var stored = context.WorkTrackingSystemConnections.Include(one => one.AdditionalFieldDefinitions).Single(one => one.Id == connection);
                 stored.SetDefaultsOn(LevelId.Team, new Lighthouse.Backend.Models.LevelDefaults(parents, new EstimationBundle(field, "points", false, []), null, null, null));
-                stored.SetDefaultsOn(LevelId.Portfolio, new Lighthouse.Backend.Models.LevelDefaults(null, new EstimationBundle(field, "size", true, ["S", "M", "L"]), field, field, field));
+                stored.SetDefaultsOn(LevelId.Portfolio, new Lighthouse.Backend.Models.LevelDefaults(null, new EstimationBundle(field, "size", true, ["S", "M", "L"]), depends, size, owner));
                 stored.SetDefaultsOn(LevelId.FromNumber(3), new Lighthouse.Backend.Models.LevelDefaults(parents, new EstimationBundle(field, "weeks", false, []), null, null, null));
             });
             return connection;
@@ -448,6 +466,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.OrganisationSetUpOverGraphQl
 
         private static string CodeIn(string answer)
             => JsonNode.Parse(answer)?["errors"]?[0]?["extensions"]?["code"]?.GetValue<string>() ?? "no code";
+
+        private static string MessageIn(string answer)
+            => JsonNode.Parse(answer)?["errors"]?[0]?["message"]?.GetValue<string>() ?? "no error";
 
         private static string InTheSchema(string name) => JsonNamingPolicy.SnakeCaseUpper.ConvertName(name);
 
@@ -539,6 +560,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OrganisationSetUpOverGraphQl
                 },
                 AsTheApiReads);
         }
+
+        private int FieldNamed(string name) => Read(context => context.Set<AdditionalFieldDefinition>().Single(field => field.DisplayName == name).Id);
 
         private T Read<T>(Func<LighthouseAppContext, T> step)
         {
