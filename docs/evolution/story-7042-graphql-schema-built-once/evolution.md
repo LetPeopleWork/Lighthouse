@@ -21,7 +21,22 @@ ADO Story 7042. Delivered 2027-01-02 in one slice on the nwdes route. Only test 
 After a rebase onto Story 6966 (14 commits), 899 GraphQL and schema tests passed, its new ones included.
 
 Less other work ran on the machine during the last run of the 52 classes, so part of that gain is not from the change.
-The comparison of the six classes over their time budget comes from the first CI run after the push.
+
+In CI, summed seconds per class, budget 34 s (run 53201434614 before, run 53275120020 after):
+
+| Class | Before | After |
+|---|---|---|
+| `BacktestAndRealityCheckOverGraphQlTest` | 67.2 s | 28.8 s |
+| `LevelsOverGraphQlTest` | 48.3 s | 11.4 s |
+| `BlackoutCalendarOverGraphQlTest` | 43.8 s | 2.6 s |
+| `MetricsReportsOverGraphQlTest` | 38.5 s | 4.5 s |
+| `WordsSwitchesAndFreshnessOverGraphQlTest` | 37.6 s | 7.3 s |
+| `ChangingAMetricsReportOverGraphQlTest` | 36.1 s | 3.1 s |
+| All classes on the base class | 801 s, 673 tests | 219 s, 722 tests |
+| All backend tests | 3,078 s | 2,433 s |
+| CI step "Test Backend" | 15 min 7 s | 12 min 45 s |
+
+All six are within the budget. Runs differ by themselves, and Story 6966 added tests in between, so the last two rows are not only due to this Story.
 
 ## The examination
 

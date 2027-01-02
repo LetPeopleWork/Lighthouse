@@ -274,4 +274,5 @@ All classes on the base class, 4 workers, the same 674 tests by name, all green 
 | `ChangingAMetricsReportOverGraphQlTest` | 16.4 s | 1.9 s |
 
 Less other work ran on the machine during the last run, so part of this gain is not from the change. The split per case shows what is:
-only the schema's time went away. The comparison from CI follows after the push.
+only the schema's time went away. The comparison from CI is in the
+evolution record: all six classes are within their budget.
