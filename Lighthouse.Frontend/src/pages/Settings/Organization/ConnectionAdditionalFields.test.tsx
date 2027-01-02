@@ -94,7 +94,7 @@ const refused = (
 	return new ApiError(status, detail || "refused", undefined, undefined, code);
 };
 
-/** The server behind the connection's routes: what it stores, and what it answers next. */
+/** What the server knows of the connection: what it stores, and what it answers next. */
 const aServer = () => {
 	const stored = { fields: [storyPoints, causedBy], token: "token-1" };
 	const answerOfTheFields = () =>

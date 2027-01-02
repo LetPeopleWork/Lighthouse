@@ -106,7 +106,7 @@ const JIRA_PROPOSALS: Proposals = [
 
 const renderWizard = (
 	system: WorkTrackingSystemConnection,
-	mappingService: Partial<Record<string, unknown>>,
+	mappings: Partial<Record<string, unknown>>,
 	options: {
 		levelService?: ReturnType<typeof createMockLevelService>;
 		saveConnection?: (
@@ -153,8 +153,7 @@ const renderWizard = (
 		organisationApi: terminology,
 		systemInfoService: systemInfo,
 		levelService,
-		connectionMappingApi:
-			mappingService as unknown as Partial<IConnectionMappingApi>,
+		connectionMappingApi: mappings as unknown as Partial<IConnectionMappingApi>,
 		licensingService: {
 			getLicenseStatus: vi.fn().mockResolvedValue(licenseStatus),
 			importLicense: vi.fn(),

@@ -353,6 +353,38 @@ namespace Lighthouse.Backend.Tests.API
             connectionStoreMock.Verify(x => x.SaveChanges(), Times.Never);
         }
 
+        [Test]
+        public async Task UpdateWorkTrackingSystemConnection_ADefaultTheTrackerDoesNotHonour_IsRefusedByNameAndNothingIsStored()
+        {
+            const int CausedById = 5;
+            var csvConnection = new WorkTrackingSystemConnection { Id = 12, Name = "Payments CSV", WorkTrackingSystem = WorkTrackingSystems.Csv };
+            csvConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = CausedById, DisplayName = "Caused by", Reference = "Caused by" });
+            connectionReaderMock.Setup(x => x.Find(12)).Returns(csvConnection);
+            var subject = CreateSubject();
+            subject.ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() };
+            subject.ProblemDetailsFactory = new PlainProblemDetailsFactory();
+            var connectionDto = new WorkTrackingSystemConnectionDto
+            {
+                AdditionalFieldDefinitions = [new AdditionalFieldDefinitionDto { Id = CausedById, DisplayName = "Caused by", Reference = "Caused by" }],
+                Id = 12,
+                Name = "Payments CSV",
+                WorkTrackingSystem = WorkTrackingSystems.Csv,
+                Defaults = new ConnectionDefaultsDto { ParentOverrideForTeams = CausedById },
+            };
+
+            var result = await subject.UpdateWorkTrackingSystemConnectionAsync(12, connectionDto);
+
+            var problem = (result.Result as ObjectResult)?.Value as ProblemDetails;
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(problem?.Extensions["code"], Is.EqualTo("connection-default-not-supported"));
+                Assert.That(problem?.Detail, Is.EqualTo("Not supported for this connection by this version of Lighthouse: parentOverrideForTeams."));
+                Assert.That(csvConnection.ParentOverrideForTeams, Is.Null);
+            }
+
+            connectionStoreMock.Verify(x => x.SaveChanges(), Times.Never);
+        }
+
         [TestCase(9999, TestName = "UpdateWorkTrackingSystemConnection_ADefaultNamingAMadeUpField_IsRefusedAndNothingIsStored")]
         [TestCase(77, TestName = "UpdateWorkTrackingSystemConnection_ADefaultNamingAnotherConnectionsField_IsRefusedAndNothingIsStored")]
         [TestCase(-1, TestName = "UpdateWorkTrackingSystemConnection_ADefaultNamingAPlaceholderNoFieldInTheSaveCarries_IsRefusedAndNothingIsStored")]

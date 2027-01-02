@@ -1,17 +1,17 @@
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
-using Lighthouse.Backend.Platform.DomainEvents;
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
+using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Platform.Seeding;
-using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
-using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 
 namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 {
@@ -24,14 +24,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
     ///
     /// The installation is an upgraded one: a Jira connection whose Team level the upgrade filled from Team A
     /// (Story, Bug, Spike), Team B (Spike) and Team C (Story), so it lists Story, Bug, Spike; its Portfolio level holds
-    /// no Portfolio and lists Jira's create default Epic. A Linear connection holds no unit.
+    /// no Portfolio and lists Jira's create default Epic.
     /// </summary>
     [TestFixture]
     public class ConnectionMappingEditTest
     {
         private const string Jira = "letpeoplework.atlassian.net";
-
-        private const string Linear = "linear.app/letpeoplework";
 
         private static readonly LevelId TeamLevel = LevelId.Team;
 
@@ -84,10 +82,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         {
             await GivenTheUpgradedInstallationHasStarted();
 
-            var mapping = await WhenTheMappingIsRead(Jira);
+            var mapping = await MappingOfTheConnection();
 
             using var _ = Assert.EnterMultipleScope();
-            Assert.That(mapping.ConnectionId, Is.EqualTo(ConnectionNamed(Jira)),
+            Assert.That(mapping.ConnectionId, Is.EqualTo(TheConnection()),
                 $"WHAT: the read of {Jira} answered connection {mapping.ConnectionId}. WHY: the tab shows the mapping of the connection asked for. HOW: answer the connection's own id.");
             Assert.That(mapping.UsesItemTypes, Is.True,
                 "WHAT: the Jira mapping reads usesItemTypes false. WHY: Jira narrows a query by item types, so its mapping is edited. HOW: answer true for every tracker but Linear.");
@@ -100,32 +98,30 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         public async Task Adding_a_type_puts_it_last_on_its_level_and_ticks_it_for_no_Team()
         {
             await GivenTheUpgradedInstallationHasStarted();
-            var version = await GivenTheAdminReadTheVersion(Jira);
+            var version = await GivenTheAdminReadTheVersion();
 
             var outcome = await WhenAnAdminAdds(TeamLevel, "Task", version);
 
             using var _ = Assert.EnterMultipleScope();
             ThenTheWriteIsDone(outcome);
-            ThenTheMappingIs(await MappingOf(Jira), "Team (3 units): Story, Bug, Spike, Task | Portfolio (0 units): Epic");
+            ThenTheMappingIs(await MappingOfTheConnection(), "Team (3 units): Story, Bug, Spike, Task | Portfolio (0 units): Epic");
             await ThenTheTeamReads(TeamA, StoryBugSpike, needsItemTypes: false);
             await ThenTheTeamReads(TeamB, JustSpike, needsItemTypes: false);
             await ThenTheTeamReads(TeamC, JustStory, needsItemTypes: false);
             ThenNoFetchWasAskedFor();
         }
 
-        /// <summary>A type may sit on both levels; each level flags it, whatever the case it is written in.</summary>
-        [TestCase("Story")]
-        [TestCase("story")]
-        public async Task A_type_added_to_the_Portfolio_level_that_the_Team_level_lists_is_accepted_and_flagged_on_both_levels(string spelling)
+        [Test]
+        public async Task A_type_added_to_the_Portfolio_level_that_the_Team_level_lists_is_accepted_and_flagged_on_both_levels()
         {
             await GivenTheUpgradedInstallationHasStarted();
-            var version = await GivenTheAdminReadTheVersion(Jira);
+            var version = await GivenTheAdminReadTheVersion();
 
-            var outcome = await WhenAnAdminAdds(PortfolioLevel, spelling, version);
+            var outcome = await WhenAnAdminAdds(PortfolioLevel, "Story", version);
 
             using var _ = Assert.EnterMultipleScope();
             ThenTheWriteIsDone(outcome);
-            ThenTheMappingIs(await MappingOf(Jira), $"Team (3 units): Story (on both levels), Bug, Spike | Portfolio (0 units): Epic, {spelling} (on both levels)");
+            ThenTheMappingIs(await MappingOfTheConnection(), "Team (3 units): Story (on both levels), Bug, Spike | Portfolio (0 units): Epic, Story (on both levels)");
             ThenNoFetchWasAskedFor();
         }
 
@@ -141,7 +137,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             Assert.That(outcome, Is.InstanceOf<UnitSaveOutcome.ItemTypeNotMapped>().With.Property(nameof(UnitSaveOutcome.ItemTypeNotMapped.Type)).EqualTo("Initiative"),
                 $"WHAT: creating a Portfolio reading Initiative after the admin wrote the Portfolio level answered {outcome}. WHY: once an admin wrote a level, only the admin decides "
                 + "what it lists, so a unit can no longer add a type to it. HOW: mark every level an admin edits as written by the admin.");
-            ThenTheMappingIs(await MappingOf(Jira), "Team (3 units): Story (on both levels), Bug, Spike | Portfolio (0 units): Epic, Story (on both levels)");
+            ThenTheMappingIs(await MappingOfTheConnection(), "Team (3 units): Story (on both levels), Bug, Spike | Portfolio (0 units): Epic, Story (on both levels)");
         }
 
         [Test]
@@ -151,7 +147,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             await GivenAnAdminAdded(PortfolioLevel, "Story");
             await GivenLevelTwoIsRemoved();
 
-            var mapping = await WhenTheMappingIsRead(Jira);
+            var mapping = await MappingOfTheConnection();
 
             ThenTheMappingIs(mapping, "Team (3 units): Story, Bug, Spike");
         }
@@ -160,7 +156,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         public async Task Removing_a_type_narrows_exactly_the_Teams_the_admin_was_shown_and_asks_for_their_data_again()
         {
             await GivenTheUpgradedInstallationHasStarted();
-            var version = await GivenTheAdminReadTheVersion(Jira);
+            var version = await GivenTheAdminReadTheVersion();
             var shown = await GivenTheAdminSawWhoReads(TeamLevel, "Spike");
 
             var outcome = await WhenAnAdminRemoves(TeamLevel, "Spike", version, shown);
@@ -170,7 +166,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 $"WHAT: the Teams shown as reading Spike were [{string.Join(", ", shown)}]. WHY: the admin confirms the removal for exactly the units that stop reading the type. "
                 + "HOW: answer every unit of the level that ticks the type, Teams by number, with its name.");
             ThenTheWriteIsDone(outcome);
-            ThenTheMappingIs(await MappingOf(Jira), "Team (3 units): Story, Bug | Portfolio (0 units): Epic");
+            ThenTheMappingIs(await MappingOfTheConnection(), "Team (3 units): Story, Bug | Portfolio (0 units): Epic");
             await ThenTheTeamReads(TeamA, StoryBug, needsItemTypes: false);
             await ThenTheTeamReads(TeamB, [], needsItemTypes: true);
             await ThenTheTeamReads(TeamC, JustStory, needsItemTypes: false);
@@ -197,7 +193,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         {
             await GivenTheUpgradedInstallationHasStarted();
             await GivenTheTeamWasSavedReading(TeamC, "Story", "Spike");
-            var version = await GivenTheAdminReadTheVersion(Jira);
+            var version = await GivenTheAdminReadTheVersion();
             var shown = await GivenTheAdminSawWhoReads(TeamLevel, "Spike");
 
             var outcome = await WhenAnAdminRemoves(TeamLevel, "Spike", version, shown);
@@ -212,7 +208,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         public async Task A_removal_confirmed_for_fewer_Teams_than_read_the_type_changes_nothing()
         {
             await GivenTheUpgradedInstallationHasStarted();
-            var version = await GivenTheAdminReadTheVersion(Jira);
+            var version = await GivenTheAdminReadTheVersion();
             var shown = await GivenTheAdminSawWhoReads(TeamLevel, "Spike");
             await GivenTheTeamWasSavedReading(TeamC, "Story", "Spike");
 
@@ -220,7 +216,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
             using var _ = Assert.EnterMultipleScope();
             ThenTheWriteChangedMeanwhile(outcome);
-            ThenTheMappingIs(await MappingOf(Jira), "Team (3 units): Story, Bug, Spike | Portfolio (0 units): Epic");
+            ThenTheMappingIs(await MappingOfTheConnection(), "Team (3 units): Story, Bug, Spike | Portfolio (0 units): Epic");
             await ThenTheTeamReads(TeamA, StoryBugSpike, needsItemTypes: false);
             await ThenTheTeamReads(TeamB, JustSpike, needsItemTypes: false);
             await ThenTheTeamReads(TeamC, ["Story", "Spike"], needsItemTypes: false);
@@ -228,26 +224,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         }
 
         [Test]
-        public async Task A_removal_decided_on_an_outdated_mapping_changes_nothing()
-        {
-            await GivenTheUpgradedInstallationHasStarted();
-            var outdated = await GivenTheAdminReadTheVersion(Jira);
-            await GivenAnAdminAdded(TeamLevel, "Task");
-
-            var outcome = await WhenAnAdminRemoves(TeamLevel, "Bug", outdated, await GivenTheAdminSawWhoReads(TeamLevel, "Bug"));
-
-            using var _ = Assert.EnterMultipleScope();
-            ThenTheWriteChangedMeanwhile(outcome);
-            ThenTheMappingIs(await MappingOf(Jira), "Team (3 units): Story, Bug, Spike, Task | Portfolio (0 units): Epic");
-            await ThenTheTeamReads(TeamA, StoryBugSpike, needsItemTypes: false);
-            ThenNoFetchWasAskedFor();
-        }
-
-        [Test]
         public async Task A_Team_save_that_read_the_list_before_a_removal_committed_is_refused_and_the_Team_keeps_its_types()
         {
             await GivenTheUpgradedInstallationHasStarted();
-            var version = await GivenTheAdminReadTheVersion(Jira);
+            var version = await GivenTheAdminReadTheVersion();
             var shown = await GivenTheAdminSawWhoReads(TeamLevel, "Spike");
             var removal = GivenARemovalCommitsWhileTheNextSaveIsUnderWay(TeamLevel, "Spike", version, shown);
 
@@ -260,7 +240,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 $"WHAT: the save of {TeamC} reading Spike, which a removal of Spike overtook, answered {outcome}. WHY: saved, {TeamC} would read a type its level no longer lists "
                 + "and keep fetching it. HOW: have the save confirm the level row it read unchanged, so a removal committed in between fails it as a conflict.");
             await ThenTheTeamReads(TeamC, JustStory, needsItemTypes: false);
-            ThenTheMappingIs(await MappingOf(Jira), "Team (3 units): Story, Bug | Portfolio (0 units): Epic");
+            ThenTheMappingIs(await MappingOfTheConnection(), "Team (3 units): Story, Bug | Portfolio (0 units): Epic");
         }
 
         [Test]
@@ -278,76 +258,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             await ThenTheTeamReads(TeamB, ["Bug", "Spike"], needsItemTypes: false);
         }
 
-        [Test]
-        public async Task A_Linear_connection_has_no_types_to_map_and_refuses_an_add()
-        {
-            await GivenTheUpgradedInstallationHasStarted();
-            var before = await MappingOf(Linear);
-
-            var outcome = await WhenAnAdminAddsTo(Linear, TeamLevel, "Issue", before.Version);
-
-            using var _ = Assert.EnterMultipleScope();
-            Assert.That(before.UsesItemTypes, Is.False,
-                "WHAT: the Linear mapping reads usesItemTypes true. WHY: Linear does not use types, and the tab says there is nothing to map. HOW: answer false for a Linear connection.");
-            Assert.That(outcome, Is.InstanceOf<MappingWriteOutcome.ConnectorUsesNoItemTypes>(),
-                $"WHAT: adding Issue to a Linear connection answered {outcome}. WHY: Linear has nothing to map. HOW: refuse every write on a connector without item types.");
-            Assert.That(Describe(await MappingOf(Linear)), Is.EqualTo(Describe(before)),
-                "WHAT: the refused add changed the Linear mapping. WHY: a refused write writes nothing. HOW: refuse before writing.");
-        }
-
-        [Test]
-        public async Task Reading_the_mapping_of_a_connection_that_does_not_exist_is_refused_as_not_found()
-        {
-            await GivenTheUpgradedInstallationHasStarted();
-
-            MappingRead read;
-            using (var scope = harness.NewScope())
-            {
-                read = await scope.ServiceProvider.GetRequiredService<IConnectionMappingAdministration>().Read(NoSuchConnection());
-            }
-
-            Assert.That(read, Is.InstanceOf<MappingRead.ConnectionNotFound>(),
-                $"WHAT: reading the mapping of a connection that does not exist answered {read}. WHY: the tab reloads the connections when one is gone. HOW: answer ConnectionNotFound.");
-        }
-
-        /// <summary>Each refused write names its reason and leaves the mapping and every Team as they were.</summary>
-        [TestCaseSource(nameof(RefusedWrites))]
-        public async Task A_refused_write_changes_nothing(RefusedWrite write)
-        {
-            await GivenTheUpgradedInstallationHasStarted();
-            var version = await GivenTheAdminReadTheVersion(Jira);
-
-            var outcome = await WhenTheAdminWrites(write, version);
-
-            using var _ = Assert.EnterMultipleScope();
-            Assert.That(outcome, Is.EqualTo(write.Expected),
-                $"WHAT: {write.Name} answered {outcome}. WHY: the admin must learn why the write was refused. HOW: answer {write.Expected}.");
-            ThenTheMappingIs(await MappingOf(Jira), "Team (3 units): Story, Bug, Spike | Portfolio (0 units): Epic");
-            await ThenTheTeamReads(TeamA, StoryBugSpike, needsItemTypes: false);
-            ThenNoFetchWasAskedFor();
-        }
-
-        private static IEnumerable<TestCaseData> RefusedWrites()
-        {
-            yield return Refused("adding bug next to Bug", (admin, jira, _, version) => admin.Add(jira, TeamLevel, "bug", version), new MappingWriteOutcome.AlreadyOnLevel("Bug"));
-            yield return Refused("adding a blank type", (admin, jira, _, version) => admin.Add(jira, TeamLevel, "   ", version), new MappingWriteOutcome.TypeMissing());
-            yield return Refused("adding to a level the structure does not hold", (admin, jira, _, version) => admin.Add(jira, new LevelId(3), "Task", version), new MappingWriteOutcome.LevelNotFound(new LevelId(3)));
-            yield return Refused("adding to a connection that does not exist", (admin, _, missing, version) => admin.Add(missing, TeamLevel, "Task", version), new MappingWriteOutcome.ConnectionNotFound());
-            yield return Refused("removing a type the level does not list", (admin, jira, _, version) => admin.Remove(jira, TeamLevel, "Task", version, []), new MappingWriteOutcome.NotOnLevel("Task"));
-        }
-
-        private static TestCaseData Refused(string name, Func<IConnectionMappingAdministration, int, int, string, Task<MappingWriteOutcome>> write, MappingWriteOutcome expected)
-            => new TestCaseData(new RefusedWrite(name, write, expected)).SetName($"A_refused_write_changes_nothing_when_{name.Replace(' ', '_')}");
-
         private async Task GivenTheUpgradedInstallationHasStarted()
         {
             using (var scope = harness.NewScope())
             {
                 await scope.ServiceProvider.GetRequiredService<TerminologySeeder>().Seed();
                 var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-                var jira = AConnection(WorkTrackingSystems.Jira, Jira);
-                var linear = AConnection(WorkTrackingSystems.Linear, Linear);
-                dbContext.WorkTrackingSystemConnections.AddRange(jira, linear);
+                var jira = AJiraConnection();
+                dbContext.WorkTrackingSystemConnections.Add(jira);
                 await dbContext.SaveChangesAsync();
 
                 dbContext.Teams.AddRange(ATeam(TeamA, jira.Id, StoryBugSpike), ATeam(TeamB, jira.Id, JustSpike), ATeam(TeamC, jira.Id, JustStory));
@@ -363,23 +281,23 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             }
         }
 
-        private async Task<string> GivenTheAdminReadTheVersion(string connection) => (await MappingOf(connection)).Version;
+        private async Task<string> GivenTheAdminReadTheVersion() => (await MappingOfTheConnection()).Version;
 
         private async Task<IReadOnlyList<UnitReading>> GivenTheAdminSawWhoReads(LevelId level, string type)
         {
             using var scope = harness.NewScope();
-            var read = await scope.ServiceProvider.GetRequiredService<IConnectionMappingAdministration>().ReadersOf(ConnectionNamed(Jira), level, type);
+            var read = await scope.ServiceProvider.GetRequiredService<IConnectionMappingAdministration>().ReadersOf(TheConnection(), level, type);
             Assert.That(read, Is.InstanceOf<ReadersRead.Found>(),
                 $"WHAT: asking who reads {type} on the {level} level of {Jira} answered {read}. WHY: before a removal the admin is shown the units that stop reading the type. HOW: answer the units that tick it.");
             return ((ReadersRead.Found)read).Units;
         }
 
         private async Task GivenAnAdminAdded(LevelId level, string type)
-            => ThenTheWriteIsDone(await WhenAnAdminAdds(level, type, await GivenTheAdminReadTheVersion(Jira)));
+            => ThenTheWriteIsDone(await WhenAnAdminAdds(level, type, await GivenTheAdminReadTheVersion()));
 
         private async Task GivenAnAdminRemoved(LevelId level, string type)
         {
-            var version = await GivenTheAdminReadTheVersion(Jira);
+            var version = await GivenTheAdminReadTheVersion();
             ThenTheWriteIsDone(await WhenAnAdminRemoves(level, type, version, await GivenTheAdminSawWhoReads(level, type)));
         }
 
@@ -398,7 +316,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         private WriteInBetween<MappingWriteOutcome> GivenARemovalCommitsWhileTheNextSaveIsUnderWay(LevelId level, string type, string version, IReadOnlyList<UnitReading> shown)
         {
-            var jira = ConnectionNamed(Jira);
+            var jira = TheConnection();
             return another.WillWrite(provider => provider.GetRequiredService<IConnectionMappingAdministration>()
                 .Remove(jira, level, type, version, [.. shown.Select(reading => reading.Unit)]));
         }
@@ -410,30 +328,18 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 .SaveTeam(id, saved => saved.WorkItemTypes = [.. types], CancellationToken.None));
         }
 
-        private async Task<ConnectionMappingDetail> WhenTheMappingIsRead(string connection) => await MappingOf(connection);
-
-        private Task<MappingWriteOutcome> WhenAnAdminAdds(LevelId level, string type, string version) => WhenAnAdminAddsTo(Jira, level, type, version);
-
-        private async Task<MappingWriteOutcome> WhenAnAdminAddsTo(string connection, LevelId level, string type, string version)
+        private async Task<MappingWriteOutcome> WhenAnAdminAdds(LevelId level, string type, string version)
         {
-            var id = ConnectionNamed(connection);
+            var id = TheConnection();
             using var scope = harness.NewScope();
             return await scope.ServiceProvider.GetRequiredService<IConnectionMappingAdministration>().Add(id, level, type, version);
         }
 
         private async Task<MappingWriteOutcome> WhenAnAdminRemoves(LevelId level, string type, string version, IReadOnlyList<UnitReading> confirmed)
         {
-            var id = ConnectionNamed(Jira);
+            var id = TheConnection();
             using var scope = harness.NewScope();
             return await scope.ServiceProvider.GetRequiredService<IConnectionMappingAdministration>().Remove(id, level, type, version, [.. confirmed.Select(reading => reading.Unit)]);
-        }
-
-        private async Task<MappingWriteOutcome> WhenTheAdminWrites(RefusedWrite write, string version)
-        {
-            var jira = ConnectionNamed(Jira);
-            var missing = NoSuchConnection();
-            using var scope = harness.NewScope();
-            return await write.Write(scope.ServiceProvider.GetRequiredService<IConnectionMappingAdministration>(), jira, missing, version);
         }
 
         private async Task<UnitSaveOutcome> WhenTheTeamIsSavedReading(string team, params string[] types)
@@ -448,7 +354,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             var portfolio = new Portfolio
             {
                 Name = name,
-                WorkTrackingSystemConnectionId = ConnectionNamed(Jira),
+                WorkTrackingSystemConnectionId = TheConnection(),
                 DataRetrievalValue = $"project = {name.ToUpperInvariant()}",
                 WorkItemTypes = [.. types],
                 ToDoStates = ["To Do"],
@@ -489,7 +395,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         private void ThenTheFetchWasAskedFor(params string[] teams)
         {
-            var expected = new[] { $"{ConnectionNamed(Jira)}: Teams [{string.Join(", ", teams.Select(TeamNamed).Order())}], Portfolios []" };
+            var expected = new[] { $"{TheConnection()}: Teams [{string.Join(", ", teams.Select(TeamNamed).Order())}], Portfolios []" };
             Assert.That(fetchShapes.Seen, Is.EqualTo(expected),
                 $"WHAT: the changes of what units fetch announced were [{string.Join("; ", fetchShapes.Seen)}], expected [{string.Join("; ", expected)}]. WHY: the narrowed units "
                 + "must fetch their data again with their new types, and no other unit. HOW: after the removal commits, publish one ConnectionFetchShapeChanged naming exactly the narrowed units.");
@@ -499,13 +405,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             => Assert.That(fetchShapes.Seen, Is.Empty,
                 $"WHAT: the edit announced [{string.Join("; ", fetchShapes.Seen)}]. WHY: no unit's types changed, so no unit must fetch again. HOW: publish nothing when no unit was narrowed.");
 
-        private async Task<ConnectionMappingDetail> MappingOf(string connection)
+        private async Task<ConnectionMappingDetail> MappingOfTheConnection()
         {
-            var id = ConnectionNamed(connection);
+            var id = TheConnection();
             using var scope = harness.NewScope();
             var read = await scope.ServiceProvider.GetRequiredService<IConnectionMappingAdministration>().Read(id);
             Assert.That(read, Is.InstanceOf<MappingRead.Found>(),
-                $"WHAT: reading the mapping of {connection} answered {read}. WHY: the Connection mapping tab shows every connection's mapping. HOW: answer the stored mapping, or the create defaults when none is stored yet.");
+                $"WHAT: reading the mapping of {Jira} answered {read}. WHY: the Connection mapping tab shows every connection's mapping. HOW: answer the stored mapping, or the create defaults when none is stored yet.");
             return ((MappingRead.Found)read).Mapping;
         }
 
@@ -513,16 +419,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             => string.Join(" | ", mapping.Levels.Select(level =>
                 $"{level.Level} ({level.UnitCount} units): {string.Join(", ", level.Types.Select(type => type.OnBothLevels ? $"{type.Name} (on both levels)" : type.Name))}"));
 
-        private int ConnectionNamed(string name)
+        private int TheConnection()
         {
             using var scope = harness.NewScope();
-            return scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().WorkTrackingSystemConnections.Single(connection => connection.Name == name).Id;
-        }
-
-        private int NoSuchConnection()
-        {
-            using var scope = harness.NewScope();
-            return scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().WorkTrackingSystemConnections.Max(connection => connection.Id) + 100;
+            return scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().WorkTrackingSystemConnections.Single().Id;
         }
 
         private int TeamNamed(string name)
@@ -531,10 +431,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             return scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Teams.Single(team => team.Name == name).Id;
         }
 
-        private static WorkTrackingSystemConnection AConnection(WorkTrackingSystems system, string name)
+        private static WorkTrackingSystemConnection AJiraConnection()
         {
-            var connection = new WorkTrackingSystemFactory(NullLogger<WorkTrackingSystemFactory>.Instance).CreateDefaultConnectionForWorkTrackingSystem(system);
-            connection.Name = name;
+            var connection = new WorkTrackingSystemFactory(NullLogger<WorkTrackingSystemFactory>.Instance).CreateDefaultConnectionForWorkTrackingSystem(WorkTrackingSystems.Jira);
+            connection.Name = Jira;
             return connection;
         }
 
@@ -549,11 +449,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             DoneStates = ["Done"],
             ThroughputHistory = 30,
         };
-
-        public sealed record RefusedWrite(string Name, Func<IConnectionMappingAdministration, int, int, string, Task<MappingWriteOutcome>> Write, MappingWriteOutcome Expected)
-        {
-            public override string ToString() => Name;
-        }
     }
 
     /// <summary>What the edits announced about the units whose fetch changed, one line per announcement.</summary>

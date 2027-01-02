@@ -141,7 +141,7 @@ const theWords = (): ITerminology[] =>
 // Steps
 // ---------------------------------------------------------------------------------------------
 
-/** A person opens Organization, Connection mapping; the mapping service answers as the scenario says. */
+/** A person opens Organization, Connection mapping; the mapping is answered as the scenario says. */
 const openConnectionMapping = (
 	mappings: Partial<IConnectionMappingApi>,
 	{

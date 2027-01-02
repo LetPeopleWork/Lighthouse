@@ -1,125 +1,69 @@
-using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using System.Net;
 using System.Text;
-using System.Text.Json;
 using System.Text.Json.Nodes;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Modules.Forecasting.Contracts;
-using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira;
-using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
-using Lighthouse.Backend.Services.Interfaces;
-using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira;
+using Lighthouse.Backend.Modules.TrackerIntegration.Application;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Platform.Seeding;
+using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Logging;
 using Moq;
-using Serilog;
-using Serilog.Events;
-using Serilog.Extensions.Logging;
-using Lighthouse.Backend.Modules.TrackerIntegration.Application;
-using Lighthouse.Backend.Platform.Host;
 
 namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
 {
     /// <summary>
-    /// A real host over a fresh database, signed in as a System Admin, holding the Payments department's
-    /// connection "Jira DC – Payments". Its Teams, in the order they were created: Fraud Signals, Ops Tooling and
-    /// Mobile Wallet name no Parent Override Field; Ledger names "Caused by" as its own. Its Portfolios: Card
-    /// Issuing names nothing; Merchant Onboarding names its own field for every setting. A second connection,
-    /// "Jira DC – Treasury", has fields of its own, so a value from the wrong connection can be told apart.
+    /// A real host over a fresh database, signed in as a System Admin, holding the Payments department's connection
+    /// "Jira DC – Payments". Fraud Signals and Ops Tooling name no Parent Override Field; Ledger names "Caused by" as its
+    /// own. A second connection, "Jira DC – Treasury", has a field of its own, so a value from the wrong connection can be
+    /// told apart.
     ///
-    /// The connection is saved through the route the connection page uses, with the body the page sends: the
-    /// connection as the list read returned it, with the admin's edit applied. Team and Portfolio settings are
-    /// read and saved through their settings routes, the way the settings pages and the command line do. What a
-    /// save started is read in the Task Manager and the refresh history; what it said is read from the log, the
-    /// way Settings → System Info → Logs shows it.
-    ///
-    /// Only the tracker is a stand-in. It holds one item per Team and per Portfolio, which never changes, and
-    /// it answers honestly about the settings it was handed: each item hangs under the value of whichever
-    /// Parent Override Field the owner gave it, and the tracker remembers which field it was asked to read for
-    /// each setting. So "follows the default" is observed where it matters, in what the tracker was asked for.
+    /// The connection is saved through the route the connection page uses, with the body the page sends: the connection as
+    /// the list read returned it, with the admin's edit applied. A unit's settings are read and saved through their own
+    /// route, the way the settings page does. No save here starts an update, so the tracker is a stand-in that is never
+    /// asked for an item.
     /// </summary>
     public abstract class ConnectionDefaultsAcceptanceTest : IntegrationFixture
     {
         protected const string JiraDcPayments = "Jira DC – Payments";
         protected const string JiraDcTreasury = "Jira DC – Treasury";
-        protected const string PaymentsAzureDevOps = "Payments Azure DevOps";
-        protected const string PaymentsCsv = "Payments CSV";
-        protected const string PaymentsLinear = "Payments Linear";
-        protected const string PaymentsServiceNow = "Payments ServiceNow";
 
         protected const string FraudSignals = "Fraud Signals";
         protected const string OpsTooling = "Ops Tooling";
-        protected const string MobileWallet = "Mobile Wallet";
         protected const string Ledger = "Ledger";
-        protected const string CardIssuing = "Card Issuing";
-        protected const string MerchantOnboarding = "Merchant Onboarding";
 
         protected const string CausedBy = "Caused by";
         protected const string ParentLink = "Parent Link";
-        protected const string ReleaseTrain = "Release Train";
-        protected const string BlockedByKeys = "Blocked By Keys";
-        protected const string TShirtSize = "T-Shirt Size";
-        protected const string ProductOwner = "Product Owner";
         protected const string StoryPoints = "Story Points";
         protected const string Points = "Points";
         protected const string TreasuryCausedBy = "Treasury Caused by";
 
-        /// <summary>Where a Team's item hangs when no Parent Override Field is read: the tracker's own parent.</summary>
-        protected const string TheTrackersOwnParent = "PAY-1";
-
-        /// <summary>The parent the field "Caused by" holds on every item.</summary>
-        protected const string WhatCausedByHolds = "PAY-7";
-
-        /// <summary>The parent the field "Parent Link" holds on every item.</summary>
-        protected const string WhatParentLinkHolds = "PAY-9";
-
-        protected static readonly string[] TheThreeFollowers = [FraudSignals, OpsTooling, MobileWallet];
-
         private const string ConnectionsRoute = "/api/latest/worktrackingsystemconnections";
-        private const string ConnectionIdMember = "workTrackingSystemConnectionId";
-        private const string RefreshLogRoute = "/api/latest/systeminfo/refreshlog";
         private const string JsonMediaType = "application/json";
         private const string AdditionalFieldDefinitions = "additionalFieldDefinitions";
         private const string DisplayName = "displayName";
         private const string DefaultsMember = "defaults";
-        private const string IgnoreDependencies = "ignoreDependencies";
-        private const string NonNumericEstimation = "useNonNumericEstimation";
 
-        private static readonly DateTime TheItemLastChangedAt = new(2026, 9, 1, 8, 0, 0, DateTimeKind.Utc);
         private static readonly TimeSpan LongEnoughForAnyUpdateToFinish = TimeSpan.FromSeconds(30);
 
         private static readonly (string DisplayName, string Reference)[] ThePaymentsFields =
         [
             (CausedBy, "customfield_10500"),
             (ParentLink, "customfield_10014"),
-            (ReleaseTrain, "customfield_10600"),
-            (BlockedByKeys, "customfield_10700"),
-            (TShirtSize, "customfield_10800"),
-            (ProductOwner, "customfield_10900"),
             (StoryPoints, "customfield_10016"),
         ];
 
         private readonly Dictionary<string, int> connectionIds = [];
         private readonly Dictionary<string, int> teamIds = [];
-        private readonly Dictionary<string, int> portfolioIds = [];
-        private readonly Dictionary<(string Owner, OwnerSetting Setting), string?> whatTheTrackerWasAskedToRead = [];
-        private readonly Dictionary<string, int> theSizeEveryFeatureHoldsIn = [];
-        private readonly Dictionary<string, string> theOwnerEveryFeatureNamesIn = [];
 
         private TestWebApplicationFactory<Program> rootFactory = null!;
-        private CapturedLogMessages whatWasLogged = null!;
-        private SerilogLoggerFactory theLog = null!;
         private readonly Mock<ILicenseService> licence = new();
-        private int lastHistoryEntryBeforeTheSave;
-        private int logLinesBeforeTheSave;
 
         protected WebApplicationFactory<Program> Factory { get; private set; } = null!;
 
@@ -129,62 +73,35 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
 
         protected string SaveAnswerBody { get; private set; } = string.Empty;
 
-        /// <summary>A default a connection holds for every Team, or for every Portfolio, that follows it.</summary>
+        /// <summary>A default the connection holds for every leaf unit that follows it.</summary>
         public enum ConnectionDefault
         {
             TeamsParentOverrideField,
-            PortfoliosParentOverrideField,
-            PortfoliosDependencyField,
-            PortfoliosSizeEstimateField,
-            PortfoliosFeatureOwnerField,
             TeamsEstimation,
-            PortfoliosEstimation,
         }
 
-        /// <summary>A setting an owner either follows from its connection or holds as its own.</summary>
+        /// <summary>A setting a unit either follows from its connection or holds as its own.</summary>
         public enum OwnerSetting
         {
             ParentOverrideField,
-            DependencyField,
-            SizeEstimateField,
-            FeatureOwnerField,
             Estimation,
         }
 
-        /// <summary>How a Team's or Portfolio's setting reads on its settings page.</summary>
-        public enum Source
-        {
-            ConnectionDefault,
-            Own,
-        }
-
-        /// <summary>The shape a script saves an owner's settings back in.</summary>
-        public enum RoundTrip
-        {
-            EchoingEveryProperty,
-            DroppingWhatItDoesNotKnow,
-        }
-
         // Starting a host costs more than most scenarios take, so a fixture starts one and every scenario gets
-        // its own database, clock, licence answer, log and connection inside it instead.
+        // its own database, clock, licence answer and connection inside it instead.
         [OneTimeSetUp]
         public void StartTheHost()
         {
             using var _ = FixtureSetupTimer.Measure(GetType().Name, FixtureSetupTimer.MeasurementKind.OneTimeSetUp);
 
-            whatWasLogged = new CapturedLogMessages();
-            theLog = new SerilogLoggerFactory(
-                new LoggerConfiguration().MinimumLevel.Verbose().WriteTo.Sink(whatWasLogged).CreateLogger(),
-                dispose: true);
-
             var licenceService = licence.Object;
-            var tracker = ATrackerThatReadsWhatItIsHanded();
+            var tracker = new Mock<IWorkTrackingConnector>();
+            tracker.Setup(connector => connector.GetPredefinedAdditionalFields(It.IsAny<WorkTrackingSystemConnection>())).Returns([]);
             var connectorFactory = new Mock<IWorkTrackingConnectorFactory>();
             connectorFactory
                 .Setup(factory => factory.GetWorkTrackingConnector(It.IsAny<WorkTrackingSystems>()))
                 .Returns(tracker.Object);
 
-            var log = theLog;
             rootFactory = new TestWebApplicationFactory<Program>();
             Factory = TestWebApplicationFactory<Program>.WithTestAuthentication(rootFactory).WithWebHostBuilder(builder =>
             {
@@ -195,12 +112,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
 
                     services.RemoveAll<IWorkTrackingConnectorFactory>();
                     services.AddScoped(_ => connectorFactory.Object);
-
-                    services.RemoveAll<IForecastService>();
-                    services.AddScoped(_ => ForecastServiceDoubles.AnsweringComputed().Object);
-
-                    services.RemoveAll<ILoggerFactory>();
-                    services.AddSingleton<ILoggerFactory>(log);
                 });
             });
 
@@ -214,16 +125,9 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
 
             connectionIds.Clear();
             teamIds.Clear();
-            portfolioIds.Clear();
-            whatTheTrackerWasAskedToRead.Clear();
-            theSizeEveryFeatureHoldsIn.Clear();
-            theOwnerEveryFeatureNamesIn.Clear();
-            lastHistoryEntryBeforeTheSave = 0;
-            logLinesBeforeTheSave = 0;
             SaveAnswer = default;
             SaveAnswerBody = string.Empty;
 
-            whatWasLogged.Clear();
             licence.Reset();
             licence.Setup(service => service.CanUsePremiumFeatures()).Returns(true);
             rootFactory.Clock.Reset();
@@ -271,58 +175,20 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
 
             Factory?.Dispose();
             rootFactory?.Dispose();
-            theLog?.Dispose();
         }
 
         // --- Given ---
 
-        /// <summary>
-        /// The other trackers a department may connect, each with one Team and one Portfolio, so what each one
-        /// offers as defaults can be asked of it.
-        /// </summary>
-        protected async Task GivenAConnectionOfEveryOtherTracker()
-        {
-            await SeedConnection(PaymentsAzureDevOps, WorkTrackingSystems.AzureDevOps, ThePaymentsFields);
-            await SeedConnection(PaymentsCsv, WorkTrackingSystems.Csv, ThePaymentsFields);
-            await SeedConnection(PaymentsLinear, WorkTrackingSystems.Linear, ThePaymentsFields);
-            await SeedConnection(PaymentsServiceNow, WorkTrackingSystems.ServiceNow, ThePaymentsFields);
-        }
-
-
-        /// <summary>A Portfolio on the named connection that follows every default that connection holds.</summary>
-        protected Task GivenAPortfolioOn(string connection, string portfolio) => SeedPortfolio(portfolio, ownsEverything: false, connection);
-
         protected async Task GivenTheDefaultIs(ConnectionDefault theDefault, string fieldName)
         {
-            await WhenTheAdminSetsTheDefault(theDefault, fieldName);
+            await SaveTheConnection(read => DefaultsOf(read)[TheMember(theDefault)] = TheFieldIdIn(read, fieldName));
             ThenTheSaveIsAccepted();
         }
 
         protected async Task GivenTheTeamsEstimationDefaultIs(string fieldName, string unit)
         {
-            await WhenTheAdminSetsTheEstimationDefault(ConnectionDefault.TeamsEstimation, fieldName, unit);
+            await SaveTheConnection(read => DefaultsOf(read)[TheMember(ConnectionDefault.TeamsEstimation)] = AnEstimationBundle(TheFieldIdIn(read, fieldName), unit));
             ThenTheSaveIsAccepted();
-        }
-
-        /// <summary>Every Feature the tracker holds carries this size in the named field; any other field is empty.</summary>
-        protected void GivenEveryFeatureHoldsTheSizeIn(string fieldName, int size) => theSizeEveryFeatureHoldsIn[fieldName] = size;
-
-        /// <summary>Every Feature the tracker holds names this Team in the named field; any other field is empty.</summary>
-        protected void GivenEveryFeatureNamesItsOwnerIn(string fieldName, string team) => theOwnerEveryFeatureNamesIn[fieldName] = team;
-
-        protected async Task GivenEveryTeamAndPortfolioHasBeenUpdatedOnce()
-        {
-            foreach (var team in teamIds.Values)
-            {
-                Factory.Services.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForTeam(team));
-                await TheQueueGoesIdle();
-            }
-
-            foreach (var portfolio in portfolioIds.Values)
-            {
-                Factory.Services.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForPortfolio(portfolio));
-                await TheQueueGoesIdle();
-            }
         }
 
         /// <summary>The connection as an admin's page read it, kept to be saved later by that admin.</summary>
@@ -330,91 +196,33 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
 
         // --- When: the System Admin saves the connection ---
 
-        protected Task WhenTheAdminSetsTheDefault(ConnectionDefault theDefault, string fieldName, bool startUpdates = false)
-            => SaveTheConnection(read => DefaultsOf(read)[TheMember(theDefault)] = TheFieldIdIn(read, fieldName), startUpdates);
-
-        protected Task WhenTheAdminSetsTheDefaultOn(string connection, ConnectionDefault theDefault, string fieldName)
-            => SaveTheConnection(connection, read => DefaultsOf(read)[TheMember(theDefault)] = TheFieldIdIn(read, fieldName), startUpdates: false);
-
-        protected Task WhenTheAdminSetsTheEstimationDefault(ConnectionDefault theDefault, string fieldName, string unit, bool startUpdates = false)
-            => SaveTheConnection(read => DefaultsOf(read)[TheMember(theDefault)] = AnEstimationBundle(TheFieldIdIn(read, fieldName), unit), startUpdates);
-
         protected Task WhenTheAdminRemovesTheField(string fieldName)
-            => SaveTheConnection(read => FieldsOf(read).Remove(TheField(FieldsOf(read), fieldName)), startUpdates: false);
-
-        /// <summary>The admin saves the copy of the connection they opened earlier, with this edit.</summary>
-        protected async Task WhenThatAdminSavesTheDefault(JsonObject openedEarlier, ConnectionDefault theDefault, string fieldName)
-        {
-            await SetTheRestAside();
-            DefaultsOf(openedEarlier)[TheMember(theDefault)] = TheFieldIdIn(openedEarlier, fieldName);
-            await Put(JiraDcPayments, openedEarlier, startUpdates: false);
-        }
+            => SaveTheConnection(read => FieldsOf(read).Remove(TheField(FieldsOf(read), fieldName)));
 
         /// <summary>The admin saves the copy of the connection they opened earlier, with this field removed.</summary>
         protected async Task WhenThatAdminRemovesTheField(JsonObject openedEarlier, string fieldName)
         {
-            await SetTheRestAside();
             FieldsOf(openedEarlier).Remove(TheField(FieldsOf(openedEarlier), fieldName));
-            await Put(JiraDcPayments, openedEarlier, startUpdates: false);
+            await Put(JiraDcPayments, openedEarlier);
         }
 
-        protected async Task WhenSomeoneWithoutConnectionRightsSetsTheDefault(string team)
-        {
-            var read = await TheConnectionAsThePageReadsIt(JiraDcPayments);
-            DefaultsOf(read)[TheMember(ConnectionDefault.TeamsParentOverrideField)] = TheFieldIdIn(read, CausedBy);
-
-            using var teamAdmin = Factory.CreateClient().AsTeamAdmin(teamIds[team]);
-            using var content = AsJson(read);
-            using var response = await teamAdmin.PutAsync(new Uri($"{ConnectionsRoute}/{connectionIds[JiraDcPayments]}", UriKind.Relative), content);
-
-            SaveAnswer = response.StatusCode;
-            SaveAnswerBody = await response.Content.ReadAsStringAsync();
-        }
-
-        // --- When: an owner's admin, or a script, saves a Team's or Portfolio's settings ---
+        // --- When: an owner's admin saves a unit's settings ---
 
         /// <summary>An owner saved with a field of another connection as its own value.</summary>
         protected async Task WhenTheOwnersAdminSavesAFieldOf(string owner, string connection, string fieldName)
         {
-            await SetTheRestAside();
             var settings = await TheSettingsOf(owner);
-            SetTheOwnersValue(settings, OwnerSetting.ParentOverrideField, await TheFieldId(connection, fieldName), Source.Own);
+            settings["parentOverrideAdditionalFieldDefinitionId"] = TheFieldIdIn(await TheConnectionAsThePageReadsIt(connection), fieldName);
+            settings["parentOverrideSource"] = "Own";
             await PutTheOwner(owner, settings);
         }
 
-        /// <summary>
-        /// An owner saved with one setting's source sent as a number no version of Lighthouse defines, and moved to
-        /// another connection in the same save when one is named.
-        /// </summary>
-        protected async Task WhenTheOwnersAdminSendsTheSourceAsTheNumber(string owner, int source, OwnerSetting setting = OwnerSetting.ParentOverrideField, string? movingTo = null)
+        /// <summary>An owner saved with one setting's source sent as a number no version of Lighthouse defines.</summary>
+        protected async Task WhenTheOwnersAdminSendsTheSourceAsTheNumber(string owner, int source, OwnerSetting setting)
         {
-            await SetTheRestAside();
             var settings = await TheSettingsOf(owner);
             settings[$"{TheOwnerMember(setting)}Source"] = source;
-
-            if (movingTo is not null)
-            {
-                settings[ConnectionIdMember] = connectionIds[movingTo];
-            }
-
             await PutTheOwner(owner, settings);
-        }
-
-        // Only the refresh history is set aside: what the save before it logged is still that save's to read.
-        protected async Task WhenTheNextScheduledUpdateOf(string owner)
-        {
-            await SetTheRefreshHistoryAside();
-
-            if (teamIds.TryGetValue(owner, out var team))
-            {
-                Factory.Services.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForTeam(team));
-            }
-            else
-            {
-                Factory.Services.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForPortfolio(portfolioIds[owner]));
-            }
-
-            await TheQueueGoesIdle();
         }
 
         // --- Then ---
@@ -437,13 +245,13 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
         {
             var settings = await TheSettingsOf(owner);
             var member = TheOwnerMember(setting);
-            var effective = settings[$"{TheEffectiveIdMember(setting)}"]?.GetValue<int?>();
+            var effective = settings[$"{member}AdditionalFieldDefinitionId"]?.GetValue<int?>();
 
             return (settings[$"{member}Source"]?.ToString(), settings[$"{member}DefaultName"]?.ToString(), await TheFieldNamed(JiraDcPayments, effective));
         }
 
         /// <summary>The same page, as a Team admin without connection rights reads it.</summary>
-        protected async Task<(string? Source, string? DefaultName, string? Tracker)> WhatTheTeamAdminSees(string team, OwnerSetting setting = OwnerSetting.ParentOverrideField)
+        protected async Task<(string? Source, string? DefaultName, string? Tracker)> WhatTheTeamAdminSees(string team, OwnerSetting setting)
         {
             var member = TheOwnerMember(setting);
             using var teamAdmin = Factory.CreateClient().AsTeamAdmin(teamIds[team]);
@@ -467,57 +275,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
                 settings["estimationDefaultName"]?.ToString());
         }
 
-        /// <summary>The field the tracker was last asked to read for this setting of this owner; null when none.</summary>
-        protected string? WhatTheTrackerWasAskedToReadFor(string owner, OwnerSetting setting)
-            => whatTheTrackerWasAskedToRead.TryGetValue((owner, setting), out var field) ? field : "<never asked>";
-
-        /// <summary>Where the owner's item hangs after its update, as its Work Items page lists it.</summary>
-        protected async Task<string> WhereTheItemOfHangs(string owner)
-        {
-            var item = TheItemOf(owner);
-            var route = teamIds.TryGetValue(owner, out var teamId)
-                ? $"/api/latest/teams/{teamId}/metrics/wip?asOfDate={Factory.Services.GetRequiredService<ILighthouseClock>().Today:yyyy-MM-dd}"
-                : $"/api/latest/features/references?featureReferences={Uri.EscapeDataString(item)}";
-
-            using var response = await Client.GetAsync(new Uri(route, UriKind.Relative));
-            var body = await response.Content.ReadAsStringAsync();
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK), body);
-
-            var listed = JsonNode.Parse(body)!.AsArray().OfType<JsonObject>()
-                .FirstOrDefault(row => row["referenceId"]?.GetValue<string>() == item);
-
-            return listed?["parentWorkItemReference"]?.GetValue<string>() ?? $"<{item} was never listed>";
-        }
-
-        /// <summary>
-        /// What the Portfolio's Feature shows after its update, through the route the Features list reads: how
-        /// many Work Items it is sized at, and the Teams that work is split across.
-        /// </summary>
-        protected async Task<(int SizedAt, IReadOnlyList<string> SplitAcross)> WhatTheFeatureOfShows(string portfolio)
-        {
-            var item = TheItemOf(portfolio);
-            using var response = await Client.GetAsync(new Uri($"/api/latest/features/references?featureReferences={Uri.EscapeDataString(item)}", UriKind.Relative));
-            var body = await response.Content.ReadAsStringAsync();
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK), body);
-
-            var feature = JsonNode.Parse(body)!.AsArray().OfType<JsonObject>()
-                .FirstOrDefault(row => row["referenceId"]?.GetValue<string>() == item);
-            Assert.That(feature?["totalWork"], Is.InstanceOf<JsonObject>(), $"{item} is not listed with its work: {body}");
-
-            var work = feature!["totalWork"]!.AsObject();
-            var teamNames = teamIds.ToDictionary(team => $"{team.Value}", team => team.Key);
-
-            return (
-                work.Sum(share => share.Value!.GetValue<int>()),
-                [.. work.Where(share => share.Value!.GetValue<int>() > 0).Select(share => teamNames.GetValueOrDefault(share.Key, $"<team {share.Key}>")).Order(StringComparer.Ordinal)]);
-        }
-
-        /// <summary>Every Team this scenario's Lighthouse holds, by name.</summary>
-        protected IReadOnlyList<string> EveryTeam() => [.. teamIds.Keys.Order(StringComparer.Ordinal)];
-
-        /// <summary>The connection's defaults and who follows them, as the connection page reads them.</summary>
-        protected async Task<JsonObject> WhatTheConnectionPageReads(string connection) => await TheConnectionAsThePageReadsIt(connection);
-
         protected async Task<string?> TheDefaultNamedOnTheConnection(ConnectionDefault theDefault)
         {
             var read = await TheConnectionAsThePageReadsIt(JiraDcPayments);
@@ -526,171 +283,25 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
             return named is null ? null : TheFieldNamedIn(read, JiraDcPayments, named.GetValue<int?>());
         }
 
-        protected async Task<int?> HowManyFollow(ConnectionDefault theDefault)
-        {
-            var read = await TheConnectionAsThePageReadsIt(JiraDcPayments);
-            return read["usedBy"]?["followers"]?[TheMember(theDefault)]?.GetValue<int?>();
-        }
-
         protected async Task<IReadOnlyList<string>> TheFieldsOfTheConnection(string connection)
         {
             var read = await TheConnectionAsThePageReadsIt(connection);
             return [.. FieldsOf(read).Select(field => field?[DisplayName]?.ToString() ?? string.Empty)];
         }
 
-        /// <summary>Every Information entry about a changed default the saves since the scenario's start wrote.</summary>
-        protected IReadOnlyList<string> TheLogEntriesAboutChangedDefaults()
-            => [.. whatWasLogged.At(LogEventLevel.Information).Skip(logLinesBeforeTheSave).Where(line => line.Contains(" default ", StringComparison.Ordinal) && line.StartsWith("Connection \"", StringComparison.Ordinal))];
-
-        /// <summary>Each update run since the save, as "name Mode", once the queue has gone quiet.</summary>
-        protected async Task<IReadOnlyList<string>> WhatRanSinceTheSave(params string[] waitingFor)
-        {
-            var deadline = DateTime.UtcNow + LongEnoughForAnyUpdateToFinish;
-            await TheQueueGoesIdle();
-            var history = await TheRefreshHistorySinceTheSave();
-
-            while (!waitingFor.All(owner => history.Exists(entry => entry.EntityName == owner)) && DateTime.UtcNow < deadline)
-            {
-                await Task.Delay(50);
-                await TheQueueGoesIdle();
-                history = await TheRefreshHistorySinceTheSave();
-            }
-
-            return [.. history.Select(entry => $"{entry.EntityName} {entry.Mode}")];
-        }
-
-        // --- The tracker ---
-
-        private static string TheItemOf(string owner) => $"{owner}-1";
-
-        private Mock<IWorkTrackingConnector> ATrackerThatReadsWhatItIsHanded()
-        {
-            var connector = new Mock<IWorkTrackingConnector>();
-            connector.Setup(c => c.SupportsTransitionHistory(It.IsAny<WorkTrackingSystemConnection>())).Returns(false);
-            connector.As<IIncrementalSource>().Setup(c => c.SupportsIncrementalSync(It.IsAny<WorkTrackingSystemConnection>())).Returns(true);
-            connector.Setup(c => c.GetPredefinedAdditionalFields(It.IsAny<WorkTrackingSystemConnection>())).Returns([]);
-
-            connector
-                .Setup(c => c.GetWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<CancellationToken>()))
-                .Returns<TeamOnItsConnection, CancellationToken>((team, _) => Task.FromResult<IEnumerable<WorkItem>>(TheWorkItemOf(team.Team)));
-            connector
-                .As<IIncrementalSource>().Setup(c => c.GetWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
-                .Returns<TeamOnItsConnection, IReadOnlyCollection<string>, CancellationToken>((team, wanted, _) => Task.FromResult<IEnumerable<WorkItem>>([.. TheWorkItemOf(team.Team).Where(item => wanted.Contains(item.ReferenceId))]));
-            connector
-                .As<IIncrementalSource>().Setup(c => c.SweepWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<CancellationToken>()))
-                .Returns<TeamOnItsConnection, CancellationToken>((team, _) => Task.FromResult<IReadOnlyList<RemoteRecordStamp>>([new RemoteRecordStamp(TheItemOf(team.Team.Name), TheItemLastChangedAt)]));
-
-            connector
-                .As<IFeatureSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>()))
-                .Returns<PortfolioOnItsConnection, CancellationToken>((portfolio, _) => Task.FromResult(TheFeatureOf(portfolio.Portfolio)));
-            connector
-                .As<IIncrementalSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
-                .Returns<PortfolioOnItsConnection, IReadOnlyCollection<string>, CancellationToken>((portfolio, wanted, _) => Task.FromResult<List<Feature>>([.. TheFeatureOf(portfolio.Portfolio).Where(feature => wanted.Contains(feature.ReferenceId))]));
-            connector
-                .As<IIncrementalSource>().Setup(c => c.SweepFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>()))
-                .Returns<PortfolioOnItsConnection, CancellationToken>((portfolio, _) => Task.FromResult<IReadOnlyList<RemoteRecordStamp>>([new RemoteRecordStamp(TheItemOf(portfolio.Portfolio.Name), TheItemLastChangedAt)]));
-
-            return connector;
-        }
-
-        private List<WorkItem> TheWorkItemOf(Team team)
-        {
-            var parentField = Remember(team.Name, OwnerSetting.ParentOverrideField, team, team.OnItsConnection().ParentOverrideAdditionalFieldDefinitionId);
-            Remember(team.Name, OwnerSetting.Estimation, team, team.OnItsConnection().EstimationAdditionalFieldDefinitionId);
-
-            return
-            [
-                new WorkItem(new WorkItemBase
-                {
-                    ReferenceId = TheItemOf(team.Name),
-                    Name = TheItemOf(team.Name),
-                    Type = "Story",
-                    State = "In Progress",
-                    StateCategory = StateCategories.Doing,
-                    Order = "1",
-                    StartedDate = TheItemLastChangedAt,
-                    ParentReferenceId = WhatTheFieldHolds(parentField),
-                }, team)
-                {
-                    LastChangedRemote = TheItemLastChangedAt,
-                },
-            ];
-        }
-
-        private List<Feature> TheFeatureOf(Portfolio portfolio)
-        {
-            var parentField = Remember(portfolio.Name, OwnerSetting.ParentOverrideField, portfolio, portfolio.OnItsConnection().ParentOverrideAdditionalFieldDefinitionId);
-            // A tracker reads no Dependency Field for a Portfolio that ignores its dependencies.
-            Remember(portfolio.Name, OwnerSetting.DependencyField, portfolio, portfolio.IgnoreDependencies ? null : portfolio.OnItsConnection().DependencyOverrideAdditionalFieldDefinitionId);
-            var sizeField = Remember(portfolio.Name, OwnerSetting.SizeEstimateField, portfolio, portfolio.OnItsConnection().SizeEstimateAdditionalFieldDefinitionId);
-            var ownerField = Remember(portfolio.Name, OwnerSetting.FeatureOwnerField, portfolio, portfolio.OnItsConnection().FeatureOwnerAdditionalFieldDefinitionId);
-            Remember(portfolio.Name, OwnerSetting.Estimation, portfolio, portfolio.OnItsConnection().EstimationAdditionalFieldDefinitionId);
-
-            return
-            [
-                new Feature(new WorkItemBase
-                {
-                    AdditionalFieldValues = TheOwnerIn(ownerField, portfolio.OnItsConnection().FeatureOwnerAdditionalFieldDefinitionId),
-                    ReferenceId = TheItemOf(portfolio.Name),
-                    Name = TheItemOf(portfolio.Name),
-                    Type = "Epic",
-                    State = "In Progress",
-                    StateCategory = StateCategories.Doing,
-                    Order = "1",
-                    ParentReferenceId = WhatTheFieldHolds(parentField),
-                })
-                {
-                    LastChangedRemote = TheItemLastChangedAt,
-                    EstimatedSize = TheSizeIn(sizeField),
-                },
-            ];
-        }
-
-        private string? Remember(string owner, OwnerSetting setting, Unit handed, int? fieldId)
-        {
-            var field = fieldId is null
-                ? null
-                : handed.StoredOn.AdditionalFieldDefinitions.FirstOrDefault(definition => definition.Id == fieldId)?.DisplayName ?? $"<field {fieldId} is not on the connection>";
-
-            whatTheTrackerWasAskedToRead[(owner, setting)] = field;
-            return field;
-        }
-
-        // As the real trackers do, an empty or unread size field reads as size 0.
-        private int TheSizeIn(string? field)
-            => field is not null && theSizeEveryFeatureHoldsIn.TryGetValue(field, out var size) ? size : 0;
-
-        // As the real trackers do, a Feature carries the value of the owner field it was asked to read, and
-        // nothing when that field is empty.
-        private Dictionary<int, string?> TheOwnerIn(string? field, int? fieldId)
-            => field is not null && fieldId is { } id && theOwnerEveryFeatureNamesIn.TryGetValue(field, out var team) ? new() { [id] = team } : [];
-
-        private static string WhatTheFieldHolds(string? field) => field switch
-        {
-            CausedBy => WhatCausedByHolds,
-            ParentLink => WhatParentLinkHolds,
-            _ => TheTrackersOwnParent,
-        };
-
         // --- Seeding (preconditions only, never the expected outcome) ---
 
         private async Task SeedThePaymentsDepartment()
         {
-            await SeedConnection(JiraDcPayments, WorkTrackingSystems.Jira, ThePaymentsFields);
-            await SeedConnection(JiraDcTreasury, WorkTrackingSystems.Jira, (TreasuryCausedBy, "customfield_10500"));
+            await SeedConnection(JiraDcPayments, ThePaymentsFields);
+            await SeedConnection(JiraDcTreasury, (TreasuryCausedBy, "customfield_10500"));
 
-            foreach (var team in TheThreeFollowers)
-            {
-                await SeedTeam(team, ownParentOverride: null);
-            }
-
+            await SeedTeam(FraudSignals, ownParentOverride: null);
+            await SeedTeam(OpsTooling, ownParentOverride: null);
             await SeedTeam(Ledger, ownParentOverride: CausedBy);
-
-            await SeedPortfolio(CardIssuing, ownsEverything: false);
-            await SeedPortfolio(MerchantOnboarding, ownsEverything: true);
         }
 
-        private async Task SeedConnection(string name, WorkTrackingSystems system, params (string DisplayName, string Reference)[] fields)
+        private async Task SeedConnection(string name, params (string DisplayName, string Reference)[] fields)
         {
             using var scope = Factory.Services.CreateScope();
             var repository = scope.ServiceProvider.GetRequiredService<IRepository<WorkTrackingSystemConnection>>();
@@ -698,15 +309,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
             var connection = new WorkTrackingSystemConnection
             {
                 Name = name,
-                WorkTrackingSystem = system,
-                AuthenticationMethodKey = system switch
-                {
-                    WorkTrackingSystems.Jira => AuthenticationMethodKeys.JiraDataCenter,
-                    WorkTrackingSystems.AzureDevOps => AuthenticationMethodKeys.AzureDevOpsPat,
-                    WorkTrackingSystems.Linear => AuthenticationMethodKeys.LinearApiKey,
-                    WorkTrackingSystems.ServiceNow => AuthenticationMethodKeys.ServiceNowBasic,
-                    _ => AuthenticationMethodKeys.None,
-                },
+                WorkTrackingSystem = WorkTrackingSystems.Jira,
+                AuthenticationMethodKey = AuthenticationMethodKeys.JiraDataCenter,
             };
 
             connection.Options.Add(new WorkTrackingSystemConnectionOption { Key = JiraWorkTrackingOptionNames.Url, Value = "https://jira.payments.example", IsSecret = false });
@@ -750,69 +354,21 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
             teamIds[name] = team.Id;
         }
 
-        private async Task SeedPortfolio(string name, bool ownsEverything, string onConnection = JiraDcPayments)
-        {
-            using var scope = Factory.Services.CreateScope();
-            var services = scope.ServiceProvider;
-            var connection = services.GetRequiredService<IRepository<WorkTrackingSystemConnection>>().GetById(connectionIds[onConnection])!;
-
-            var portfolio = new Portfolio
-            {
-                Name = name,
-                StoredOn = connection,
-                DoneItemsCutoffDays = 365,
-                DataRetrievalValue = $"project = {name.Replace(' ', '_')}",
-                WorkItemTypes = ["Epic"],
-                ToDoStates = ["New"],
-                DoingStates = ["In Progress"],
-                DoneStates = ["Done"],
-            };
-
-            if (ownsEverything)
-            {
-                portfolio.OwnParentOverride(TheFieldOn(connection, ParentLink));
-                portfolio.OwnDependencyField(TheFieldOn(connection, BlockedByKeys));
-                portfolio.OwnSizeEstimateField(TheFieldOn(connection, TShirtSize));
-                portfolio.OwnFeatureOwnerField(TheFieldOn(connection, ProductOwner));
-                portfolio.OwningEstimationField(TheFieldOn(connection, StoryPoints));
-                portfolio.OwningEstimationUnit(Points);
-            }
-
-            var repository = services.GetRequiredService<IRepository<Portfolio>>();
-            repository.Add(portfolio);
-            await repository.Save();
-            portfolioIds[name] = portfolio.Id;
-        }
-
         private static int TheFieldOn(WorkTrackingSystemConnection connection, string displayName)
             => connection.AdditionalFieldDefinitions.First(field => field.DisplayName == displayName).Id;
 
         // --- The saves, as the pages send them ---
 
-        private async Task SetTheRestAside()
+        private async Task SaveTheConnection(Action<JsonObject> edit)
         {
-            await SetTheRefreshHistoryAside();
-            logLinesBeforeTheSave = whatWasLogged.At(LogEventLevel.Information).Count;
-        }
-
-        private async Task SetTheRefreshHistoryAside()
-            => lastHistoryEntryBeforeTheSave = (await TheRefreshHistory()).Select(entry => entry.Id).DefaultIfEmpty(0).Max();
-
-        private Task SaveTheConnection(Action<JsonObject> edit, bool startUpdates) => SaveTheConnection(JiraDcPayments, edit, startUpdates);
-
-        private async Task SaveTheConnection(string connection, Action<JsonObject> edit, bool startUpdates)
-        {
-            await SetTheRestAside();
-            var read = await TheConnectionAsThePageReadsIt(connection);
+            var read = await TheConnectionAsThePageReadsIt(JiraDcPayments);
             edit(read);
-            await Put(connection, read, startUpdates);
+            await Put(JiraDcPayments, read);
         }
 
-        // A save left to the route's own choice updates every Team and Portfolio whose fetch it moved, and the
-        // test then waits for those updates to finish. Only the scenarios that look at the updates ask for them.
-        private async Task Put(string connection, JsonObject body, bool startUpdates)
+        private async Task Put(string connection, JsonObject body)
         {
-            var route = $"{ConnectionsRoute}/{connectionIds[connection]}?startUpdates={(startUpdates ? "true" : "false")}";
+            var route = $"{ConnectionsRoute}/{connectionIds[connection]}?startUpdates=false";
 
             using var content = AsJson(body);
             using var response = await Client.PutAsync(new Uri(route, UriKind.Relative), content);
@@ -854,12 +410,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
             return JsonNode.Parse(body)!.AsObject();
         }
 
-        private string TheOwnersRoute(string owner)
-            => teamIds.TryGetValue(owner, out var team) ? $"/api/latest/teams/{team}" : $"/api/latest/portfolios/{portfolioIds[owner]}";
-
-        /// <summary>The id of one of the connection's Additional Fields, as the connection page reads it.</summary>
-        private async Task<int> TheFieldId(string connection, string fieldName)
-            => TheFieldIdIn(await TheConnectionAsThePageReadsIt(connection), fieldName);
+        private string TheOwnersRoute(string owner) => $"/api/latest/teams/{teamIds[owner]}";
 
         private static int TheFieldIdIn(JsonObject connectionRead, string fieldName)
             => TheField(FieldsOf(connectionRead), fieldName)["id"]!.GetValue<int>();
@@ -874,26 +425,12 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
                 : FieldsOf(connectionRead).OfType<JsonObject>().FirstOrDefault(field => field["id"]?.GetValue<int>() == fieldId)?[DisplayName]?.GetValue<string>()
                     ?? $"<field {fieldId} is not on {connection}>";
 
-        private static void SetTheOwnersValue(JsonObject settings, OwnerSetting setting, int? fieldId, Source? source)
-        {
-            settings[TheEffectiveIdMember(setting)] = fieldId;
-
-            if (source is null)
-            {
-                settings.Remove($"{TheOwnerMember(setting)}Source");
-            }
-            else
-            {
-                settings[$"{TheOwnerMember(setting)}Source"] = source.Value.ToString();
-            }
-        }
-
-        private static JsonObject AnEstimationBundle(int fieldId, string unit, params string[] categories) => new()
+        private static JsonObject AnEstimationBundle(int fieldId, string unit) => new()
         {
             ["additionalFieldDefinitionId"] = fieldId,
             ["unit"] = unit,
-            [NonNumericEstimation] = categories.Length > 0,
-            ["estimationCategoryValues"] = new JsonArray([.. categories.Select(category => (JsonNode)category)]),
+            ["useNonNumericEstimation"] = false,
+            ["estimationCategoryValues"] = new JsonArray(),
         };
 
         private static JsonObject DefaultsOf(JsonObject read)
@@ -910,30 +447,16 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
         private static string TheMember(ConnectionDefault theDefault) => theDefault switch
         {
             ConnectionDefault.TeamsParentOverrideField => "parentOverrideForTeams",
-            ConnectionDefault.PortfoliosParentOverrideField => "parentOverrideForPortfolios",
-            ConnectionDefault.PortfoliosDependencyField => "dependencyFieldForPortfolios",
-            ConnectionDefault.PortfoliosSizeEstimateField => "sizeEstimateFieldForPortfolios",
-            ConnectionDefault.PortfoliosFeatureOwnerField => "featureOwnerFieldForPortfolios",
             ConnectionDefault.TeamsEstimation => "estimationForTeams",
-            ConnectionDefault.PortfoliosEstimation => "estimationForPortfolios",
             _ => throw new ArgumentOutOfRangeException(nameof(theDefault), theDefault, null),
         };
 
         private static string TheOwnerMember(OwnerSetting setting) => setting switch
         {
             OwnerSetting.ParentOverrideField => "parentOverride",
-            OwnerSetting.DependencyField => "dependencyField",
-            OwnerSetting.SizeEstimateField => "sizeEstimate",
-            OwnerSetting.FeatureOwnerField => "featureOwner",
             OwnerSetting.Estimation => "estimation",
             _ => throw new ArgumentOutOfRangeException(nameof(setting), setting, null),
         };
-
-        // A Portfolio's settings name the Dependency Field's source and default "dependencyField…", but its id
-        // keeps the "dependencyOverride…" name it had before it could follow the connection.
-        private static string TheEffectiveIdMember(OwnerSetting setting) => setting == OwnerSetting.DependencyField
-            ? "dependencyOverrideAdditionalFieldDefinitionId"
-            : $"{TheOwnerMember(setting)}AdditionalFieldDefinitionId";
 
         private static JsonArray FieldsOf(JsonObject read) => read[AdditionalFieldDefinitions]!.AsArray();
 
@@ -942,36 +465,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
 
         private static StringContent AsJson(JsonObject body) => new(body.ToJsonString(), Encoding.UTF8, JsonMediaType);
 
-        // --- Reading the Task Manager and the refresh history ---
-
-        /// <summary>One row of Refresh History, as the System Info page reads it.</summary>
-        private sealed record ARefreshHistoryRow(int Id, string EntityName, string Mode);
-
-        private async Task<List<ARefreshHistoryRow>> TheRefreshHistory()
-        {
-            using var response = await Client.GetAsync(new Uri(RefreshLogRoute, UriKind.Relative));
-            var body = await response.Content.ReadAsStringAsync();
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK), body);
-
-            using var rows = JsonDocument.Parse(body);
-            return [.. rows.RootElement.EnumerateArray()
-                .Where(row => IsATeamOrPortfolioRow(row.GetProperty("type")))
-                .Select(row => new ARefreshHistoryRow(
-                    row.GetProperty("id").GetInt32(),
-                    row.GetProperty("entityName").GetString() ?? string.Empty,
-                    row.GetProperty("mode").ToString()))
-                .OrderBy(row => row.Id)];
-        }
-
-        private static bool IsATeamOrPortfolioRow(JsonElement type)
-            => type.ValueKind == JsonValueKind.String
-                ? type.GetString() is nameof(RefreshType.Team) or nameof(RefreshType.Portfolio)
-                : type.GetInt32() is (int)RefreshType.Team or (int)RefreshType.Portfolio;
-
-        private async Task<List<ARefreshHistoryRow>> TheRefreshHistorySinceTheSave()
-            => [.. (await TheRefreshHistory()).Where(entry => entry.Id > lastHistoryEntryBeforeTheSave)];
-
-        protected async Task TheQueueGoesIdle()
+        private async Task TheQueueGoesIdle()
             => await SharedHostCleanup.WaitUntilTheQueueIsIdleOrFail(Factory.Services, LongEnoughForAnyUpdateToFinish);
     }
 }

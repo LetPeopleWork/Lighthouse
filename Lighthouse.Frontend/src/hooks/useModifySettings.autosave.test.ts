@@ -734,6 +734,46 @@ describe("switching the work tracking system connection", () => {
 		expect(saved.workTrackingSystemConnectionId).toBe(2);
 	});
 
+	it("saves nothing while the new connection's types are on their way, and then saves the kept ones", async () => {
+		const saveSettings = vi.fn().mockResolvedValue(undefined);
+		let answerTheTypes: (types: string[]) => void = () => {};
+		const args = makeArgs(
+			{
+				saveSettings,
+				getWorkTrackingSystems: twoTrackerConnections(),
+				mappedTypesOn: () =>
+					new Promise<string[]>((resolve) => {
+						answerTheTypes = resolve;
+					}),
+			},
+			teamAdminCanSave,
+		);
+		const { result } = renderHook(() => useModifySettings(args));
+		await waitFor(() =>
+			expect(result.current.selectedWorkTrackingSystem?.id).toBe(1),
+		);
+
+		act(() =>
+			result.current.handleWorkTrackingSystemChange("Borealis Tracker"),
+		);
+		await actAndSettle(() => {
+			vi.advanceTimersByTime(DEBOUNCE_MS * 2);
+		});
+		expect(saveSettings).not.toHaveBeenCalled();
+
+		await actAndSettle(() => answerTheTypes(["story"]));
+		await actAndSettle(() => {
+			vi.advanceTimersByTime(DEBOUNCE_MS);
+		});
+
+		expect(saveSettings).toHaveBeenCalledExactlyOnceWith(
+			expect.objectContaining({
+				workTrackingSystemConnectionId: 2,
+				workItemTypes: ["story"],
+			}),
+		);
+	});
+
 	it("stays silent on mount and after a conflict reload re-selects the connection", async () => {
 		const saveSettings = vi.fn().mockResolvedValue(undefined);
 		const args = makeArgs(

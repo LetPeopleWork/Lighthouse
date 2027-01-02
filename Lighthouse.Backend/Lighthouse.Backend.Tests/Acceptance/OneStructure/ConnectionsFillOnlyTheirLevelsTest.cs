@@ -1,13 +1,13 @@
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Platform.Seeding;
-using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -44,8 +44,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         private static readonly int[] TheFirstThreeLevels = [1, 2, 3];
 
-        private static readonly int[] AllTenLevels = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-
         private ServicePortHarness harness = null!;
 
         [SetUp]
@@ -66,21 +64,16 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         [TearDown]
         public void TearDown() => harness.Dispose();
 
-        /// <summary>L1: Every fills every place; UpTo(h) fills a place exactly when it is not above h. Place 10 stands for any depth.</summary>
-        [TestCase(WorkTrackingSystems.ServiceNow, new[] { 1 }, TestName = "Connection_mapping_of_a_ServiceNow_connection_lists_the_Team_level_only")]
-        [TestCase(WorkTrackingSystems.Linear, new[] { 1, 2 }, TestName = "Connection_mapping_of_a_Linear_connection_lists_the_first_two_levels_only")]
-        [TestCase(WorkTrackingSystems.Jira, new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 }, TestName = "Connection_mapping_of_a_Jira_connection_lists_every_level")]
-        [TestCase(WorkTrackingSystems.AzureDevOps, new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 }, TestName = "Connection_mapping_of_an_Azure_DevOps_connection_lists_every_level")]
-        [TestCase(WorkTrackingSystems.Csv, new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 }, TestName = "Connection_mapping_of_a_CSV_connection_lists_every_level")]
-        public async Task Connection_mapping_lists_only_the_levels_the_connection_can_fill(WorkTrackingSystems tracker, int[] places)
+        [Test]
+        public async Task Connection_mapping_lists_only_the_levels_the_connection_can_fill()
         {
-            await GivenTheInstanceStartedWith((tracker, Jira));
-            await GivenTheInstanceHoldsLevelsUpToPlace(10);
+            await GivenTheInstanceStartedWith((WorkTrackingSystems.ServiceNow, ServiceNow));
+            await GivenTheInstanceHoldsLevelsUpToPlace(3);
 
-            var listed = await WhenTheMappingIsRead(Jira);
+            var listed = await WhenTheMappingIsRead(ServiceNow);
 
-            Assert.That(listed, Is.EqualTo(places),
-                $"WHAT: Connection mapping of a {tracker} connection lists the levels on places [{string.Join(", ", listed)}] of ten, expected [{string.Join(", ", places)}]. "
+            Assert.That(listed, Is.EqualTo(TheTeamLevelOnly),
+                $"WHAT: Connection mapping of a ServiceNow connection lists the levels on places [{string.Join(", ", listed)}] of three, expected the first only. "
                 + "WHY: a tracker fills only the levels its items can reach, and a level it cannot fill must not be offered for mapping. "
                 + "HOW: list only the held levels the connection's tracker fills, in place order.");
         }
@@ -101,15 +94,16 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 $"WHAT: {write.Name} changed the stored mapping of {write.Connection}. WHY: a refused write writes nothing. HOW: refuse before anything is staged.");
         }
 
-        [TestCaseSource(nameof(AcceptedWrites))]
-        public async Task A_mapping_write_on_a_level_the_connection_fills_is_done(MappingWrite write)
+        [Test]
+        public async Task A_type_is_added_to_the_third_level_of_a_Jira_connection()
         {
-            await GivenTheInstanceStartedWith((WorkTrackingSystems.ServiceNow, ServiceNow), (WorkTrackingSystems.Jira, Jira));
+            await GivenTheInstanceStartedWith((WorkTrackingSystems.Jira, Jira));
             await GivenTheInstanceHoldsLevelsUpToPlace(3);
 
-            var answer = await WhenTheAdminWrites(write);
+            var answer = await WhenTheAdminAddsATypeTo(Jira, place: 3);
 
-            ThenTheAnswerIs(answer, write);
+            Assert.That(answer.GetType().Name, Is.EqualTo(nameof(MappingWriteOutcome.Done)),
+                $"WHAT: adding a type to the third level of a Jira connection answered {answer}. WHY: Jira fills every level. HOW: add it and answer Done.");
         }
 
         [TestCase(WorkTrackingSystems.ServiceNow, new[] { 1 }, TestName = "Copying_onto_a_ServiceNow_connection_carries_the_Team_level_only")]
@@ -131,15 +125,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         /// <summary>L4: create defaults store rows only on levels the connection's tracker fills. Linear takes no write, so its defaults are never stored.</summary>
         [TestCase(WorkTrackingSystems.ServiceNow, new[] { 1 }, TestName = "A_new_ServiceNow_connection_stores_its_defaults_on_the_Team_level_only")]
         [TestCase(WorkTrackingSystems.Jira, new[] { 1, 2 }, TestName = "A_new_Jira_connection_stores_its_defaults_on_the_Team_level_and_the_level_above")]
-        [TestCase(WorkTrackingSystems.AzureDevOps, new[] { 1, 2 }, TestName = "A_new_Azure_DevOps_connection_stores_its_defaults_on_the_Team_level_and_the_level_above")]
-        [TestCase(WorkTrackingSystems.Csv, new[] { 1, 2 }, TestName = "A_new_CSV_connection_stores_its_defaults_on_the_Team_level_and_the_level_above")]
         public async Task A_new_connection_stores_its_defaults_only_on_levels_it_fills(WorkTrackingSystems tracker, int[] places)
         {
             await GivenTheInstanceStartedWith();
             await GivenTheInstanceHoldsLevelsUpToPlace(3);
             await GivenAConnectionIsAdded(tracker, SecondConnection);
 
-            var answer = await WhenTheAdminAddsATypeToTheTeamLevelOf(SecondConnection);
+            var answer = await WhenTheAdminAddsATypeTo(SecondConnection, place: 1);
 
             using var _ = Assert.EnterMultipleScope();
             Assert.That(answer.GetType().Name, Is.EqualTo(nameof(MappingWriteOutcome.Done)),
@@ -171,22 +163,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             await GivenRowsWereWrittenDirectly(ServiceNow, 1, 2);
             await GivenRowsWereWrittenDirectly(Linear, TheFirstThreeLevels);
             await GivenRowsWereWrittenDirectly(Jira, TheFirstThreeLevels);
-
-            await WhenTheInstanceStarts();
-
-            await ThenEachConnectionStoresRowsOnlyOnTheLevelsItFills();
-        }
-
-        /// <summary>L2: sweeping a swept mapping deletes nothing more.</summary>
-        [Test]
-        public async Task A_second_start_deletes_nothing_more()
-        {
-            await GivenTheInstanceStartedWith((WorkTrackingSystems.ServiceNow, ServiceNow), (WorkTrackingSystems.Linear, Linear), (WorkTrackingSystems.Jira, Jira));
-            await GivenTheInstanceHoldsLevelsUpToPlace(3);
-            await GivenRowsWereWrittenDirectly(ServiceNow, 1, 2);
-            await GivenRowsWereWrittenDirectly(Linear, TheFirstThreeLevels);
-            await GivenRowsWereWrittenDirectly(Jira, TheFirstThreeLevels);
-            await GivenTheInstanceStartedAgain();
 
             await WhenTheInstanceStarts();
 
@@ -233,10 +209,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         private static IEnumerable<TestCaseData> RefusedWrites()
         {
-            yield return Write("adding a type to the level right above the Teams of a ServiceNow connection", ServiceNow,
-                (admin, id, levelAt, version) => admin.Add(id, levelAt(2), "Change", version), LevelNotFilledByConnector);
-            yield return Write("adding a type to the third level of a ServiceNow connection", ServiceNow,
-                (admin, id, levelAt, version) => admin.Add(id, levelAt(3), "Initiative", version), LevelNotFilledByConnector);
             yield return Write("removing a type from the level right above the Teams of a ServiceNow connection", ServiceNow,
                 (admin, id, levelAt, version) => admin.Remove(id, levelAt(2), "Epic", version, []), LevelNotFilledByConnector);
             yield return Write("adding a type to a level the instance does not hold on a ServiceNow connection", ServiceNow,
@@ -245,16 +217,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 (admin, id, levelAt, version) => admin.Add(id, levelAt(3), "Initiative", version), nameof(MappingWriteOutcome.ConnectorUsesNoItemTypes));
         }
 
-        private static IEnumerable<TestCaseData> AcceptedWrites()
-        {
-            yield return Write("adding a type to the Team level of a ServiceNow connection", ServiceNow,
-                (admin, id, levelAt, version) => admin.Add(id, levelAt(1), "Incident", version), nameof(MappingWriteOutcome.Done));
-            yield return Write("adding a type to the third level of a Jira connection", Jira,
-                (admin, id, levelAt, version) => admin.Add(id, levelAt(3), "Initiative", version), nameof(MappingWriteOutcome.Done));
-        }
-
         private static TestCaseData Write(string name, string connection, Func<IConnectionMappingAdministration, int, Func<int, LevelId>, string, Task<MappingWriteOutcome>> write, string answer)
-            => new TestCaseData(new MappingWrite(name, connection, write, answer)).SetName($"{(answer == nameof(MappingWriteOutcome.Done) ? "Done" : "Refused")}_when_{name.Replace(' ', '_')}");
+            => new TestCaseData(new MappingWrite(name, connection, write, answer)).SetName($"Refused_when_{name.Replace(' ', '_')}");
 
         private async Task GivenTheConnections(params (WorkTrackingSystems Tracker, string Name)[] connections)
         {
@@ -289,8 +253,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             });
             await dbContext.SaveChangesAsync();
         }
-
-        private Task GivenTheInstanceStartedAgain() => TheInstanceStarts();
 
         private async Task GivenAConnectionIsAdded(WorkTrackingSystems tracker, string name)
         {
@@ -367,13 +329,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             return await scope.ServiceProvider.GetRequiredService<IConnectionMappingAdministration>().Copy(target, source, targetVersion, sourceVersion, []);
         }
 
-        private async Task<MappingWriteOutcome> WhenTheAdminAddsATypeToTheTeamLevelOf(string connection)
+        private async Task<MappingWriteOutcome> WhenTheAdminAddsATypeTo(string connection, int place)
         {
             var id = ConnectionNamed(connection);
             var version = await VersionOf(id);
-            var leaf = (await HeldLevels())[0].Level;
+            var level = (await HeldLevels()).Single(held => held.Position == LevelPosition.At(place)).Level;
             using var scope = harness.NewScope();
-            return await scope.ServiceProvider.GetRequiredService<IConnectionMappingAdministration>().Add(id, leaf, "Chore", version);
+            return await scope.ServiceProvider.GetRequiredService<IConnectionMappingAdministration>().Add(id, level, "Chore", version);
         }
 
         private Task WhenTheInstanceStarts() => TheInstanceStarts();

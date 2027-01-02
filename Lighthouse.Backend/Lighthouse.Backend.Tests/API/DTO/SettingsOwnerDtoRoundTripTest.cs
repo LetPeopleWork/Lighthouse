@@ -1,14 +1,14 @@
-using Lighthouse.Backend.Tests.TestHelpers;
-using Lighthouse.Backend.Tests.TestDoubles;
-using System.Text.Json.Serialization;
-using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
-using System.Text.Json.Nodes;
 using System.Reflection;
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Lighthouse.Backend.Tests.TestDoubles;
+using Lighthouse.Backend.Tests.TestHelpers;
 using Moq;
 
 namespace Lighthouse.Backend.Tests.API.DTO
@@ -256,6 +256,24 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 Assert.That(page["parentOverrideSource"]?.ToString(), Is.EqualTo(source));
                 Assert.That(page["parentOverrideDefaultName"]?.ToString(), Is.EqualTo(defaultName));
                 Assert.That(page["parentOverrideAdditionalFieldDefinitionId"]?.GetValue<int?>(), Is.EqualTo(reads));
+            }
+        }
+
+        [Test]
+        public void The_settings_page_of_a_leaf_unit_names_the_Parent_default_it_follows_and_the_tracker_it_is_set_on()
+        {
+            var connection = new WorkTrackingSystemConnection { Id = 1, WorkTrackingSystem = WorkTrackingSystems.ServiceNow, ParentOverrideForTeams = TheTeamsParentDefault };
+            connection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = TheTeamsParentDefault, DisplayName = "Caused by", Reference = "caused_by" });
+            var leafUnit = new Team { Name = "Fraud Signals", StoredOn = connection, WorkTrackingSystemConnectionId = 1 };
+
+            var page = JsonSerializer.SerializeToNode(UnitSettingsForms.TeamSetting(leafUnit.OnItsConnection(), TestToday.Ambient), AsTheWireSendsIt)!.AsObject();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(page["parentOverrideSource"]?.ToString(), Is.EqualTo("ConnectionDefault"));
+                Assert.That(page["parentOverrideDefaultName"]?.ToString(), Is.EqualTo("Caused by"));
+                Assert.That(page["parentOverrideAdditionalFieldDefinitionId"]?.GetValue<int?>(), Is.EqualTo(TheTeamsParentDefault));
+                Assert.That(page["workTrackingSystem"]?.ToString(), Is.EqualTo("ServiceNow"));
             }
         }
 
