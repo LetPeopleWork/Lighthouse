@@ -169,6 +169,21 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         }
 
         [Test]
+        public async Task A_change_is_stored_before_it_is_announced()
+        {
+            var storedWhenAnnounced = false;
+            var stored = false;
+            repositoryMock.Setup(r => r.Save()).Callback(() => stored = true).Returns(Task.CompletedTask);
+            dispatcherMock.Setup(d => d.PublishAsync(It.IsAny<BlackoutConfigurationChanged>(), It.IsAny<CancellationToken>()))
+                .Callback(() => storedWhenAnnounced = stored)
+                .Returns(Task.CompletedTask);
+
+            await subject.Create(new BlackoutPeriodDto { Start = new DateOnly(2026, 4, 10), End = new DateOnly(2026, 4, 15) });
+
+            Assert.That(storedWhenAnnounced, Is.True);
+        }
+
+        [Test]
         public async Task Create_StartAfterEnd_IsRefused()
         {
             var dto = new BlackoutPeriodDto
