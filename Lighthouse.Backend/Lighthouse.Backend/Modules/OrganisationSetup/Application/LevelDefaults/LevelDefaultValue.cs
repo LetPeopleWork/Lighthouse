@@ -12,6 +12,14 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.LevelDefaults
         {
         }
 
+        /// <summary>The list an edit sends; sending none asks for no list of the level's own, which reads the tracker's own parent.</summary>
+        /// <param name="entries">An entry naming nothing is kept as null, so that the list refuses it.</param>
+        public static LevelDefaultValue ParentSourcesSent(IEnumerable<ParentSourceEntry?>? entries)
+            => new OfParentSources([.. (entries ?? [ParentSourceEntry.TrackerParent]).Select(entry => entry!)]);
+
+        /// <summary>The estimation an edit sends; sending none clears it.</summary>
+        public static LevelDefaultValue EstimationSent(EstimationBundle? bundle) => new OfEstimation(bundle ?? EstimationBundle.None);
+
         /// <summary>What the stored defaults hold for the setting, in the shape an edit sends it.</summary>
 #pragma warning disable CS8524 // Every named setting has an arm; an int cast outside the enum is not a setting.
         public static LevelDefaultValue StoredIn(SharedSetting setting, LevelDefaults stored)

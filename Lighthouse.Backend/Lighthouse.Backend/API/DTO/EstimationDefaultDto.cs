@@ -23,9 +23,7 @@ namespace Lighthouse.Backend.API.DTO
             }
             : null;
 
-        // A bundle without a field estimates nothing, so its other parts are not kept either.
-        public EstimationBundle ToBundle() => AdditionalFieldDefinitionId is null
-            ? EstimationBundle.None
-            : new EstimationBundle(AdditionalFieldDefinitionId, Unit, UseNonNumericEstimation ?? false, EstimationCategoryValues ?? []);
+        public EstimationBundle ToBundle()
+            => EstimationBundle.Sent(AdditionalFieldDefinitionId, Unit, UseNonNumericEstimation ?? false, EstimationCategoryValues ?? []);
     }
 }

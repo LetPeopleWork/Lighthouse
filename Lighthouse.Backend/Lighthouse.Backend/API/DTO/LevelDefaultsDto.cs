@@ -43,16 +43,13 @@ namespace Lighthouse.Backend.API.DTO
 #pragma warning disable CS8524 // Every named setting has an arm; an int cast outside the enum is not a setting.
         private LevelDefaultValue ValueOf(SharedSetting setting) => setting switch
         {
-            SharedSetting.ParentSources => new LevelDefaultValue.OfParentSources([.. (ParentSources ?? [ParentSourceEntryDtoForTheOwnParent]).Select(entry => entry?.ToEntry()!)]),
-            SharedSetting.Estimation => new LevelDefaultValue.OfEstimation(Estimation?.ToBundle() ?? Models.EstimationBundle.None),
+            SharedSetting.ParentSources => LevelDefaultValue.ParentSourcesSent(ParentSources?.Select(entry => entry?.ToEntry())),
+            SharedSetting.Estimation => LevelDefaultValue.EstimationSent(Estimation?.ToBundle()),
             SharedSetting.DependencyField => new LevelDefaultValue.OfField(DependencyField),
             SharedSetting.SizeEstimateField => new LevelDefaultValue.OfField(SizeEstimateField),
             SharedSetting.FeatureOwnerField => new LevelDefaultValue.OfField(FeatureOwnerField),
         };
 #pragma warning restore CS8524
-
-        // A sent null list asks for no list of the level's own, which reads the tracker's own parent.
-        private static readonly ParentSourceEntryDto ParentSourceEntryDtoForTheOwnParent = new() { Kind = Models.ParentSourceKind.TrackerParent };
 
         /// <summary>The JSON name of each setting's member.</summary>
         internal static readonly IReadOnlyDictionary<SharedSetting, string> MemberNames = new Dictionary<SharedSetting, string>

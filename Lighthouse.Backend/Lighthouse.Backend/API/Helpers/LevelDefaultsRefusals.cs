@@ -15,14 +15,14 @@ namespace Lighthouse.Backend.API.Helpers
         public const string ParentSourcesRefusedCode = "connection-parent-sources-refused";
 
         /// <summary>One answer for every refusal; its code is the first refusal's, and its detail says every one of them.</summary>
-        public static ObjectResult LevelDefaultsRefused(this ControllerBase controller, IReadOnlyList<LevelDefaultRefusal> refusals)
+        public static ObjectResult LevelDefaultsRefused(this ControllerBase controller, LevelDefaultsWriteOutcome.Refused refused)
         {
-            ArgumentNullException.ThrowIfNull(refusals);
+            ArgumentNullException.ThrowIfNull(refused);
             return controller.RefusedWithCode(
                 StatusCodes.Status400BadRequest,
-                CodeOf(refusals[0]),
+                CodeOf(refused.Refusals[0]),
                 "The level cannot hold these defaults.",
-                string.Join(" ", refusals.Select(refusal => refusal.Message)));
+                refused.Message);
         }
 
         private static string CodeOf(LevelDefaultRefusal refusal) => refusal switch

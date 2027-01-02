@@ -21,16 +21,7 @@ namespace Lighthouse.Backend.API.DTO
 
         public LevelDefaultsEdit ToEdit() => Sent.ToEdit();
 
-        /// <summary>The version as the defaults hold it; a version that is no version can only be outdated.</summary>
-        public Guid? VersionSent()
-        {
-            if (Version is null)
-            {
-                return null;
-            }
-
-            return Guid.TryParse(Version, out var parsed) ? parsed : Guid.NewGuid();
-        }
+        public Guid? VersionSent() => LevelDefaultsEdit.VersionNamed(Version);
     }
 
     /// <summary>Reads which defaults members were sent, so a member left out is told apart from one sent as null.</summary>

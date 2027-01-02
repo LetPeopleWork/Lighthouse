@@ -35,11 +35,6 @@ namespace Lighthouse.Backend.API.DTO
             => sentField != held?.ToTheLegacyField() && TextOf(sentList) == TextOf(held);
 
         /// <summary>The entry this names; null when it is neither the tracker's own parent nor a field, so the list can refuse it.</summary>
-        public ParentSourceEntry? ToEntry() => (Kind, AdditionalFieldDefinitionId) switch
-        {
-            (ParentSourceKind.TrackerParent, null) => ParentSourceEntry.TrackerParent,
-            (ParentSourceKind.AdditionalField, { } field) => ParentSourceEntry.Field(field),
-            _ => null,
-        };
+        public ParentSourceEntry? ToEntry() => ParentSourceEntry.Naming(Kind, AdditionalFieldDefinitionId);
     }
 }

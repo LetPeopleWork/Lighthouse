@@ -17,6 +17,10 @@ namespace Lighthouse.Backend.Models
             CategoryValues = [.. categoryValues];
         }
 
+        /// <summary>The bundle these parts make; without a field it estimates nothing, so the other parts are not kept either.</summary>
+        public static EstimationBundle Sent(int? additionalFieldDefinitionId, string? unit, bool useNonNumericEstimation, IEnumerable<string> categoryValues)
+            => additionalFieldDefinitionId is null ? None : new(additionalFieldDefinitionId, unit, useNonNumericEstimation, categoryValues);
+
         public int? AdditionalFieldDefinitionId { get; }
 
         public string? Unit { get; }

@@ -40,6 +40,10 @@ namespace Lighthouse.Backend.Models
         public static ParentSourceEntry Field(int additionalFieldDefinitionId)
             => new(ParentSourceKind.AdditionalField, additionalFieldDefinitionId);
 
+        /// <summary>The entry these two name, or null when together they name neither the tracker's own parent nor a field.</summary>
+        public static ParentSourceEntry? Naming(ParentSourceKind? kind, int? additionalFieldDefinitionId)
+            => kind is { } named && CanBeKept(named, additionalFieldDefinitionId) ? new(named, additionalFieldDefinitionId) : null;
+
         private static bool CanBeKept(ParentSourceKind kind, int? additionalFieldDefinitionId) => kind switch
         {
             ParentSourceKind.TrackerParent => additionalFieldDefinitionId is null,

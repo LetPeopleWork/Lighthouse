@@ -14,7 +14,11 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.LevelDefaults
         public sealed record LevelNotFound : LevelDefaultsWriteOutcome;
 
         /// <param name="Refusals">Every independent reason the edit cannot be stored; nothing was written.</param>
-        public sealed record Refused(IReadOnlyList<LevelDefaultRefusal> Refusals) : LevelDefaultsWriteOutcome;
+        public sealed record Refused(IReadOnlyList<LevelDefaultRefusal> Refusals) : LevelDefaultsWriteOutcome
+        {
+            /// <summary>Every reason in one text, so the admin can correct all of them at once.</summary>
+            public string Message => string.Join(" ", Refusals.Select(refusal => refusal.Message));
+        }
 
         public sealed record ChangedMeanwhile : LevelDefaultsWriteOutcome;
     }

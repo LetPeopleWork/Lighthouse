@@ -98,7 +98,7 @@ namespace Lighthouse.Backend.API
                 LevelDefaultsWriteOutcome.ConnectionNotFound => this.ConnectionNotFound(connectionId),
                 LevelDefaultsWriteOutcome.LevelNotFound => this.LevelNotFound(level),
                 LevelDefaultsWriteOutcome.ChangedMeanwhile => this.MappingChangedMeanwhile(),
-                LevelDefaultsWriteOutcome.Refused refused => this.LevelDefaultsRefused(refused.Refusals),
+                LevelDefaultsWriteOutcome.Refused refused => this.LevelDefaultsRefused(refused),
                 _ => throw new InvalidOperationException($"Setting the defaults of level {level} on connection {connectionId} answered {outcome}, which a defaults write never answers."),
             };
         }
