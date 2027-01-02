@@ -7,6 +7,7 @@ const STATUS_OF_REFUSAL: Record<SetUpRefusalReason, number> = {
 	NOT_FOUND: 404,
 	NOT_ACCEPTED: 400,
 	LEVEL_HOLDS_UNITS: 409,
+	CHANGED_MEANWHILE: 409,
 };
 
 /** Fails with the server's sentence when nothing was changed, so a refusal cannot be taken for a success. */

@@ -185,7 +185,7 @@ describe("A refused create of a leaf unit", () => {
 				},
 			]);
 			const context = createMockApiServiceContext({
-				connectionMappingService: {
+				connectionMappingApi: {
 					getMapping: vi.fn().mockResolvedValue({
 						connectionId: 1,
 						usesItemTypes: true,
@@ -516,7 +516,7 @@ describe("A refused create of an upper unit", () => {
 						aConnection(8, "Other Jira"),
 					]),
 			} as never,
-			connectionMappingService: {
+			connectionMappingApi: {
 				getMapping: vi.fn().mockResolvedValue({
 					connectionId: 7,
 					usesItemTypes: true,

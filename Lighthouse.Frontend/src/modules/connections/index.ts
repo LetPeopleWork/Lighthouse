@@ -11,8 +11,11 @@ export {
 	withoutMapping,
 } from "./mappings/writeBackRules";
 export {
+	estimationFromAnswer,
 	type ListedConnection,
 	type MappedConnection,
+	parentSourcesFromAnswer,
+	trackerNamed,
 	unitConnectionsOf,
 } from "./reads/connectionFromAnswer";
 export {

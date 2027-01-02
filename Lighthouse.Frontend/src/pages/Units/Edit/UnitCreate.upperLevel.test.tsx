@@ -8,11 +8,11 @@ import type { ILevel } from "../../../models/Levels/Level";
 import type { IConnectionMapping } from "../../../models/Mapping/ConnectionMapping";
 import type { ITerminology } from "../../../models/Terminology";
 import { WorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+import type { IConnectionMappingApi } from "../../../modules/organisation";
 import {
 	ApiServiceContext,
 	type IApiServiceContext,
 } from "../../../services/Api/ApiServiceContext";
-import type { IConnectionMappingService } from "../../../services/Api/ConnectionMappingService";
 import type { IUnitService } from "../../../services/Api/UnitService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
@@ -155,7 +155,7 @@ const aBoardHolding = (type: string, complete = false): IBoardInformation => ({
 
 interface TheApp {
 	board: IBoardInformation;
-	getMapping?: IConnectionMappingService["getMapping"];
+	getMapping?: IConnectionMappingApi["getMapping"];
 }
 
 const mountAt = (address: string, app: TheApp) => {
@@ -208,7 +208,7 @@ const mountAt = (address: string, app: TheApp) => {
 			getBoard: vi.fn().mockResolvedValue(app.board),
 		},
 		levelService: { getLevels: vi.fn().mockResolvedValue(theLevelRows()) },
-		connectionMappingService: {
+		connectionMappingApi: {
 			getMapping: app.getMapping ?? vi.fn().mockResolvedValue(theMapping()),
 		},
 	});

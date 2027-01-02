@@ -4292,7 +4292,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/connection-mappings/{connectionId}": {
@@ -4322,7 +4323,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/connection-mappings/{connectionId}/copies": {
@@ -4477,7 +4479,8 @@
           "200": {
             "description": "OK"
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/connection-mappings/{connectionId}/levels/{level}/readers": {
@@ -4526,7 +4529,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/connection-mappings/{connectionId}/levels/{level}/removals": {
@@ -4589,7 +4593,8 @@
           "200": {
             "description": "OK"
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/connection-mappings/{connectionId}/levels/{level}/types": {
@@ -4652,7 +4657,8 @@
           "200": {
             "description": "OK"
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/connection-mappings/{connectionId}/starting-types": {
@@ -4706,7 +4712,8 @@
           "200": {
             "description": "OK"
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/database-management/backup": {

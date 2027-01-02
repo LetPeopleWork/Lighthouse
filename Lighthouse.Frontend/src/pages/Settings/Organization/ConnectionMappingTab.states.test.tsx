@@ -4,12 +4,12 @@ import { describe, expect, it, vi } from "vitest";
 import type { ILevel } from "../../../models/Levels/Level";
 import type { IConnectionMapping } from "../../../models/Mapping/ConnectionMapping";
 import { WorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+import type { IConnectionMappingApi } from "../../../modules/organisation";
 import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import type { IConnectionMappingService } from "../../../services/Api/ConnectionMappingService";
 import {
 	createMockApiServiceContext,
-	createMockConnectionMappingService,
+	createMockConnectionMappingApi,
 } from "../../../tests/MockApiServiceProvider";
 import { createMockConnectionList } from "../../../tests/mockConnectionList";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
@@ -42,13 +42,13 @@ const openTheTab = ({
 	levels = () => new Promise<ILevel[]>(() => {}),
 }: {
 	connections: () => Promise<WorkTrackingSystemConnection[]>;
-	mappings?: Partial<IConnectionMappingService>;
+	mappings?: Partial<IConnectionMappingApi>;
 	levels?: () => Promise<ILevel[]>;
 }) => {
 	const connectionList = createMockConnectionList();
 	connectionList.getConnections = vi.fn(connections);
-	const connectionMappingService = {
-		...createMockConnectionMappingService(),
+	const connectionMappingApi = {
+		...createMockConnectionMappingApi(),
 		getMapping: vi.fn().mockResolvedValue(theMapping),
 		...mappings,
 	};
@@ -56,7 +56,7 @@ const openTheTab = ({
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
 				connectionsApi: connectionList,
-				connectionMappingService,
+				connectionMappingApi,
 				levelService: { getLevels: vi.fn(levels) },
 			})}
 		>
@@ -65,7 +65,7 @@ const openTheTab = ({
 			</MemoryRouter>
 		</ApiServiceContext.Provider>,
 	);
-	return { connectionList, connectionMappingService };
+	return { connectionList, connectionMappingApi };
 };
 
 describe("ConnectionMappingTab, when what it reads is late or missing", () => {
@@ -106,7 +106,7 @@ describe("ConnectionMappingTab, when what it reads is late or missing", () => {
 	});
 
 	it("names a level by the Team term until the levels are read, and reads the mapping again after a refused add", async () => {
-		const { connectionMappingService } = openTheTab({
+		const { connectionMappingApi } = openTheTab({
 			connections: () => Promise.resolve([aJiraConnection()]),
 			mappings: {
 				addType: vi.fn().mockRejectedValue(new Error("changed meanwhile")),
@@ -134,14 +134,14 @@ describe("ConnectionMappingTab, when what it reads is late or missing", () => {
 		expect(
 			await screen.findByText("Could not save. Try again."),
 		).toBeInTheDocument();
-		expect(connectionMappingService.addType).toHaveBeenCalledWith(
+		expect(connectionMappingApi.addType).toHaveBeenCalledWith(
 			1,
 			1,
 			"Task",
 			"v-1",
 		);
 		await waitFor(() =>
-			expect(connectionMappingService.getMapping).toHaveBeenCalledTimes(2),
+			expect(connectionMappingApi.getMapping).toHaveBeenCalledTimes(2),
 		);
 	});
 });

@@ -106,7 +106,7 @@ const anAdminReachesTheLastStep = async (): Promise<HTMLElement> => {
 				<MemoryRouter>
 					<ApiServiceContext.Provider
 						value={createMockApiServiceContext({
-							connectionMappingService: aMappingListing(2, ["Story"]),
+							connectionMappingApi: aMappingListing(2, ["Story"]),
 						})}
 					>
 						<TerminologyProvider>

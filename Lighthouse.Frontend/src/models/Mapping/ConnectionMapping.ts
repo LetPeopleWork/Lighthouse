@@ -45,33 +45,29 @@ export const MappedLevelSchema = z.object({
 	writeBackScope: z.enum(["Team", "Portfolio"]).optional(),
 });
 
-/**
- * How one connection's item types are mapped onto the levels. `version` is opaque and goes back with every write,
- * so a write is refused when the mapping moved since it was read.
- */
-export const ConnectionMappingSchema = z.object({
-	connectionId: z.number().int(),
-	usesItemTypes: z.boolean(),
-	version: z.string(),
-	levels: z.array(MappedLevelSchema),
-});
-
-/** A unit that ticks a type, named by the number of its level and its id, since Team and Portfolio ids overlap. */
-export const UnitReadingSchema = z.object({
-	level: UnitLevelSchema,
-	id: z.number().int(),
-	name: z.string(),
-});
-
 export type IMappedType = z.infer<typeof MappedTypeSchema>;
 
 export type IMappedLevel = z.infer<typeof MappedLevelSchema>;
 
 export type ILevelDefaults = z.infer<typeof LevelDefaultsSchema>;
 
-export type IConnectionMapping = z.infer<typeof ConnectionMappingSchema>;
+/**
+ * How one connection's item types are mapped onto the levels. `version` is opaque and goes back with every write,
+ * so a write is refused when the mapping moved since it was read.
+ */
+export interface IConnectionMapping {
+	connectionId: number;
+	usesItemTypes: boolean;
+	version: string;
+	levels: IMappedLevel[];
+}
 
-export type IUnitReading = z.infer<typeof UnitReadingSchema>;
+/** A unit that ticks a type, named by the number of its level and its id, since ids overlap between levels. */
+export interface IUnitReading {
+	level: number;
+	id: number;
+	name: string;
+}
 
 /** A level lists each item type once whatever its case, so two spellings that differ only in case name one type. */
 export const itemTypeSpellingKey = (name: string): string => name.toLowerCase();

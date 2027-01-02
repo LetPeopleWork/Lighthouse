@@ -134,7 +134,7 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 	);
 	const [chosenTypes, setChosenTypes] = useState<IProposedLevel[] | null>(null);
 	const [itemTypesReady, setItemTypesReady] = useState(false);
-	const { connectionsApi, connectionMappingService } =
+	const { connectionsApi, connectionMappingApi } =
 		useContext(ApiServiceContext);
 	const { openOAuthPopup } = useOAuthPopup();
 
@@ -241,7 +241,7 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 		if (!hasItemTypesStep || chosenTypes === null || connectionId === null) {
 			return;
 		}
-		await connectionMappingService.setStartingTypes(connectionId, chosenTypes);
+		await connectionMappingApi.setStartingTypes(connectionId, chosenTypes);
 	};
 
 	const handleCreate = async () => {

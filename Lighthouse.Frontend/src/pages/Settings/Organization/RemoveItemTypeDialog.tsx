@@ -11,6 +11,7 @@ import type React from "react";
 import { useContext, useId, useState } from "react";
 import { tickItAgainLine } from "../../../components/Common/ConnectionMapping/connectionMappingWords";
 import { COULD_NOT_SAVE } from "../../../components/Common/ConnectionMapping/couldNotSave";
+import CouldNotLoad from "../../../components/Common/CouldNotLoad/CouldNotLoad";
 import type {
 	IUnitKey,
 	IUnitReading,
@@ -57,13 +58,14 @@ const RemoveItemTypeDialog: React.FC<RemoveItemTypeDialogProps> = ({
 	onClose,
 }) => {
 	const titleId = useId();
-	const { connectionMappingService } = useContext(ApiServiceContext);
+	const { connectionMappingApi } = useContext(ApiServiceContext);
 	const readers = useQuery({
 		queryKey: ["connection-mapping-readers", connectionId, level, type],
-		queryFn: () =>
-			connectionMappingService.getReaders(connectionId, level, type),
+		queryFn: () => connectionMappingApi.getReaders(connectionId, level, type),
 		gcTime: 0,
 	});
+	// A list that could not be read again is not shown: it may no longer name the units that stop reading the type.
+	const shownReaders = readers.isError ? undefined : readers.data;
 	const [removing, setRemoving] = useState(false);
 	const [failed, setFailed] = useState(false);
 
@@ -89,12 +91,16 @@ const RemoveItemTypeDialog: React.FC<RemoveItemTypeDialogProps> = ({
 				id={titleId}
 			>{`Remove ${type} from the ${unitSingular} level?`}</DialogTitle>
 			<DialogContent>
-				{readers.data === undefined && !readers.isError && (
-					<CircularProgress size={20} />
+				{readers.isPending && <CircularProgress size={20} />}
+				{readers.isError && (
+					<CouldNotLoad
+						message={`The ${unitPlural} that read it couldn't be loaded.`}
+						buttonText="Retry"
+						onTryAgain={() => fireAndForget(readers.refetch())}
+					/>
 				)}
-				{readers.isError && <Alert severity="error">{COULD_NOT_SAVE}</Alert>}
-				{readers.data !== undefined && (
-					<Readers readers={readers.data} unitPlural={unitPlural} />
+				{shownReaders && (
+					<Readers readers={shownReaders} unitPlural={unitPlural} />
 				)}
 				<DialogContentText>{tickItAgainLine(unitPlural)}</DialogContentText>
 				{failed && (
@@ -108,8 +114,8 @@ const RemoveItemTypeDialog: React.FC<RemoveItemTypeDialogProps> = ({
 				<Button
 					variant="contained"
 					color="error"
-					onClick={() => readers.data && fireAndForget(remove(readers.data))}
-					disabled={removing || readers.data === undefined}
+					onClick={() => shownReaders && fireAndForget(remove(shownReaders))}
+					disabled={removing || shownReaders === undefined}
 				>
 					Remove
 				</Button>

@@ -26,7 +26,6 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { renderWithTerms } from "../../../tests/FieldTipsTestKit";
 import {
 	createMockApiServiceContext,
-	createMockConnectionMappingService,
 	createMockUpdateSubscriptionService,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
@@ -277,11 +276,12 @@ const openTheTab = ({
 					endSignIn: vi.fn(),
 				}),
 				updateSubscriptionService,
-				connectionMappingService: {
-					...createMockConnectionMappingService(),
+				connectionMappingApi: {
 					getMapping: vi.fn().mockResolvedValue(theMapping),
 					saveLevelDefaults: vi.fn(moveTheVersion),
 					addType: vi.fn(moveTheVersion),
+				},
+				connectionMappingService: {
 					getCopyPreview: vi.fn().mockResolvedValue({
 						targetVersion: "v-1",
 						sourceVersion: "v-2",

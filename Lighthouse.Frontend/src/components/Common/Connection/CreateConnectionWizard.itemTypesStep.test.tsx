@@ -18,9 +18,9 @@ import {
 	WorkTrackingSystemConnection,
 	type WorkTrackingSystemType,
 } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+import type { IConnectionMappingApi } from "../../../modules/organisation";
 import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import type { IConnectionMappingService } from "../../../services/Api/ConnectionMappingService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
@@ -153,8 +153,8 @@ const renderWizard = (
 		organisationApi: terminology,
 		systemInfoService: systemInfo,
 		levelService,
-		connectionMappingService:
-			mappingService as unknown as Partial<IConnectionMappingService>,
+		connectionMappingApi:
+			mappingService as unknown as Partial<IConnectionMappingApi>,
 		licensingService: {
 			getLicenseStatus: vi.fn().mockResolvedValue(licenseStatus),
 			importLicense: vi.fn(),

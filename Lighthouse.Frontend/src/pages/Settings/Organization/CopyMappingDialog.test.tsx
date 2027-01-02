@@ -130,6 +130,7 @@ const withTheApi = (
 	ui: React.ReactElement,
 	connections: IWorkTrackingSystemConnection[] = [],
 	getLevels = () => Promise.resolve(theWords()),
+	getMapping = vi.fn(),
 ) => {
 	const organisationApi = createMockOrganisationApi();
 	organisationApi.getTerminology = vi.fn().mockResolvedValue([]);
@@ -139,6 +140,7 @@ const withTheApi = (
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
 				connectionsApi: connectionList,
+				connectionMappingApi: { getMapping },
 				connectionMappingService,
 				organisationApi,
 				levelService: { getLevels: vi.fn(getLevels) },
@@ -497,12 +499,14 @@ describe("Organization, Connection mapping, Copy mapping from…", () => {
 			aConnection(5, "Linear Two", "Linear"),
 		];
 		const getCopyPreview = vi.fn().mockResolvedValue(thePreview());
-		const connectionMappingService = {
-			...createMockConnectionMappingService(),
-			getMapping: vi.fn(mappingOf),
-			getCopyPreview,
-		};
-		withTheApi(connectionMappingService, <ConnectionMappingTab />, connections);
+		const getMapping = vi.fn(mappingOf);
+		withTheApi(
+			{ ...createMockConnectionMappingService(), getCopyPreview },
+			<ConnectionMappingTab />,
+			connections,
+			undefined,
+			getMapping,
+		);
 		const theButton = () =>
 			screen.queryByRole("button", { name: "Copy mapping from…" });
 
@@ -538,15 +542,12 @@ describe("Organization, Connection mapping, Copy mapping from…", () => {
 		await waitFor(() => expect(getCopyPreview).toHaveBeenCalledWith(1, 2));
 
 		await thePreviewIsShown();
-		const readsBeforeTheCopy =
-			connectionMappingService.getMapping.mock.calls.length;
+		const readsBeforeTheCopy = getMapping.mock.calls.length;
 		fireEvent.click(theCopyButton());
 
 		await waitFor(() =>
 			expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
 		);
-		expect(
-			connectionMappingService.getMapping.mock.calls.length,
-		).toBeGreaterThan(readsBeforeTheCopy);
+		expect(getMapping.mock.calls.length).toBeGreaterThan(readsBeforeTheCopy);
 	});
 });

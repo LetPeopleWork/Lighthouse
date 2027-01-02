@@ -132,6 +132,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.BlackoutCalendarFields",
             "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.ChangeBlackoutCalendarFields",
             "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.ChangeLevelFields",
+            "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.ConnectionMappingChangeFields",
+            "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.ConnectionMappingFields",
             "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.DataFreshnessFields",
             "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.DismissUpgradeNoteField",
             "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.LevelFields",

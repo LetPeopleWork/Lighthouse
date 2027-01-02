@@ -14,11 +14,11 @@ import {
 	type IWorkTrackingSystemConnection,
 	WorkTrackingSystemConnection,
 } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+import type { IConnectionMappingApi } from "../../../modules/organisation";
 import {
 	ApiServiceContext,
 	type IApiServiceContext,
 } from "../../../services/Api/ApiServiceContext";
-import type { IConnectionMappingService } from "../../../services/Api/ConnectionMappingService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
@@ -207,7 +207,7 @@ const aBoardAnswering = (workItemTypes: string[]): IBoardInformation => ({
 // ---------------------------------------------------------------------------------------------
 
 interface TheApp {
-	getMapping?: IConnectionMappingService["getMapping"];
+	getMapping?: IConnectionMappingApi["getMapping"];
 	board?: IBoardInformation;
 	/** The board's answers in turn, when Load from board runs more than once. */
 	boards?: IBoardInformation[];
@@ -259,7 +259,7 @@ const theServices = ({
 		levelService: {
 			getLevels: vi.fn().mockResolvedValue(squadsAndInitiatives()),
 		},
-		connectionMappingService: { getMapping },
+		connectionMappingApi: { getMapping },
 	});
 	return { context, getMapping };
 };
@@ -309,7 +309,7 @@ const ASquadsTypes = ({
 const aSquadTicking = (
 	ticked: string[],
 	connectionId: number,
-	getMapping?: IConnectionMappingService["getMapping"],
+	getMapping?: IConnectionMappingApi["getMapping"],
 ) => {
 	const onAdd = vi.fn();
 	const onRemove = vi.fn();
@@ -375,7 +375,7 @@ const aSquadOnLinear = () => ({
 const theSquadSettingsOn = (
 	connections: IWorkTrackingSystemConnection[],
 	squad = aSavedSquad(),
-	getMapping?: IConnectionMappingService["getMapping"],
+	getMapping?: IConnectionMappingApi["getMapping"],
 ) => {
 	const saveTeamSettings = vi.fn().mockResolvedValue(undefined);
 	const services = renderInTheApp(
@@ -394,7 +394,7 @@ const theSquadSettingsOn = (
 /** The Squad settings of a Squad ticking Story and Bug on Northwind Jira, with another connection to move to. */
 const theSquadSettingsWithAnotherConnection = async (
 	others: IWorkTrackingSystemConnection[],
-	getMapping?: IConnectionMappingService["getMapping"],
+	getMapping?: IConnectionMappingApi["getMapping"],
 ) => {
 	const settings = theSquadSettingsOn(
 		[northwindJira(), ...others],

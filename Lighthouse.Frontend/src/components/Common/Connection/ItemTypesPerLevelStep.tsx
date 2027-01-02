@@ -11,6 +11,7 @@ import { useContext, useEffect, useState } from "react";
 import { useLevels } from "../../../hooks/useLevels";
 import { useWords } from "../../../hooks/useWords";
 import type { IProposedLevel } from "../../../models/Mapping/ProposedLevel";
+import type { WorkTrackingSystemType } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { fireAndForget } from "../../../utils/fireAndForget";
 import AddItemTypeDialog from "../ConnectionMapping/AddItemTypeDialog";
@@ -19,8 +20,7 @@ import LevelRow from "../ConnectionMapping/LevelRow";
 const COULD_NOT_READ_COPY = "Could not read the levels. Try again.";
 
 interface ItemTypesPerLevelStepProps {
-	/** The tracker as the proposals route names it, such as AzureDevOps. */
-	readonly tracker: string;
+	readonly tracker: WorkTrackingSystemType;
 	/** The tracker as the admin knows it, such as Azure DevOps. */
 	readonly trackerName: string;
 	/** The lists the admin keeps or changes; null until the proposal of the tracker has been read. */
@@ -40,13 +40,13 @@ const ItemTypesPerLevelStep: React.FC<ItemTypesPerLevelStepProps> = ({
 	onChosenChange,
 	onReadyChange,
 }) => {
-	const { connectionMappingService } = useContext(ApiServiceContext);
+	const { connectionMappingApi } = useContext(ApiServiceContext);
 	const levels = useLevels();
 	const { unitNoun } = useWords();
 	const [adding, setAdding] = useState<number | null>(null);
 	const proposals = useQuery({
 		queryKey: ["connection-mapping-proposals", tracker],
-		queryFn: () => connectionMappingService.getProposals(tracker),
+		queryFn: () => connectionMappingApi.getProposals(tracker),
 		gcTime: 0,
 		retry: false,
 	});

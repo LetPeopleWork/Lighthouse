@@ -7,7 +7,7 @@ import type {
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import {
 	createMockApiServiceContext,
-	createMockConnectionMappingService,
+	createMockConnectionMappingApi,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import RemoveItemTypeDialog from "./RemoveItemTypeDialog";
@@ -21,14 +21,14 @@ const openTheDialog = (
 	getReaders: () => Promise<IUnitReading[]>,
 	onRemove: (confirmedUnits: IUnitKey[]) => Promise<void>,
 ) => {
-	const connectionMappingService = {
-		...createMockConnectionMappingService(),
+	const connectionMappingApi = {
+		...createMockConnectionMappingApi(),
 		getReaders: vi.fn(getReaders),
 	};
 	const onClose = vi.fn();
 	renderWithQueryClient(
 		<ApiServiceContext.Provider
-			value={createMockApiServiceContext({ connectionMappingService })}
+			value={createMockApiServiceContext({ connectionMappingApi })}
 		>
 			<RemoveItemTypeDialog
 				connectionId={4}
@@ -41,7 +41,7 @@ const openTheDialog = (
 			/>
 		</ApiServiceContext.Provider>,
 	);
-	return { onClose, getReaders: connectionMappingService.getReaders };
+	return { onClose, getReaders: connectionMappingApi.getReaders };
 };
 
 const theRemoveButton = () => screen.getByRole("button", { name: "Remove" });
@@ -66,14 +66,6 @@ describe("RemoveItemTypeDialog", () => {
 			),
 		).toBeInTheDocument();
 		await waitFor(() => expect(getReaders).toHaveBeenCalledWith(4, 1, "Spike"));
-	});
-
-	it("says it could not read who reads the type, with no spinner and no Remove", async () => {
-		openTheDialog(() => Promise.reject(new Error("down")), vi.fn());
-
-		expect(await screen.findByText(COULD_NOT_SAVE)).toBeInTheDocument();
-		expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
-		expect(theRemoveButton()).toBeDisabled();
 	});
 
 	it("says no unit reads the type, and removes it for none", async () => {
@@ -140,5 +132,26 @@ describe("RemoveItemTypeDialog", () => {
 
 		await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
 		expect(screen.queryByText(COULD_NOT_SAVE)).not.toBeInTheDocument();
+	});
+
+	it("no longer shows or removes for the units it read before when they cannot be read again", async () => {
+		const readers = vi
+			.fn<() => Promise<IUnitReading[]>>()
+			.mockResolvedValueOnce([squadA])
+			.mockRejectedValue(new Error("down"));
+		openTheDialog(
+			readers,
+			vi.fn().mockRejectedValue(new Error("changed meanwhile")),
+		);
+
+		await screen.findByText("Squad A");
+		fireEvent.click(theRemoveButton());
+
+		expect(
+			await screen.findByText("The Squads that read it couldn't be loaded."),
+		).toBeInTheDocument();
+		expect(screen.getByText(COULD_NOT_SAVE)).toBeInTheDocument();
+		expect(screen.queryByText("Squad A")).not.toBeInTheDocument();
+		expect(theRemoveButton()).toBeDisabled();
 	});
 });

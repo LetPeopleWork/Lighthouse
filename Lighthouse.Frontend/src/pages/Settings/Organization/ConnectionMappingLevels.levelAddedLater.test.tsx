@@ -40,7 +40,7 @@ const openTheConnectionMappingTab = () =>
 	renderWithQueryClient(
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
-				connectionMappingService: { saveLevelDefaults },
+				connectionMappingApi: { saveLevelDefaults },
 			})}
 		>
 			<ConnectionMappingLevels

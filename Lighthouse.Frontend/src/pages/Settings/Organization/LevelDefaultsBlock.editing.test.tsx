@@ -79,7 +79,7 @@ const theirWordForFeatures = [
 const theBlockOf = (level: IMappedLevel, version?: string) => (
 	<ApiServiceContext.Provider
 		value={createMockApiServiceContext({
-			connectionMappingService: { saveLevelDefaults },
+			connectionMappingApi: { saveLevelDefaults },
 			levelService: { getLevels: vi.fn().mockResolvedValue(theLevels) },
 		})}
 	>
@@ -181,7 +181,7 @@ describe("Editing a level's defaults", () => {
 		renderWithQueryClient(
 			<ApiServiceContext.Provider
 				value={createMockApiServiceContext({
-					connectionMappingService: { saveLevelDefaults },
+					connectionMappingApi: { saveLevelDefaults },
 					levelService: { getLevels: vi.fn().mockResolvedValue(theLevels) },
 					organisationApi: {
 						...createMockOrganisationApi(),

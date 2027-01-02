@@ -30,7 +30,7 @@ const theMapping = {
 const withTheMapping = () => {
 	const getMapping = vi.fn().mockResolvedValue(theMapping);
 	const context = createMockApiServiceContext({
-		connectionMappingService: { getMapping },
+		connectionMappingApi: { getMapping },
 	});
 	const client = new QueryClient({
 		defaultOptions: { queries: { retry: false } },

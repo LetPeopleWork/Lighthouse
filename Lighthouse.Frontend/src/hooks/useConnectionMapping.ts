@@ -20,10 +20,10 @@ const connectionMappingKey = (connectionId: number | undefined) => [
 export function useConnectionMapping(
 	connectionId: number | undefined,
 ): PageFreshRead<IConnectionMapping> {
-	const { connectionMappingService } = useContext(ApiServiceContext);
+	const { connectionMappingApi } = useContext(ApiServiceContext);
 	return usePageFreshQuery(
 		connectionMappingKey(connectionId),
-		() => connectionMappingService.getMapping(connectionId ?? 0),
+		() => connectionMappingApi.getMapping(connectionId ?? 0),
 		{ enabled: connectionId !== undefined },
 	);
 }
@@ -35,10 +35,10 @@ export function useConnectionMapping(
 export function useMappedTypesLoader(
 	level: number,
 ): (connectionId: number) => Promise<string[]> {
-	const { connectionMappingService } = useContext(ApiServiceContext);
+	const { connectionMappingApi } = useContext(ApiServiceContext);
 	const ask = useCallback(
-		(connectionId: number) => connectionMappingService.getMapping(connectionId),
-		[connectionMappingService],
+		(connectionId: number) => connectionMappingApi.getMapping(connectionId),
+		[connectionMappingApi],
 	);
 	const load = usePageFreshKeyedLoader(connectionMappingKey, ask);
 	return useCallback(

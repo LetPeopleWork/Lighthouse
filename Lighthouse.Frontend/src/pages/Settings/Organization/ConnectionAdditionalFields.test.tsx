@@ -15,7 +15,7 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import {
 	createMockApiServiceContext,
-	createMockConnectionMappingService,
+	createMockConnectionMappingApi,
 	createMockLevelService,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
@@ -143,8 +143,8 @@ const openTheTab = ({
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
 				connectionsApi,
-				connectionMappingService: {
-					...createMockConnectionMappingService(),
+				connectionMappingApi: {
+					...createMockConnectionMappingApi(),
 					getMapping,
 					saveLevelDefaults: vi.fn().mockResolvedValue(undefined),
 				},

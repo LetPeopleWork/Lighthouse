@@ -11,12 +11,12 @@ import {
 	type IWorkTrackingSystemConnection,
 	WorkTrackingSystemConnection,
 } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+import type { IConnectionMappingApi } from "../../../modules/organisation";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import type { IConnectionMappingService } from "../../../services/Api/ConnectionMappingService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
-	createMockConnectionMappingService,
+	createMockConnectionMappingApi,
 	createMockLicensingService,
 	createMockOrganisationApi,
 	createMockRbacService,
@@ -143,7 +143,7 @@ const theWords = (): ITerminology[] =>
 
 /** A person opens Organization, Connection mapping; the mapping service answers as the scenario says. */
 const openConnectionMapping = (
-	mappings: Partial<IConnectionMappingService>,
+	mappings: Partial<IConnectionMappingApi>,
 	{
 		isSystemAdmin = true,
 		path = "/settings/organization/connection-mapping",
@@ -159,8 +159,8 @@ const openConnectionMapping = (
 	});
 	const connectionList = createMockConnectionList();
 	connectionList.getConnections = vi.fn().mockResolvedValue(connections);
-	const connectionMappingService = {
-		...createMockConnectionMappingService(),
+	const connectionMappingApi = {
+		...createMockConnectionMappingApi(),
 		...mappings,
 	};
 	const organisationApi = createMockOrganisationApi();
@@ -171,7 +171,7 @@ const openConnectionMapping = (
 			value={createMockApiServiceContext({
 				connectionsApi: connectionList,
 				rbacService,
-				connectionMappingService,
+				connectionMappingApi,
 				organisationApi,
 				levelService: {
 					getLevels: vi.fn().mockResolvedValue(squadsAndInitiatives()),
@@ -189,7 +189,7 @@ const openConnectionMapping = (
 		</ApiServiceContext.Provider>,
 	);
 
-	return { connectionMappingService, rbacService };
+	return { connectionMappingApi, rbacService };
 };
 
 const theChips = (name: string) =>
@@ -403,7 +403,7 @@ describe("Organization, Connection mapping", () => {
 
 	it("says it could not load the mapping, never an empty one, and shows it after Try again", async () => {
 		const getMapping = vi
-			.fn<IConnectionMappingService["getMapping"]>()
+			.fn<IConnectionMappingApi["getMapping"]>()
 			.mockRejectedValueOnce(new Error("the call failed"))
 			.mockImplementation(mappingOf);
 		openConnectionMapping({ getMapping });

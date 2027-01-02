@@ -105,7 +105,7 @@ type AnsweredChoice = ConnectionChoicesQuery["connectionChoices"][number];
 
 type AnsweredDefaults = AnsweredChoice["defaults"];
 
-const parentSourcesFromAnswer = (
+export const parentSourcesFromAnswer = (
 	sources: AnsweredDefaults["parentSourcesForLeafUnits"],
 ): ParentSourceEntry[] | null =>
 	sources?.map(
@@ -123,7 +123,7 @@ const firstFieldOf = (sources: ParentSourceEntry[] | null): number | null =>
 	sources?.find((source) => source.kind === "AdditionalField")
 		?.additionalFieldDefinitionId ?? null;
 
-const estimationFromAnswer = (
+export const estimationFromAnswer = (
 	estimation: AnsweredDefaults["estimationForLeafUnits"],
 ): IEstimationDefault | null =>
 	estimation && {

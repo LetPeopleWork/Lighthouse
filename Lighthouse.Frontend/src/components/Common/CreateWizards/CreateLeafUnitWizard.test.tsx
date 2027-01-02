@@ -240,7 +240,7 @@ const renderWizard = (options: RenderOptions = {}) => {
 
 	const mockApiServiceContext = createMockApiServiceContext({
 		organisationApi: mockOrganisationApi,
-		connectionMappingService: aMappingListing(1, ["User Story", "Bug"]),
+		connectionMappingApi: aMappingListing(1, ["User Story", "Bug"]),
 	});
 
 	render(

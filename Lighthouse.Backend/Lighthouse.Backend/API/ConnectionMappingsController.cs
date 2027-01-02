@@ -1,5 +1,6 @@
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.API.Helpers;
+using Lighthouse.Backend.API.Swagger;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.LevelDefaults;
@@ -23,6 +24,7 @@ namespace Lighthouse.Backend.API
 
         [SignedInOnly("How a connection's item types are mapped onto the levels, the same for everybody and not specific to any Team or Portfolio.")]
         [HttpGet("{connectionId:int}")]
+        [ReplacedByGraphQl]
         public async Task<ActionResult<ConnectionMappingDto>> GetMapping(int connectionId)
         {
             var read = await mappingAdministration.Read(connectionId);
@@ -36,6 +38,7 @@ namespace Lighthouse.Backend.API
 
         [SignedInOnly("The types a new connection of a tracker starts with are the same for everybody and name no Team or Portfolio.")]
         [HttpGet("proposals")]
+        [ReplacedByGraphQl]
         public async Task<ActionResult<IReadOnlyList<ProposedLevelDto>>> GetProposals([FromQuery] WorkTrackingSystems? tracker)
         {
             if (tracker is null || !Enum.IsDefined(tracker.Value))
@@ -49,6 +52,7 @@ namespace Lighthouse.Backend.API
 
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         [HttpPut("{connectionId:int}/starting-types")]
+        [ReplacedByGraphQl]
         public async Task<ActionResult> SetStartingTypes(int connectionId, [FromBody] StartingTypesRequest request)
         {
             var outcome = await mappingAdministration.SetStartingTypes(connectionId, request.ToLevelTypes());
@@ -57,6 +61,7 @@ namespace Lighthouse.Backend.API
 
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         [HttpGet("{connectionId:int}/levels/{level:int}/readers")]
+        [ReplacedByGraphQl]
         public async Task<ActionResult<IReadOnlyList<UnitReadingDto>>> GetReaders(int connectionId, int level, [FromQuery] string? type)
         {
             var read = await mappingAdministration.ReadersOf(connectionId, LevelId.FromNumber(level), type ?? string.Empty);
@@ -71,6 +76,7 @@ namespace Lighthouse.Backend.API
 
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         [HttpPost("{connectionId:int}/levels/{level:int}/types")]
+        [ReplacedByGraphQl]
         public async Task<ActionResult> AddType(int connectionId, int level, [FromBody] ItemTypeAddRequest request)
         {
             var outcome = await mappingAdministration.Add(connectionId, LevelId.FromNumber(level), request.Type ?? string.Empty, request.Version ?? string.Empty);
@@ -79,6 +85,7 @@ namespace Lighthouse.Backend.API
 
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         [HttpPost("{connectionId:int}/levels/{level:int}/removals")]
+        [ReplacedByGraphQl]
         public async Task<ActionResult> RemoveType(int connectionId, int level, [FromBody] ItemTypeRemovalRequest request)
         {
             var confirmedUnits = (request.ConfirmedUnits ?? []).Select(unit => unit.ToUnitId()).ToList();
@@ -88,6 +95,7 @@ namespace Lighthouse.Backend.API
 
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         [HttpPut("{connectionId:int}/levels/{level:int}/defaults")]
+        [ReplacedByGraphQl]
         public async Task<ActionResult> SetLevelDefaults(int connectionId, int level, [FromBody] LevelDefaultsSaveDto request)
         {
             ArgumentNullException.ThrowIfNull(request);

@@ -39,7 +39,7 @@ const ConnectionMappingPanel: React.FC<{
 	const mapping = useConnectionMapping(connectionId);
 	const additionalFields = useConnectionAdditionalFields(connectionId);
 	const readWriteBackAgain = useReadWriteBackAgain(connectionId);
-	const { connectionMappingService } = useContext(ApiServiceContext);
+	const { connectionMappingApi } = useContext(ApiServiceContext);
 	const { unitNoun: wordsOf } = useWords();
 	const [editing, setEditing] = useState<Editing | undefined>(undefined);
 
@@ -128,7 +128,7 @@ const ConnectionMappingPanel: React.FC<{
 					listed={editing.level.types.map((type) => type.name)}
 					onAdd={(type) =>
 						written(
-							connectionMappingService.addType(
+							connectionMappingApi.addType(
 								connectionId,
 								editing.level.level,
 								type,
@@ -147,7 +147,7 @@ const ConnectionMappingPanel: React.FC<{
 					type={editing.type}
 					onRemove={(confirmedUnits) =>
 						written(
-							connectionMappingService.removeType(
+							connectionMappingApi.removeType(
 								connectionId,
 								editing.level.level,
 								editing.type,

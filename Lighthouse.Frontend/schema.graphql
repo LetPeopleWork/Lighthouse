@@ -18,6 +18,10 @@ type Query {
   recurringBlackoutRules: [RecurringBlackoutRule!]! @cost(weight: "10")
   levels: [Level!]! @cost(weight: "10")
   upgradeNotes: UpgradeNotes! @cost(weight: "10")
+  connectionMapping(connectionId: Int!): ConnectionMapping! @cost(weight: "10")
+  mappingReaders(connectionId: Int!, level: Int!, type: String!): [MappingReader!]!
+    @cost(weight: "10")
+  itemTypeProposals(tracker: Tracker!): [ItemTypeProposal!]! @cost(weight: "10")
   reports: [ReportSummary!]! @cost(weight: "10")
   reportCreationOptions: ReportCreationOptions! @cost(weight: "10")
 }
@@ -55,6 +59,19 @@ type Mutation {
     itemPlural: String!
   ): SetUpPayload! @cost(weight: "10")
   removeLevel(level: Int!): SetUpPayload! @cost(weight: "10")
+  setStartingTypes(connectionId: Int!, levels: [StartingTypes!]!): SetUpPayload!
+    @cost(weight: "10")
+  addItemType(connectionId: Int!, level: Int!, type: String!, version: String!): SetUpPayload!
+    @cost(weight: "10")
+  removeItemType(
+    connectionId: Int!
+    level: Int!
+    type: String!
+    version: String!
+    confirmedUnits: [UnitKey!]!
+  ): SetUpPayload! @cost(weight: "10")
+  saveLevelDefaults(connectionId: Int!, level: Int!, edit: LevelDefaultsEdit!): SetUpPayload!
+    @cost(weight: "10")
   dismissUpgradeNote(connectionId: Int!, type: String!): SetUpPayload!
     @cost(weight: "10")
   createBlackoutPeriod(start: LocalDate!, end: LocalDate!, description: String!): SetUpPayload!
@@ -269,6 +286,13 @@ type ConnectionHealth {
   state: ConnectionHealthState!
   message: String
   observedAt: DateTime
+}
+
+type ConnectionMapping {
+  connectionId: Int!
+  usesItemTypes: Boolean!
+  version: String!
+  levels: [MappedLevel!]!
 }
 
 type ConnectionOption {
@@ -547,6 +571,11 @@ type ItemsPerDay {
   blackoutDays: [Int!]!
 }
 
+type ItemTypeProposal {
+  level: Int!
+  types: [String!]!
+}
+
 type Level {
   level: Int!
   ordinal: Int!
@@ -556,6 +585,14 @@ type Level {
   itemPlural: String!
   unitCount: Int!
   mappedOn: [String!]! @cost(weight: "10")
+}
+
+type LevelDefaults {
+  parentSources: [ConnectionParentSource!]
+  estimation: ConnectionEstimation
+  dependencyField: Int
+  sizeEstimateField: Int
+  featureOwnerField: Int
 }
 
 type LevelFreshness {
@@ -577,6 +614,27 @@ type ManualForecast {
   filterApplied: Boolean!
   excludedSummary: String
   hasSufficientData: Boolean!
+}
+
+type MappedLevel {
+  level: Int!
+  unitCount: Int!
+  writesBack: Boolean!
+  types: [MappedType!]!
+  defaultsVersion: String
+  offeredDefaults: [SharedSetting!]!
+  defaults: LevelDefaults
+}
+
+type MappedType {
+  name: String!
+  onBothLevels: Boolean!
+}
+
+type MappingReader {
+  level: Int!
+  number: Int!
+  name: String!
 }
 
 type MetricComparison {
@@ -1238,6 +1296,23 @@ input ConnectionToCheck {
   options: [ConnectionOptionInput!]!
 }
 
+input EstimationEntry {
+  additionalFieldId: Int!
+  useNonNumericEstimation: Boolean!
+  estimationCategoryValues: [String!]!
+  unit: String
+}
+
+input LevelDefaultsEdit {
+  startUpdates: Boolean!
+  version: String
+  parentSources: [ParentSourceEntry!]
+  estimation: EstimationEntry
+  dependencyField: Int
+  sizeEstimateField: Int
+  featureOwnerField: Int
+}
+
 input MetricsReportChartSettingsInput {
   sleLine: Boolean
   percentileLines: [Int!]
@@ -1312,6 +1387,11 @@ input NewThenAndNow {
   nowLengthDays: Int
 }
 
+input ParentSourceEntry {
+  kind: ParentSourceKind!
+  additionalFieldId: Int
+}
+
 input ReportEdit {
   name: String!
   shownMetricKeys: [String!]!
@@ -1333,6 +1413,11 @@ input ReportMetricSettingsInput {
 input ReportSectionInput {
   id: String!
   metricSettings: ReportMetricSettingsInput
+}
+
+input StartingTypes {
+  level: Int!
+  types: [String!]!
 }
 
 input TermInput {
@@ -1550,6 +1635,15 @@ enum SetUpRefusalReason {
   NOT_FOUND
   NOT_ACCEPTED
   LEVEL_HOLDS_UNITS
+  CHANGED_MEANWHILE
+}
+
+enum SharedSetting {
+  PARENT_SOURCES
+  ESTIMATION
+  DEPENDENCY_FIELD
+  SIZE_ESTIMATE_FIELD
+  FEATURE_OWNER_FIELD
 }
 
 enum SpecialCauseType {

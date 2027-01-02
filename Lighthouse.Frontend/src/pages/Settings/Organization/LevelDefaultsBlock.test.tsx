@@ -53,7 +53,7 @@ const renderTheBlock = () =>
 	renderWithQueryClient(
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
-				connectionMappingService: { saveLevelDefaults },
+				connectionMappingApi: { saveLevelDefaults },
 			})}
 		>
 			<LevelDefaultsBlock

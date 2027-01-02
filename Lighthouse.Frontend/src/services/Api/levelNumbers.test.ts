@@ -14,10 +14,11 @@ const call = (service: object, method: string, ...args: unknown[]) =>
 		method
 	](...args);
 
-const aMapping = (teamLevel: unknown, portfolioLevel: unknown) => ({
-	connectionId: 4,
-	usesItemTypes: true,
-	version: "v1",
+const aCopyPreview = (teamLevel: unknown, portfolioLevel: unknown) => ({
+	targetConnectionId: 4,
+	sourceConnectionId: 5,
+	targetVersion: "t1",
+	sourceVersion: "s1",
 	levels: [
 		{
 			level: teamLevel,
@@ -30,14 +31,6 @@ const aMapping = (teamLevel: unknown, portfolioLevel: unknown) => ({
 			types: [{ name: "Epic", onBothLevels: false }],
 		},
 	],
-});
-
-const aCopyPreview = (teamLevel: unknown, portfolioLevel: unknown) => ({
-	targetConnectionId: 4,
-	sourceConnectionId: 5,
-	targetVersion: "t1",
-	sourceVersion: "s1",
-	levels: aMapping(teamLevel, portfolioLevel).levels,
 	removed: [{ level: teamLevel, type: "Spike" }],
 	stopReading: [{ level: teamLevel, id: 7, name: "Team A", types: ["Spike"] }],
 	leftWithNone: [{ level: portfolioLevel, id: 9, name: "Platform" }],
@@ -45,12 +38,6 @@ const aCopyPreview = (teamLevel: unknown, portfolioLevel: unknown) => ({
 });
 
 const reads = [
-	{
-		what: "a connection's mapping",
-		read: () => call(new ConnectionMappingService(), "getMapping", 4),
-		withNumbers: aMapping(1, 2),
-		withWords: aMapping("Team", "Portfolio"),
-	},
 	{
 		what: "what copying a mapping would change",
 		read: () => call(new ConnectionMappingService(), "getCopyPreview", 4, 5),

@@ -249,7 +249,7 @@ const anInstanceWhere = (
 		),
 		organisationApi: theirTerminology(),
 		rbacService,
-		connectionMappingService: {
+		connectionMappingApi: {
 			getProposals: vi.fn().mockResolvedValue([{ level: 1, types: ["Story"] }]),
 			setStartingTypes: vi.fn().mockResolvedValue(undefined),
 		},

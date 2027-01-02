@@ -287,7 +287,7 @@ const renderTheApp = ({
 					teamService,
 					systemInfoService,
 					updateSubscriptionService: createMockUpdateSubscriptionService(),
-					connectionMappingService: {
+					connectionMappingApi: {
 						getProposals: vi
 							.fn()
 							.mockResolvedValue([{ level: 1, types: ["Story"] }]),

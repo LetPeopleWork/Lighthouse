@@ -34,7 +34,7 @@ describe("the level defaults say which way round a linked field reads", () => {
 		renderWithQueryClient(
 			<ApiServiceContext.Provider
 				value={createMockApiServiceContext({
-					connectionMappingService: { saveLevelDefaults: vi.fn() },
+					connectionMappingApi: { saveLevelDefaults: vi.fn() },
 				})}
 			>
 				<LevelDefaultsBlock

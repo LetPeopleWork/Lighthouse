@@ -1,6 +1,10 @@
 import { type Mocked, vi } from "vitest";
 import type { IConnectionsApi } from "../modules/connections/ConnectionsApi";
-import type { ILevelsApi, IOrganisationApi } from "../modules/organisation";
+import type {
+	IConnectionMappingApi,
+	ILevelsApi,
+	IOrganisationApi,
+} from "../modules/organisation";
 import type { IApiKeyService } from "../services/Api/ApiKeyService";
 import type { IApiServiceContext } from "../services/Api/ApiServiceContext";
 import type { IConnectionMappingService } from "../services/Api/ConnectionMappingService";
@@ -21,9 +25,13 @@ import type { IVersionService } from "../services/Api/VersionService";
 import type { IUpdateSubscriptionService } from "../services/UpdateSubscriptionService";
 
 type MockApiServiceOverrides = Partial<
-	Omit<IApiServiceContext, "levelService" | "connectionMappingService">
+	Omit<
+		IApiServiceContext,
+		"levelService" | "connectionMappingApi" | "connectionMappingService"
+	>
 > & {
 	levelService?: Partial<ILevelsApi>;
+	connectionMappingApi?: Partial<IConnectionMappingApi>;
 	connectionMappingService?: Partial<IConnectionMappingService>;
 };
 
@@ -115,6 +123,10 @@ export const createMockApiServiceContext = (
 		// A test that answers only the levels read still gets an upgrade notes read with no notes, so the notes box
 		// stays hidden instead of failing beside the levels it is not about.
 		levelService: { ...createMockLevelService(), ...overrides.levelService },
+		connectionMappingApi: {
+			...createMockConnectionMappingApi(),
+			...overrides.connectionMappingApi,
+		},
 		connectionMappingService: {
 			...createMockConnectionMappingService(),
 			...overrides.connectionMappingService,
@@ -188,20 +200,22 @@ export const createMockEncryptionService = (): IEncryptionService => {
 	};
 };
 
+export const createMockConnectionMappingApi =
+	(): Mocked<IConnectionMappingApi> => ({
+		getMapping: vi.fn(),
+		getReaders: vi.fn(),
+		addType: vi.fn(),
+		removeType: vi.fn(),
+		getProposals: vi.fn(),
+		setStartingTypes: vi.fn(),
+		saveLevelDefaults: vi.fn(),
+	});
+
 export const createMockConnectionMappingService =
-	(): Mocked<IConnectionMappingService> => {
-		return {
-			getMapping: vi.fn(),
-			getReaders: vi.fn(),
-			addType: vi.fn(),
-			removeType: vi.fn(),
-			getProposals: vi.fn(),
-			setStartingTypes: vi.fn(),
-			getCopyPreview: vi.fn(),
-			copyMapping: vi.fn(),
-			saveLevelDefaults: vi.fn(),
-		};
-	};
+	(): Mocked<IConnectionMappingService> => ({
+		getCopyPreview: vi.fn(),
+		copyMapping: vi.fn(),
+	});
 
 // The two levels a fresh install holds, in their seeded words, so a test that forgets to override this
 // gets the structure every installation starts with.

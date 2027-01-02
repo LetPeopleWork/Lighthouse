@@ -339,7 +339,7 @@ const renderWizard = (options: RenderOptions = {}) => {
 		teamService: mockTeamService,
 		portfolioService: mockPortfolioService,
 		connectionsApi,
-		connectionMappingService: {
+		connectionMappingApi: {
 			getProposals: vi.fn().mockResolvedValue([{ level: 1, types: ["Story"] }]),
 			setStartingTypes: vi.fn().mockResolvedValue(undefined),
 		},

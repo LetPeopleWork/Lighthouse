@@ -156,7 +156,7 @@ const whenThePersonOpensTheWizard = (kind: Kind, levels: Promise<ILevel[]>) => {
 					<ApiServiceContext.Provider
 						value={createMockApiServiceContext({
 							levelService: { getLevels: vi.fn().mockReturnValue(levels) },
-							connectionMappingService: aMappingListing(
+							connectionMappingApi: aMappingListing(
 								kind === "leaf" ? TEAM_LEVEL : LEVEL_THREE,
 							),
 						})}

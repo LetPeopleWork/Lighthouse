@@ -125,7 +125,7 @@ export function LevelDefaultsBlock({
 	tracker = "Jira",
 	onSaved,
 }: Readonly<LevelDefaultsBlockProps>) {
-	const { connectionMappingService } = useContext(ApiServiceContext);
+	const { connectionMappingApi } = useContext(ApiServiceContext);
 	const reportUsage = useUsageDataReporter();
 	const { getTerm } = useTerminology();
 	const itemWordsOf = useLevelItemWords();
@@ -187,7 +187,7 @@ export function LevelDefaultsBlock({
 		setRefusal(undefined);
 		setSaving(true);
 		try {
-			await connectionMappingService.saveLevelDefaults(
+			await connectionMappingApi.saveLevelDefaults(
 				connectionId,
 				level.level,
 				current.sent,
