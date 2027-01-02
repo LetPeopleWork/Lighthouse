@@ -9,7 +9,7 @@ import { askGraphQl } from "../../../services/Api/askGraphQl";
 import {
 	estimationFromAnswer,
 	parentSourcesFromAnswer,
-} from "../../connections";
+} from "../../../services/Api/connectionAnswers";
 import { failWhenRefused } from "../refusedChange";
 
 const saveLevelDefaultsMutation = graphql(`

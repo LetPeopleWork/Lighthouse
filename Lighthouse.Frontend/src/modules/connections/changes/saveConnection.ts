@@ -7,7 +7,7 @@ import type {
 import type { IWorkTrackingSystemOption } from "../../../models/WorkTracking/WorkTrackingSystemOption";
 import { ApiError } from "../../../services/Api/ApiError";
 import { askGraphQl } from "../../../services/Api/askGraphQl";
-import { trackerNamed } from "../reads/connectionFromAnswer";
+import { trackerNamed } from "../../../services/Api/connectionAnswers";
 
 const createConnectionMutation = graphql(`
 	mutation CreateConnection($connection: NewConnection!) {

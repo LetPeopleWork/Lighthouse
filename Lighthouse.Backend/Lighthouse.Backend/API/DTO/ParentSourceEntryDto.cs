@@ -1,6 +1,6 @@
-using Lighthouse.Backend.Models;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.API.DTO
 {

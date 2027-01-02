@@ -1,6 +1,12 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { keepMappedTypes, partitionBoardTypes } from "./mappedTypes";
+import {
+	keepMappedTypes,
+	offeredFromSentence,
+	partitionBoardTypes,
+	typeChoices,
+	typesOnLevel,
+} from "./mappedTypes";
 
 const POOL = [
 	"Story",
@@ -144,5 +150,35 @@ describe("Changing a unit's connection keeps the ticked types the new connection
 				],
 			},
 		);
+	});
+});
+
+describe("A form offers the types its connection maps to the unit's level", () => {
+	const story = { name: "Story", onBothLevels: true };
+	const bug = { name: "Bug", onBothLevels: false };
+
+	it("ticks a type whatever the case the unit spells it in, and keeps that spelling so unticking finds it", () => {
+		expect(typeChoices([story, bug], ["STORY", "Epic"])).toEqual([
+			{ type: story, tickedAs: "STORY" },
+			{ type: bug, tickedAs: undefined },
+		]);
+	});
+
+	it("offers nothing on a level the connection maps nothing to", () => {
+		const mapping = {
+			connectionId: 1,
+			usesItemTypes: true,
+			version: "v1",
+			levels: [{ level: 1, unitCount: 1, types: [story] }],
+		};
+
+		expect(typesOnLevel(mapping, 3)).toEqual([]);
+	});
+
+	it.each([
+		["Squad", "From the Squad level on this connection"],
+		[undefined, "From this level on this connection"],
+	])("with the level's word %s says: %s", (unitWord, sentence) => {
+		expect(offeredFromSentence(unitWord)).toBe(sentence);
 	});
 });

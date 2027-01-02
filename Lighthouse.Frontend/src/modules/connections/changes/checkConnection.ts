@@ -5,7 +5,7 @@ import {
 } from "../../../models/WorkTracking/ConnectionValidationResult";
 import type { EnteredConnection } from "../../../models/WorkTracking/EnteredConnection";
 import { askGraphQl } from "../../../services/Api/askGraphQl";
-import { trackerNamed } from "../reads/connectionFromAnswer";
+import { trackerNamed } from "../../../services/Api/connectionAnswers";
 import { enteredOptions } from "./saveConnection";
 
 const checkConnectionMutation = graphql(`

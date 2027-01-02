@@ -8,7 +8,7 @@ import type { IProposedLevel } from "../../../models/Mapping/ProposedLevel";
 import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import type { WorkTrackingSystemType } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { askGraphQl } from "../../../services/Api/askGraphQl";
-import { trackerNamed } from "../../connections";
+import { trackerNamed } from "../../../services/Api/connectionAnswers";
 import { failWhenRefused } from "../refusedChange";
 import { defaultsFromAnswer } from "./levelDefaultsOperations";
 

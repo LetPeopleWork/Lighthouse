@@ -11,12 +11,12 @@ import {
 import type React from "react";
 import { useConnectionMapping } from "../../../hooks/useConnectionMapping";
 import { useLeafWords, useWords } from "../../../hooks/useWords";
-import {
-	type IMappedType,
-	itemTypeSpellingKey,
-} from "../../../models/Mapping/ConnectionMapping";
+import type { IMappedType } from "../../../models/Mapping/ConnectionMapping";
 import {
 	notMappedSentence,
+	offeredFromSentence,
+	type TypeChoice,
+	typeChoices,
 	typesOnLevel,
 	untickedSentence,
 } from "../../../models/Mapping/mappedTypes";
@@ -85,12 +85,12 @@ const TypesWhileMappingLoads: React.FC<{
 	</Stack>
 );
 
-const MappedTypeChoice: React.FC<{
-	type: IMappedType;
-	tickedAs: string | undefined;
-	onTick: (type: string) => void;
-	onUntick: (type: string) => void;
-}> = ({ type, tickedAs, onTick, onUntick }) => (
+const MappedTypeChoice: React.FC<
+	TypeChoice & {
+		onTick: (type: string) => void;
+		onUntick: (type: string) => void;
+	}
+> = ({ type, tickedAs, onTick, onUntick }) => (
 	<Box sx={{ display: "flex", alignItems: "center" }}>
 		<FormControlLabel
 			label={type.name}
@@ -120,36 +120,28 @@ const MappedTypesPick: React.FC<{
 	unitTerm: string | undefined;
 	onTick: (type: string) => void;
 	onUntick: (type: string) => void;
-}> = ({ offered, workItemTypes, unitTerm, onTick, onUntick }) => {
-	const tickedSpelling = new Map(
-		workItemTypes.map((type) => [itemTypeSpellingKey(type), type]),
-	);
-	return (
-		<>
-			<Typography variant="body2" color="text.secondary">
-				{unitTerm
-					? `From the ${unitTerm} level on this connection`
-					: "From this level on this connection"}
+}> = ({ offered, workItemTypes, unitTerm, onTick, onUntick }) => (
+	<>
+		<Typography variant="body2" color="text.secondary">
+			{offeredFromSentence(unitTerm)}
+		</Typography>
+		<Box sx={{ display: "flex", flexWrap: "wrap", columnGap: 2 }}>
+			{typeChoices(offered, workItemTypes).map((choice) => (
+				<MappedTypeChoice
+					key={choice.type.name}
+					{...choice}
+					onTick={onTick}
+					onUntick={onUntick}
+				/>
+			))}
+		</Box>
+		{workItemTypes.length === 0 && (
+			<Typography variant="body2" color="error">
+				Pick at least one type.
 			</Typography>
-			<Box sx={{ display: "flex", flexWrap: "wrap", columnGap: 2 }}>
-				{offered.map((type) => (
-					<MappedTypeChoice
-						key={type.name}
-						type={type}
-						tickedAs={tickedSpelling.get(itemTypeSpellingKey(type.name))}
-						onTick={onTick}
-						onUntick={onUntick}
-					/>
-				))}
-			</Box>
-			{workItemTypes.length === 0 && (
-				<Typography variant="body2" color="error">
-					Pick at least one type.
-				</Typography>
-			)}
-		</>
-	);
-};
+		)}
+	</>
+);
 
 const WorkItemTypesComponent: React.FC<WorkItemTypesComponentProps> = ({
 	workItemTypes,

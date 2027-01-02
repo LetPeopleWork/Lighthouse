@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { choiceFromAnswer, trackerNamed } from "./connectionFromAnswer";
+import { choiceFromAnswer } from "./connectionFromAnswer";
 
 it("names the first field as the parent default when the tracker's own parent comes before it", () => {
 	const choice = choiceFromAnswer({
@@ -24,8 +24,4 @@ it("names the first field as the parent default when the tracker's own parent co
 	});
 
 	expect(choice.defaults?.parentOverrideForTeams).toBe(603);
-});
-
-it("sends a connection to a card repository under the name the server knows", () => {
-	expect(trackerNamed("KanbanAsCode")).toBe("KANBAN_AS_CODE");
 });

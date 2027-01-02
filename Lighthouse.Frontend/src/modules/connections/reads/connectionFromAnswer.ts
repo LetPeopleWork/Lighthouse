@@ -14,7 +14,6 @@ import {
 	type ConnectionDefaultName,
 	type IAuthenticationMethod,
 	type IConnectionDefaults,
-	type IEstimationDefault,
 	type IWorkTrackingSystemConnection,
 	type WorkItemRights,
 	WorkTrackingSystemConnection,
@@ -24,6 +23,10 @@ import {
 	type SecretState,
 	SecretStates,
 } from "../../../models/WorkTracking/WorkTrackingSystemOption";
+import {
+	estimationFromAnswer,
+	parentSourcesFromAnswer,
+} from "../../../services/Api/connectionAnswers";
 import { mappingFromAnswer } from "../mappings/writeBackMappingsOperations";
 
 type NamedConnection = Pick<
@@ -92,46 +95,14 @@ const NAME_OF_DEFAULT: Record<ConnectionDefault, ConnectionDefaultName> = {
 	ESTIMATION_FOR_NON_LEAF_UNITS: "estimationForPortfolios",
 };
 
-const TRACKER_OF_TYPE: Record<WorkTrackingSystemType, Tracker> = {
-	AzureDevOps: "AZURE_DEV_OPS",
-	Jira: "JIRA",
-	Linear: "LINEAR",
-	Csv: "CSV",
-	ServiceNow: "SERVICE_NOW",
-	KanbanAsCode: "KANBAN_AS_CODE",
-};
-
 type AnsweredChoice = ConnectionChoicesQuery["connectionChoices"][number];
 
 type AnsweredDefaults = AnsweredChoice["defaults"];
-
-export const parentSourcesFromAnswer = (
-	sources: AnsweredDefaults["parentSourcesForLeafUnits"],
-): ParentSourceEntry[] | null =>
-	sources?.map(
-		({ kind, additionalFieldId }): ParentSourceEntry =>
-			kind === "TRACKER_PARENT"
-				? { kind: "TrackerParent" }
-				: {
-						kind: "AdditionalField",
-						additionalFieldDefinitionId: additionalFieldId,
-					},
-	) ?? null;
 
 // The one field a parent default also goes by: the first field of its list.
 const firstFieldOf = (sources: ParentSourceEntry[] | null): number | null =>
 	sources?.find((source) => source.kind === "AdditionalField")
 		?.additionalFieldDefinitionId ?? null;
-
-export const estimationFromAnswer = (
-	estimation: AnsweredDefaults["estimationForLeafUnits"],
-): IEstimationDefault | null =>
-	estimation && {
-		additionalFieldDefinitionId: estimation.additionalFieldId,
-		unit: estimation.unit,
-		useNonNumericEstimation: estimation.useNonNumericEstimation,
-		estimationCategoryValues: estimation.estimationCategoryValues,
-	};
 
 const defaultsFromAnswer = (
 	defaults: AnsweredDefaults,
@@ -200,9 +171,6 @@ export const unitConnectionsOf = (
 
 export const typeOfTracker = (tracker: Tracker): WorkTrackingSystemType =>
 	TYPE_OF_TRACKER[tracker];
-
-export const trackerNamed = (type: WorkTrackingSystemType): Tracker =>
-	TRACKER_OF_TYPE[type];
 
 const namedConnectionFromAnswer = ({
 	id,
