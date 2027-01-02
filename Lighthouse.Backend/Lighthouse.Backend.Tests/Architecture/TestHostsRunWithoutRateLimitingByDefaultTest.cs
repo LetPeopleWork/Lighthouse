@@ -26,18 +26,5 @@ namespace Lighthouse.Backend.Tests.Architecture
 
             Assert.That(settings.Enabled, Is.False);
         }
-
-        [Test]
-        public void TheEmbedHostThatAsksForARateLimitHasRateLimitingOn()
-        {
-            using var embedHosts = new ViewerEmbedTestHost();
-            using var host = embedHosts.WithEmbedRateLimit(permitLimit: 5, windowSeconds: 60);
-
-            var settings = host.Services.GetRequiredService<IConfiguration>()
-                .GetSection(RateLimitingConfiguration.SectionName)
-                .Get<RateLimitingConfiguration>() ?? new RateLimitingConfiguration();
-
-            Assert.That(settings.Enabled, Is.True);
-        }
     }
 }

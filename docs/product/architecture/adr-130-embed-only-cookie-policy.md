@@ -1,6 +1,6 @@
 # ADR-130: Embed-only cookie policy — a second cookie scheme, not a relaxed global one
 
-**Status**: Accepted
+**Status**: **Withdrawn** (2027-01-02). The Jira app it was built for was not taken further, so Story #7048 removed the code, the settings and the table. Git keeps them.
 **Date**: 2026-08-04
 **Feature**: `epic-5146-jira-forge-app` (ADO Epic 5146, Story 5641)
 **Decider**: Morgan (Solution Architect), DESIGN re-run after slice 01

@@ -116,7 +116,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             CatalogueRow.Owned("Auth.AuthenticationConfiguration", "Access", Infra, KernelBlocker.InfraReached),
             CatalogueRow.Owned("Auth.AuthorizationConfiguration", "Access", Infra, KernelBlocker.InfraReached),
             CatalogueRow.Owned("Auth.CreateApiKeyRequest", "Access", Wire, KernelBlocker.Wire),
-            CatalogueRow.Owned("Auth.EmbedSessionToken", "Access", Entity, KernelBlocker.Entity, KernelBlocker.InfraReached),
             CatalogueRow.Owned("Auth.RuntimeAuthStatus", "Access", Wire, KernelBlocker.Wire, KernelBlocker.Shared),
             CatalogueRow.Owned("Auth.UserProfile", "Access", Entity, KernelBlocker.Entity, KernelBlocker.Wire, KernelBlocker.Shared, KernelBlocker.InfraReached),
             CatalogueRow.Owned("Authorization.ApiKeyPermission", "Access", Entity, KernelBlocker.Entity, KernelBlocker.InfraReached),

@@ -17,8 +17,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
 {
     /// <summary>
     /// The one route this slice owns, and the two things it must never do: hand out key material, and
-    /// answer anyone who is not a System Administrator. The embed-session case is the reason this lives
-    /// on a controller of its own - a framed viewer is signed in, so being signed in cannot be the bar.
+    /// answer anyone who is not a System Administrator. Being signed in is not enough.
     /// </summary>
     [TestFixture]
     public class EncryptionControllerTests : IntegrationFixture
@@ -34,7 +33,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
         private const string OlderKeyId = "k-2025-11-02-01";
 
         // The property set the system information response carried before key custody existed. An
-        // addition here is a disclosure to every signed-in caller, including a framed viewer.
+        // addition here is a disclosure to every signed-in caller.
         private static readonly string[] EverythingSystemInfoDiscloses =
         [
             "os",
@@ -320,37 +319,6 @@ namespace Lighthouse.Backend.Tests.API.Integration
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden), body);
         }
 
-        /// <summary>
-        /// The load-bearing one. A viewer inside an embedded frame holds a real Lighthouse session, so a
-        /// guard that asks only for a signed-in caller would let them read the instance's key state.
-        /// </summary>
-        [Test]
-        public async Task AnEmbedSessionPrincipal_IsRefused()
-        {
-            using var embedHost = new ViewerEmbedTestHost();
-            embedHost.SeedRbacFixture();
-
-            var embedCookie = await embedHost.EstablishEmbedCookieAsync(ViewerEmbedTestHost.UnprovisionedViewerSubject);
-
-            using var response = await ViewerEmbedTestHost.GetAsViewerAsync(
-                embedHost.AuthEnabled, LatestRoute, embedCookie: embedCookie);
-            var body = await response.Content.ReadAsStringAsync();
-
-            var lowered = body.ToLowerInvariant();
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden),
-                    $"a framed viewer is signed in, and being signed in must not be enough to read key state; body was: {body}");
-
-                foreach (var word in WordsThatWouldNameTheKeyOrItsCustody)
-                {
-                    Assert.That(lowered, Does.Not.Contain(word),
-                        $"the refusal names '{word}', describing what it is refusing access to");
-                }
-            }
-        }
-
         [Test]
         public async Task NeitherRefusal_NamesTheKeySourceTheActiveKeyOrTheKeyStoreLocation()
         {
@@ -506,26 +474,6 @@ namespace Lighthouse.Backend.Tests.API.Integration
                         Assert.That(refusal, Does.Not.Contain(word), $"the refusal names '{word}'");
                     }
                 }
-            }
-        }
-
-        [Test]
-        public async Task AnEmbedSessionPrincipal_CanNeitherRotateNorMoveAnything()
-        {
-            using var embedHost = new ViewerEmbedTestHost();
-            embedHost.SeedRbacFixture();
-
-            var embedCookie = await embedHost.EstablishEmbedCookieAsync(ViewerEmbedTestHost.UnprovisionedViewerSubject);
-
-            using var rotate = await ViewerEmbedTestHost.PostAsViewerAsync(
-                embedHost.AuthEnabled, LatestRoute + "/rotate", embedCookie: embedCookie);
-            using var reencrypt = await ViewerEmbedTestHost.PostAsViewerAsync(
-                embedHost.AuthEnabled, LatestRoute + "/reencrypt", embedCookie: embedCookie);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(rotate.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
-                Assert.That(reencrypt.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
             }
         }
 

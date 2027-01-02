@@ -7,7 +7,6 @@ namespace Lighthouse.Backend.Configuration
         public const string AuthLoginPolicy = "AuthLogin";
         public const string ApiKeysPolicy = "ApiKeys";
         public const string BootstrapSystemAdminPolicy = "BootstrapSystemAdmin";
-        public const string EmbedSessionPolicy = "EmbedSession";
 
         // Unauthenticated, and every call writes a durable row. Left open it is an insertion sink -
         // and worse, one caller could plant a granted row and keep an instance sending for a whole

@@ -17,8 +17,6 @@ namespace Lighthouse.Backend.Modules.Access
             serviceCollection.AddScoped<IApiKeyManagement, ApiKeyManagement>();
             serviceCollection.AddScoped<IApiKeyCheck, ApiKeyCheck>();
             serviceCollection.AddSingleton<SlowKeyCheckLimit>();
-            serviceCollection.AddScoped<IEmbedSessionTokenRepository, EmbedSessionTokenRepository>();
-            serviceCollection.AddScoped<IEmbedSessionTokenService, EmbedSessionTokenService>();
             serviceCollection.AddScoped<IFeatureMoveAuthorization, FeatureMoveAuthorization>();
             serviceCollection.AddSingleton<IAuthConfigurationValidator, AuthConfigurationValidator>();
             serviceCollection.AddScoped<IAuthModeResolver, AuthModeResolver>();

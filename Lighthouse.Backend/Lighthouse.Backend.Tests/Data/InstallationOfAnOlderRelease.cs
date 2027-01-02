@@ -88,6 +88,7 @@ namespace Lighthouse.Backend.Tests.StoredData
             new(Newest, [Leaf, Upper], "FetchFingerprint", "moved to a table of its own"),
             new(Newest, [Leaf], "RefinementSettings", "moved to a table of its own"),
             new(Newest, ["DeliveryFeature"], StoredDifference.RowsGone, "a Feature left the active Deliveries of the units that lost it"),
+            new(Newest, ["EmbedSessionTokens"], StoredDifference.RowsGone, "nobody used the embedded sign-in, so its table is gone"),
         ];
 
         private static readonly DateTime July = new(2026, 7, 10, 8, 30, 0, DateTimeKind.Utc);

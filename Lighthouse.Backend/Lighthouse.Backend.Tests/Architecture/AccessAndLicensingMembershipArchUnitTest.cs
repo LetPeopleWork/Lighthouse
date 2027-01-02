@@ -49,7 +49,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         // The shared Models types the design named as possibly belonging to Access.
         private static readonly string[] ModelsCandidates =
         [
-            "ApiKeyOwnerResolutionState", "ApiKeyValidationResult", "AuthConfigurationValidationResult", "EmbedSessionTokenRedemption",
+            "ApiKeyOwnerResolutionState", "ApiKeyValidationResult", "AuthConfigurationValidationResult",
             "EffectiveAccess", "PermissionRule", "RbacOperationResult",
         ];
 
@@ -165,7 +165,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         [TestCase("AuthConfigurationValidationResult", Admitted)]
         [TestCase("EffectiveAccess", Admitted)]
         [TestCase("PermissionRule", ReachedByTheKernel)]
-        [TestCase("EmbedSessionTokenRedemption", UsedByCodeThatStays)]
         [TestCase("RbacOperationResult", UsedByCodeThatStays)]
         public void ASharedModelsCandidate_IsJudgedAsTheCompiledCodeShows(string candidate, string expected)
         {

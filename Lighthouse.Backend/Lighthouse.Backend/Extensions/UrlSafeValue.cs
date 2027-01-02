@@ -9,10 +9,8 @@ namespace Lighthouse.Backend.Extensions
         /// without further escaping.
         /// </summary>
         /// <remarks>
-        /// Three older call sites spell this out inline (the API key, the embed session token and
-        /// the OAuth state token). They are deliberately left alone here: they are security paths
-        /// with their own tests, and folding them in belongs in a change that is about them rather
-        /// than riding along with an unrelated feature.
+        /// The API key and the OAuth state token spell this out inline. They are security paths with their own
+        /// tests, so folding them in belongs in a change that is about them.
         /// </remarks>
         public static string Generate(int byteLength)
         {

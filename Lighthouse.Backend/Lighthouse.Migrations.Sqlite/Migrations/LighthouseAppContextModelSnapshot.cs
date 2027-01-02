@@ -16,7 +16,7 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261223185301_AddApiKeyPublicIdAndDigest";
+    public override string LastMigrationId => "20270102111548_DropEmbedSessionTokens";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -151,62 +151,6 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("ApiKeys");
-            });
-
-        modelBuilder.Entity("Lighthouse.Backend.Models.Auth.EmbedSessionToken", b =>
-            {
-                b.Property<int>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("INTEGER");
-
-                b.Property<int?>("ApiKeyId")
-                    .HasColumnType("INTEGER");
-
-                b.Property<DateTime>("CreatedAt")
-                    .HasColumnType("TEXT");
-
-                b.Property<DateTime>("ExpiresAt")
-                    .HasColumnType("TEXT");
-
-                b.Property<DateTime?>("HandshakeConsumedAt")
-                    .HasColumnType("TEXT");
-
-                b.Property<string>("HandshakeNonceHash")
-                    .HasColumnType("TEXT");
-
-                b.Property<DateTime?>("RedeemedAt")
-                    .HasColumnType("TEXT");
-
-                b.Property<string>("RefusalCode")
-                    .HasColumnType("TEXT");
-
-                b.Property<DateTime?>("RevokedAt")
-                    .HasColumnType("TEXT");
-
-                b.Property<string>("SecretHash")
-                    .HasColumnType("TEXT");
-
-                b.Property<string>("Subject")
-                    .HasColumnType("TEXT");
-
-                b.Property<string>("TokenId")
-                    .HasColumnType("TEXT");
-
-                b.HasKey("Id");
-
-                b.HasIndex("ApiKeyId");
-
-                b.HasIndex("HandshakeNonceHash");
-
-                b.HasIndex("Subject");
-
-                b.HasIndex("TokenId")
-                    .IsUnique();
-
-                b.ToTable("EmbedSessionTokens", t =>
-                    {
-                        t.HasCheckConstraint("CK_EmbedSessionTokens_GrantOrRefusal", "(\"TokenId\" IS NOT NULL AND \"SecretHash\" IS NOT NULL AND \"RefusalCode\" IS NULL) OR (\"TokenId\" IS NULL AND \"SecretHash\" IS NULL AND \"RefusalCode\" IS NOT NULL)");
-                    });
             });
 
         modelBuilder.Entity("Lighthouse.Backend.Models.Auth.UserProfile", b =>
@@ -2470,14 +2414,6 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                     .WithMany()
                     .HasForeignKey("OwnerUserProfileId")
                     .OnDelete(DeleteBehavior.SetNull);
-            });
-
-        modelBuilder.Entity("Lighthouse.Backend.Models.Auth.EmbedSessionToken", b =>
-            {
-                b.HasOne("Lighthouse.Backend.Models.Auth.ApiKey", null)
-                    .WithMany()
-                    .HasForeignKey("ApiKeyId")
-                    .OnDelete(DeleteBehavior.Cascade);
             });
 
         modelBuilder.Entity("Lighthouse.Backend.Models.Authorization.ApiKeyPermission", b =>

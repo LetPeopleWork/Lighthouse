@@ -111,7 +111,6 @@ echo "== backend on :$port (data in $work)"
   export Lighthouse__OAuth__UseStubProvider=true
   export Lighthouse__BaseUrl="http://localhost:$port"
   if [ -n "$auth" ]; then
-    export Embed__Enabled=true
     export Authentication__Enabled=true
     export Authentication__Authority="$keycloak_realm"
     export Authentication__ClientId="lighthouse-app"

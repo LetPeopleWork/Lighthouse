@@ -23,7 +23,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             ("DefaultHeldFor", "OrganisationSetup"),
             ("DefaultNamingAField", "OrganisationSetup"),
             ("DeliverySourceBindability", "TrackerIntegration"),
-            ("EmbedSessionTokenRedemption", "Access"),
             ("ManualRankComparer", "OrganisationSetup"),
             ("OptionalFeatureKeys", "OrganisationSetup"),
             ("OwnerNamingFields", "OrganisationSetup"),

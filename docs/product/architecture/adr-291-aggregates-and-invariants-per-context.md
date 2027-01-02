@@ -267,7 +267,6 @@ unit id. No aggregate root of its own.
 
 `RoleInScope` (VO): a role and a scope that is organisation-wide, all units or a unit id. It is level-neutral; Epic 6455
 replaces "Team or Portfolio" with "unit on a level" inside it. Everything stays behind `IRbacAdministrationService`.
-EmbedSessionToken is a single-row root. No follow-up.
 
 | # | Rule | Today (file:line) | Home | Moved by |
 |---|---|---|---|---|

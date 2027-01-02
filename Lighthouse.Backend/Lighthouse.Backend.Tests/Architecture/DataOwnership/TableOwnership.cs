@@ -95,7 +95,6 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
             TableOwnershipEntry.Of<ApiKeyPermission>(Access, "API key"),
             TableOwnershipEntry.Of<RbacGroupMapping>(Access, "Group mapping"),
             TableOwnershipEntry.Of<EveryoneSignedInSetting>(Access, "Everyone-signed-in setting"),
-            TableOwnershipEntry.Of<EmbedSessionToken>(Access, "Embed session token (by API key id)"),
 
             // Licensing
             TableOwnershipEntry.Of<LicenseInformation>(Licensing, "Licence"),

@@ -5,8 +5,7 @@ namespace Lighthouse.Backend.Tests.Architecture
     /// same lists hold before and after the move into Modules/Access and Modules/Licensing. Each list is the layer the type
     /// goes to: Domain reaches only the shared Models and the base library, Adapters.GraphQl holds what guards the GraphQL schema, Adapters.Http holds the ASP.NET pieces, Adapters.Persistence holds the readers and stores over the database context, Adapters.Startup holds the seeders, and
     /// Application holds the rest, the interfaces included. ModelsTypesThatMoveIntoAccess holds the shared Models types Access
-    /// may take with it. A name the code holds twice is written with its namespace. The embed-session file declares
-    /// EmbedHandshakeOutcome as a second top-level type, so Access lists one type more than it has files.
+    /// may take with it. A name the code holds twice is written with its namespace.
     /// </summary>
     internal static class AccessAndLicensingMembership
     {
@@ -21,8 +20,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "BlockedModeRefusal",
             "BootstrapPolicy",
             "CurrentUserProfileStatus",
-            "EmbedHandshakeOutcome",
-            "EmbedSessionTokenRedemption",
             "GroupClaimParser",
             "GroupRuleUniquenessPolicy",
             "LastSystemAdminPolicy",
@@ -39,15 +36,12 @@ namespace Lighthouse.Backend.Tests.Architecture
             "AuthModeResolver",
             "CallerApiKeyRights",
             "CurrentUserProfileService",
-            "EmbedSessionTokenService",
             "FeatureMoveAuthorization",
             "IApiKeyCheck",
             "IApiKeyManagement",
             "IApiKeyPermissionStore",
             "IAuthConfigurationValidator",
             "ICurrentUserProfileService",
-            "IEmbedSessionTokenRepository",
-            "IEmbedSessionTokenService",
             "IFeatureMoveAuthorization",
             "IOidcGroupSnapshotWriter",
             "IUserProfileReader",
@@ -96,7 +90,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         public static IReadOnlyList<string> AccessAdaptersPersistence { get; } =
         [
             "ApiKeyPermissionStore",
-            "EmbedSessionTokenRepository",
             "UserProfileReader",
         ];
 

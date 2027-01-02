@@ -91,7 +91,6 @@ namespace Lighthouse.Backend.Data
 
         public DbSet<ApiKeyPermission> ApiKeyPermissions { get; set; } = null!;
 
-        public DbSet<EmbedSessionToken> EmbedSessionTokens { get; set; } = null!;
 
         public DbSet<OAuthCredential> OAuthCredentials { get; set; } = null!;
 
@@ -212,13 +211,6 @@ namespace Lighthouse.Backend.Data
             modelBuilder.Entity<ApiKeyPermission>()
                 .HasIndex(p => new { p.ScopeType, p.ScopeId });
 
-            modelBuilder.Entity<EmbedSessionToken>()
-                .HasIndex(t => t.TokenId)
-                .IsUnique();
-
-            modelBuilder.Entity<EmbedSessionToken>()
-                .HasIndex(t => t.HandshakeNonceHash);
-
             modelBuilder.Entity<UsageDataConsent>()
                 .HasIndex(c => c.TokenHash)
                 .IsUnique();
@@ -228,25 +220,6 @@ namespace Lighthouse.Backend.Data
             // browser that ever answered.
             modelBuilder.Entity<UsageDataConsent>()
                 .HasIndex(c => new { c.Decision, c.LastSeenAt });
-
-            // Subject is deliberately not a foreign key: a session token can name someone who has no profile
-            // row yet, because profiles are only created the first time that person actually arrives.
-            modelBuilder.Entity<EmbedSessionToken>()
-                .HasIndex(t => t.Subject);
-
-            modelBuilder.Entity<EmbedSessionToken>()
-                .ToTable(t => t.HasCheckConstraint(
-                    "CK_EmbedSessionTokens_GrantOrRefusal",
-                    """("TokenId" IS NOT NULL AND "SecretHash" IS NOT NULL AND "RefusalCode" IS NULL) OR ("TokenId" IS NULL AND "SecretHash" IS NULL AND "RefusalCode" IS NOT NULL)"""));
-
-            // Explicit: ApiKeyId is optional now, and EF's default for an optional relationship is
-            // ClientSetNull, which would null the link instead of removing the sessions. Deleting an API key
-            // has to cut off the embed sessions it opened, or revoking a key stops meaning anything.
-            modelBuilder.Entity<EmbedSessionToken>()
-                .HasOne<ApiKey>()
-                .WithMany()
-                .HasForeignKey(t => t.ApiKeyId)
-                .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<TerminologyEntry>().HasKey(t => t.Id);
             modelBuilder.Entity<TerminologyEntry>()

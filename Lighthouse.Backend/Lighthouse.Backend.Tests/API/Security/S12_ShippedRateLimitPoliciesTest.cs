@@ -1,13 +1,12 @@
+using System.Reflection;
 using System.Text.Json;
 using Lighthouse.Backend.Configuration;
 
 namespace Lighthouse.Backend.Tests.API.Security
 {
-    // Epic 5146 slice 02a (#5641) — the S1-S10 security review of 2026-08-04, finding F1. F3's
-    // control lives in S14; F2 has no subject left to guard.
-    public class S12_EmbedSecurityReviewFindingsTests
+    public class S12_ShippedRateLimitPoliciesTest
     {
-        // F1. Every other rate-limit test configures the policy it then exercises, so all of them pass
+        // Every other rate-limit test configures the policy it then exercises, so all of them pass
         // whether or not the shipped configuration defines one. An undefined policy does not fail
         // loudly: Program.cs falls through to GetNoLimiter, and the endpoint runs unthrottled forever.
         // This reads the file that ships, which is the only thing that can catch that.
@@ -25,14 +24,13 @@ namespace Lighthouse.Backend.Tests.API.Security
                 .GetProperty(RateLimitingConfiguration.SectionName)
                 .GetProperty("Policies");
 
-            string[] declaredPolicies =
-            [
-                RateLimitingConfiguration.AuthLoginPolicy,
-                RateLimitingConfiguration.ApiKeysPolicy,
-                RateLimitingConfiguration.BootstrapSystemAdminPolicy,
-                RateLimitingConfiguration.EmbedSessionPolicy,
-                RateLimitingConfiguration.UsageDataConsentPolicy,
-            ];
+            var declaredPolicies = typeof(RateLimitingConfiguration)
+                .GetFields(BindingFlags.Public | BindingFlags.Static)
+                .Where(field => field.IsLiteral && field.Name.EndsWith("Policy", StringComparison.Ordinal))
+                .Select(field => (string)field.GetRawConstantValue()!)
+                .ToList();
+
+            Assert.That(declaredPolicies, Is.Not.Empty, "no policy was found, so nothing below is checked");
 
             using (Assert.EnterMultipleScope())
             {

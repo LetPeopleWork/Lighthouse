@@ -1,6 +1,6 @@
 # ADR-137: Viewer-identity embed session — the sign-in hop, the handshake nonce, and what replaces the API key
 
-**Status**: Accepted
+**Status**: **Withdrawn** (2027-01-02). The Jira app it was built for was not taken further, so Story #7048 removed the code, the settings and the table. Git keeps them.
 **Date**: 2026-08-06
 **Feature**: `epic-5146-jira-forge-app` (ADO Epic 5146)
 **Decider**: Morgan (Solution Architect), DESIGN wave after the `router.open` probe and the viewer-identity PoC

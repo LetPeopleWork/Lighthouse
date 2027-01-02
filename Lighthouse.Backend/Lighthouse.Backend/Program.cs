@@ -394,40 +394,6 @@ namespace Lighthouse.Backend
         private const string OAuthStateSecretBlobFileName = "oauth-state-secret.protected";
         private const int OAuthStateSecretByteLength = 32;
 
-        // An embed cookie is otherwise believed on sight, leaving live frames running for the rest of the
-        // window after the key or the person behind them is gone - making "delete them" advice that is not
-        // true when an administrator reaches for it. Whoever the cookie names is re-resolved on every
-        // request instead.
-        private static async Task RejectEmbedPrincipalWhoseIdentityIsGone(
-            Microsoft.AspNetCore.Authentication.Cookies.CookieValidatePrincipalContext context)
-        {
-            if (!await EmbedPrincipalStillResolvesAsync(context))
-            {
-                context.RejectPrincipal();
-            }
-        }
-
-        private static async Task<bool> EmbedPrincipalStillResolvesAsync(
-            Microsoft.AspNetCore.Authentication.Cookies.CookieValidatePrincipalContext context)
-        {
-            var principal = context.Principal;
-            var services = context.HttpContext.RequestServices;
-
-            var subject = principal?.FindFirst(ApiKeyPrincipalFactory.SubjectClaimType)?.Value;
-            if (string.IsNullOrWhiteSpace(subject))
-            {
-                // A principal naming nobody must not fall through open.
-                return false;
-            }
-
-            // A read-only port on purpose. GetOrCreateFromPrincipalAsync would re-create the
-            // profile an administrator has just deleted, on that person's very next request.
-            var profile = await services.GetRequiredService<IUserProfileLookup>()
-                .FindBySubjectAsync(subject, context.HttpContext.RequestAborted);
-
-            return profile is not null;
-        }
-
         internal static void EnsureOAuthStateSecret(WebApplicationBuilder builder, KeyStoreLocation keyStore)
         {
             var existing = builder.Configuration[OAuthStateSecretConfigKey];
@@ -760,9 +726,6 @@ namespace Lighthouse.Backend
                 return;
             }
 
-            var embedConfig = builder.Configuration.GetSection(EmbedConfiguration.SectionName)
-                .Get<EmbedConfiguration>() ?? new EmbedConfiguration();
-
             const string smartScheme = "LighthouseSmartAuth";
 
             builder.Services.AddAuthentication(options =>
@@ -780,7 +743,7 @@ namespace Lighthouse.Backend
                 // the JWT bearer handler; everything else (browser sessions, anonymous)
                 // goes to the cookie scheme.
                 policyOptions.ForwardDefaultSelector = ctx =>
-                    SmartAuthSchemeSelector.Select(ctx.Request);
+                    SmartAuthSchemeSelector.Select(ctx.Request.Headers);
                 // Challenges (unauthenticated requests) always flow through the cookie
                 // scheme, which in turn handles the API-vs-browser split.
                 policyOptions.ForwardChallenge = Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationDefaults.AuthenticationScheme;
@@ -817,7 +780,7 @@ namespace Lighthouse.Backend
                 options.Cookie.HttpOnly = true;
                 options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
                 options.Cookie.SameSite = SameSiteMode.Lax;
-                options.Cookie.Name = ".Lighthouse.Session";
+                options.Cookie.Name = SmartAuthSchemeSelector.SessionCookieName;
                 options.ExpireTimeSpan = TimeSpan.FromMinutes(authConfig.SessionLifetimeMinutes);
                 options.SlidingExpiration = true;
 
@@ -842,37 +805,6 @@ namespace Lighthouse.Backend
                     }
 
                     context.Response.Redirect(context.RedirectUri);
-                    return Task.CompletedTask;
-                };
-            })
-            .AddCookie(SmartAuthSchemeSelector.EmbedCookieScheme, embedOptions =>
-            {
-                // SameSite=None is what lets Lighthouse render inside another product's iframe, and it
-                // is confined to this cookie. The ordinary session cookie above is untouched, and a test
-                // asserts .Lighthouse.Session still emits SameSite=Lax.
-                embedOptions.Cookie.HttpOnly = true;
-                embedOptions.Cookie.SecurePolicy = CookieSecurePolicy.Always;
-                embedOptions.Cookie.SameSite = SameSiteMode.None;
-                embedOptions.Cookie.Name = SmartAuthSchemeSelector.EmbedCookieName;
-
-                // ASP.NET Core 11 still has no first-class Partitioned property on the cookie builder,
-                // so the attribute is appended verbatim through CookieBuilder.Extensions.
-                embedOptions.Cookie.Extensions.Add("Partitioned");
-
-                embedOptions.ExpireTimeSpan = TimeSpan.FromMinutes(embedConfig.ResolveSessionLifetimeMinutes());
-                embedOptions.SlidingExpiration = false;
-
-                embedOptions.Events.OnValidatePrincipal = RejectEmbedPrincipalWhoseIdentityIsGone;
-
-                embedOptions.Events.OnRedirectToLogin = context =>
-                {
-                    context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-                    return Task.CompletedTask;
-                };
-
-                embedOptions.Events.OnRedirectToAccessDenied = context =>
-                {
-                    context.Response.StatusCode = StatusCodes.Status403Forbidden;
                     return Task.CompletedTask;
                 };
             })
@@ -1077,9 +1009,6 @@ namespace Lighthouse.Backend
             builder.Services.Configure<RateLimitingConfiguration>(
                 builder.Configuration.GetSection(RateLimitingConfiguration.SectionName));
 
-            builder.Services.Configure<EmbedConfiguration>(
-                builder.Configuration.GetSection(EmbedConfiguration.SectionName));
-
             builder.Services.AddRateLimiter(options =>
             {
                 options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -1099,7 +1028,6 @@ namespace Lighthouse.Backend
                     RateLimitingConfiguration.AuthLoginPolicy,
                     RateLimitingConfiguration.ApiKeysPolicy,
                     RateLimitingConfiguration.BootstrapSystemAdminPolicy,
-                    RateLimitingConfiguration.EmbedSessionPolicy,
                     RateLimitingConfiguration.UsageDataConsentPolicy,
                 })
                 {
@@ -1436,7 +1364,6 @@ namespace Lighthouse.Backend
             // Authentication
             builder.Services.Configure<AuthenticationConfiguration>(builder.Configuration.GetSection("Authentication"));
             builder.Services.Configure<AuthorizationConfiguration>(builder.Configuration.GetSection("Authorization"));
-            builder.Services.AddScoped<IUserProfileLookup, UserProfileLookup>();
 
             // Database Management
             builder.Services.AddSingleton<DatabaseMaintenanceGate>();

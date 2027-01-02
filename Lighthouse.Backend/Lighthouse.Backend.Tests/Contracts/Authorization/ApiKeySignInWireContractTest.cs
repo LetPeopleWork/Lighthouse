@@ -5,7 +5,9 @@ using Lighthouse.Backend.Models.Auth;
 using Lighthouse.Backend.Modules.Access.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Tests.TestHelpers;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -17,6 +19,7 @@ namespace Lighthouse.Backend.Tests.Contracts.Authorization
     /// <summary>
     /// What a script sees when it sends an API key in the X-Api-Key header to a host that requires sign-in: 200 with a
     /// key that signs in, and one and the same 401, headers included, for every wrong one. Which keys sign in is asserted at the port.
+    /// The same host shows the cookie a browser session gets.
     /// </summary>
     public class ApiKeySignInWireContractTest : WireContractTest
     {
@@ -42,6 +45,20 @@ namespace Lighthouse.Backend.Tests.Contracts.Authorization
                     services.AddScoped(_ => Mock.Of<ILicenseService>(licence => licence.CanUsePremiumFeatures()));
                 });
             });
+
+        [Test]
+        public void The_browser_session_cookie_is_not_sent_from_other_sites_and_is_hidden_from_scripts()
+        {
+            var cookie = Services.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>()
+                .Get(CookieAuthenticationDefaults.AuthenticationScheme).Cookie.Build(new DefaultHttpContext());
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(cookie.SameSite, Is.EqualTo(SameSiteMode.Lax), "WHAT: the session cookie is not SameSite=Lax. WHY: with None another site can act with the session of whoever visits it. HOW: keep Lax on the cookie scheme.");
+                Assert.That(cookie.Secure, Is.True, "WHAT: the session cookie may travel over plain HTTP. WHY: whoever reads it is signed in. HOW: keep the secure policy on Always.");
+                Assert.That(cookie.HttpOnly, Is.True, "WHAT: scripts can read the session cookie. WHY: an injected script could steal the session. HOW: keep HttpOnly on.");
+            }
+        }
 
         [Test]
         public async Task A_new_key_in_the_header_signs_its_owner_in()

@@ -3,7 +3,7 @@ namespace Lighthouse.Backend.Tests.Architecture
     [TestFixture]
     public class ExpandOnlyMigrationGuardTest
     {
-        // Three deliberate contract releases sit below this line.
+        // Three deliberate contract releases sit below this line, and one above it that is named on its own.
         //
         // RemoveLegacyBlockedConfiguration dropped the legacy BlockedStates and BlockedTags columns, and
         // ran only after the BackfillBlockedRuleSetJson migrations had populated BlockedRuleSetJson for
@@ -23,6 +23,12 @@ namespace Lighthouse.Backend.Tests.Architecture
         // computed for it. Verified null in every row of a real database before dropping. There is no
         // expand phase because there is nothing to carry over.
         private const long ExpandOnlyBaselineTimestamp = 20260822121253;
+
+        // DropEmbedSessionTokens drops the table of the embedded sign-in for a Jira app that was not taken further.
+        // The setting for it was off by default, and nobody uses it, so nothing reads or writes the table, and its rows
+        // lived for minutes. It is named here because raising the line above would let every migration in between go
+        // unchecked.
+        private const string TheDropOfTheEmbedSessions = "_DropEmbedSessionTokens.cs";
 
         private static readonly string[] DropAndRenameTableOperations = { "DropTable", "RenameTable" };
 
@@ -76,6 +82,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         public void RealMigrations_AddedAfterBaseline_AreAdditiveOnly()
         {
             var violations = MigrationFilesNewerThanBaseline()
+                .Where(file => !file.EndsWith(TheDropOfTheEmbedSessions, StringComparison.Ordinal))
                 .Select(file => new
                 {
                     File = Path.GetFileName(file),

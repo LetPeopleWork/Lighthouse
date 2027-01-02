@@ -5087,55 +5087,6 @@
         }
       }
     },
-    "/api/v1/embed/handshake/{nonce}": {
-      "get": {
-        "tags": [
-          "EmbedHandshake"
-        ],
-        "parameters": [
-          {
-            "name": "nonce",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EmbedHandshakeResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/forecast/reality-check/{teamId}": {
       "post": {
         "tags": [
@@ -12819,108 +12770,6 @@
         },
         "deprecated": true
       }
-    },
-    "/embed/enter": {
-      "get": {
-        "tags": [
-          "EmbedEntry"
-        ],
-        "parameters": [
-          {
-            "name": "returnPath",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "token",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "302": {
-            "description": "Found"
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/embed/start": {
-      "get": {
-        "tags": [
-          "EmbedStart"
-        ],
-        "parameters": [
-          {
-            "name": "nonce",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          },
-          "302": {
-            "description": "Found"
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
     }
   },
   "components": {
@@ -15053,30 +14902,6 @@
           },
           "variantId": {
             "type": "string"
-          }
-        },
-        "additionalProperties": false
-      },
-      "EmbedHandshakeResponse": {
-        "type": "object",
-        "properties": {
-          "expiresAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "refusalCode": {
-            "type": "string",
-            "nullable": true
-          },
-          "sessionLifetimeSeconds": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "token": {
-            "type": "string",
-            "nullable": true
           }
         },
         "additionalProperties": false
@@ -23621,15 +23446,6 @@
     },
     {
       "name": "Demo"
-    },
-    {
-      "name": "EmbedEntry"
-    },
-    {
-      "name": "EmbedHandshake"
-    },
-    {
-      "name": "EmbedStart"
     },
     {
       "name": "Encryption"

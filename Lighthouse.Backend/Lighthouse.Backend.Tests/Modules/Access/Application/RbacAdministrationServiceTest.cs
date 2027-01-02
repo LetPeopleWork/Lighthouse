@@ -1035,12 +1035,12 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
         }
 
         /// <summary>
-        /// ADR-137 D59, one level below the journey test: the stored-snapshot fallback is gated on
+        /// The stored-snapshot fallback is gated on
         /// auth_method, so an ordinary cookie principal never reaches it even though the same profile
-        /// carries a snapshot that an embed principal resolves through.
+        /// carries a snapshot that an API key resolves through.
         /// </summary>
         [Test]
-        public async Task CanReadTeamAsync_StoredGroupSnapshot_ReachesAnEmbedPrincipalButNotAnOrdinarySession()
+        public async Task CanReadTeamAsync_StoredGroupSnapshot_ReachesAnApiKeyButNotAnOrdinarySession()
         {
             const string groupMappedSubject = "auth0|group-mapped-viewer";
 
@@ -1072,9 +1072,9 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             await context.SaveChangesAsync();
 
             var ordinaryPrincipal = BuildPrincipal(new Claim("sub", groupMappedSubject));
-            var embedPrincipal = BuildPrincipal(
+            var keyPrincipal = BuildPrincipal(
                 new Claim("sub", groupMappedSubject),
-                new Claim(ApiKeyPrincipalFactory.AuthMethodClaimType, ApiKeyPrincipalFactory.AuthMethodEmbedValue));
+                new Claim(ApiKeyPrincipalFactory.AuthMethodClaimType, ApiKeyPrincipalFactory.AuthMethodValue));
 
             currentUserProfileService
                 .Setup(s => s.GetOrCreateFromPrincipalAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<CancellationToken>()))
@@ -1083,14 +1083,14 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             var subject = CreateSubject(context, emergencySubjects: [], groupClaimName: "groups");
 
             var ordinaryCanRead = await subject.CanReadTeamAsync(ordinaryPrincipal, 77, CancellationToken.None);
-            var embedCanRead = await subject.CanReadTeamAsync(embedPrincipal, 77, CancellationToken.None);
+            var keyCanRead = await subject.CanReadTeamAsync(keyPrincipal, 77, CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(ordinaryCanRead, Is.False,
                     "an ordinary cookie principal carries no auth_method claim, so a live token that returned zero groups still resolves zero");
-                Assert.That(embedCanRead, Is.True,
-                    "the embed principal is rebuilt from a stored subject and reaches the mapping only through the snapshot");
+                Assert.That(keyCanRead, Is.True,
+                    "a caller signed in with an API key is rebuilt from the stored owner and reaches the mapping only through the snapshot");
             }
         }
 

@@ -35,7 +35,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             ("DefaultHeldFor", TheModelsRoot),
             ("DefaultNamingAField", TheModelsRoot),
             ("DeliverySourceBindability", TheModelsRoot + ".DeliverySources"),
-            ("EmbedSessionTokenRedemption", TheModelsRoot + ".Auth"),
             ("ManualRankComparer", TheModelsRoot),
             ("OptionalFeatureKeys", TheModelsRoot + ".OptionalFeatures"),
             ("OwnerNamingFields", TheModelsRoot),

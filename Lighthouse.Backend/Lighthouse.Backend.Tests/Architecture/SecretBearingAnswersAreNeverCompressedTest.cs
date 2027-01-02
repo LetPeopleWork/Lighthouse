@@ -5,7 +5,7 @@ using Lighthouse.Backend.Platform.UpdateQueue;
 namespace Lighthouse.Backend.Tests.Architecture
 {
     /// <summary>
-    /// The logs, the embed handshake and the update hub answer with bodies that can hold a secret or log text an
+    /// The logs and the update hub answer with bodies that can hold a secret or log text an
     /// attacker can reach, so a compressed answer of theirs would let an attacker guess the secret from its size.
     /// They stay uncompressed because each class carries the never-compress marker, whatever its routes are called.
     /// The compression rule only ever sees the metadata it is given, so this is what keeps a removed marker from
@@ -17,7 +17,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly Type[] ClassesWhoseAnswersCanCarryASecret =
         [
             typeof(LogsController),
-            typeof(EmbedHandshakeController),
             typeof(UpdateNotificationHub),
         ];
 

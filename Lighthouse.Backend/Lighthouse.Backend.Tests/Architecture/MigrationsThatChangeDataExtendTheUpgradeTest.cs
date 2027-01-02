@@ -10,7 +10,7 @@ namespace Lighthouse.Backend.Tests.Architecture
     public partial class MigrationsThatChangeDataExtendTheUpgradeTest
     {
         /// <summary>The time stamp in the file name of the newest migration the upgrade test was extended for.</summary>
-        private const long TheUpgradeTestCoversMigrationsUpTo = 20261223185314;
+        private const long TheUpgradeTestCoversMigrationsUpTo = 20270102111601;
 
         [Test]
         public void EveryNewMigrationThatChangesStoredDataIsCoveredByTheUpgradeTest()

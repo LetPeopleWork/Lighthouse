@@ -64,7 +64,7 @@ namespace Lighthouse.Backend.Tests.Platform.Host
 
             var compressed = Compresses(rule, "GET", contentType, "br", endpoint);
 
-            Assert.That(compressed, Is.False, $"WHAT: a GET answering {contentType} to Accept-Encoding br from an endpoint '{endpoint}' with the never-compress marker is sent compressed. WHY: the hub, the logs and the embed handshake can hold secrets next to attacker text, and a renamed route must not drop their exclusion. HOW: answer no when the answering endpoint's metadata holds {nameof(NeverCompressResponseAttribute)}, whatever the request path is.");
+            Assert.That(compressed, Is.False, $"WHAT: a GET answering {contentType} to Accept-Encoding br from an endpoint '{endpoint}' with the never-compress marker is sent compressed. WHY: the hub and the logs can hold secrets next to attacker text, and a renamed route must not drop their exclusion. HOW: answer no when the answering endpoint's metadata holds {nameof(NeverCompressResponseAttribute)}, whatever the request path is.");
         }
 
         [TestCase(AnsweringEndpoint.Unmarked, true)]

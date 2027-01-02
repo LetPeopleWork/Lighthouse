@@ -1105,13 +1105,13 @@ namespace Lighthouse.Backend.Modules.Access.Application
             return int.TryParse(claimValue, NumberStyles.Integer, CultureInfo.InvariantCulture, out apiKeyId);
         }
 
-        // Principals rebuilt from a stored credential or subject carry no live group
+        // Principals rebuilt from a stored API key carry no live group
         // claims, so the stored snapshot is their only route to an RbacGroupMapping. An ordinary OIDC
         // cookie principal has no auth_method claim and never reaches the fallback.
         private static bool CannotCarryLiveGroupClaims(ClaimsPrincipal principal)
         {
             var authMethod = principal.FindFirst(ApiKeyPrincipalFactory.AuthMethodClaimType)?.Value;
-            return authMethod is ApiKeyPrincipalFactory.AuthMethodValue or ApiKeyPrincipalFactory.AuthMethodEmbedValue;
+            return authMethod == ApiKeyPrincipalFactory.AuthMethodValue;
         }
 
         private async Task<IReadOnlyList<PermissionRule>> GetVirtualPermissionsAsync(
