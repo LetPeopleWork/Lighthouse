@@ -247,12 +247,12 @@ type ConnectionChoice {
 
 type ConnectionDefaults {
   parentSourcesForLeafUnits: [ConnectionParentSource!]
-  parentSourcesForUpperUnits: [ConnectionParentSource!]
-  dependencyFieldForUpperUnits: Int
-  sizeEstimateFieldForUpperUnits: Int
-  featureOwnerFieldForUpperUnits: Int
+  parentSourcesForNonLeafUnits: [ConnectionParentSource!]
+  dependencyFieldForNonLeafUnits: Int
+  sizeEstimateFieldForNonLeafUnits: Int
+  featureOwnerFieldForNonLeafUnits: Int
   estimationForLeafUnits: ConnectionEstimation
-  estimationForUpperUnits: ConnectionEstimation
+  estimationForNonLeafUnits: ConnectionEstimation
 }
 
 type ConnectionEstimation {
@@ -1381,11 +1381,11 @@ enum CellOutcome {
 enum ConnectionDefault {
   PARENT_SOURCES_FOR_LEAF_UNITS
   ESTIMATION_FOR_LEAF_UNITS
-  PARENT_SOURCES_FOR_UPPER_UNITS
-  DEPENDENCY_FIELD_FOR_UPPER_UNITS
-  SIZE_ESTIMATE_FIELD_FOR_UPPER_UNITS
-  FEATURE_OWNER_FIELD_FOR_UPPER_UNITS
-  ESTIMATION_FOR_UPPER_UNITS
+  PARENT_SOURCES_FOR_NON_LEAF_UNITS
+  DEPENDENCY_FIELD_FOR_NON_LEAF_UNITS
+  SIZE_ESTIMATE_FIELD_FOR_NON_LEAF_UNITS
+  FEATURE_OWNER_FIELD_FOR_NON_LEAF_UNITS
+  ESTIMATION_FOR_NON_LEAF_UNITS
 }
 
 enum ConnectionHealthState {

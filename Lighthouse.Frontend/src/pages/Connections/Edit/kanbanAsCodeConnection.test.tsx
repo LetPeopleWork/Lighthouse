@@ -91,12 +91,12 @@ const theChoice = {
 	additionalFields: [],
 	defaults: {
 		parentSourcesForLeafUnits: null,
-		parentSourcesForUpperUnits: null,
-		dependencyFieldForUpperUnits: null,
-		sizeEstimateFieldForUpperUnits: null,
-		featureOwnerFieldForUpperUnits: null,
+		parentSourcesForNonLeafUnits: null,
+		dependencyFieldForNonLeafUnits: null,
+		sizeEstimateFieldForNonLeafUnits: null,
+		featureOwnerFieldForNonLeafUnits: null,
 		estimationForLeafUnits: null,
-		estimationForUpperUnits: null,
+		estimationForNonLeafUnits: null,
 	},
 	supportedDefaults: [],
 };

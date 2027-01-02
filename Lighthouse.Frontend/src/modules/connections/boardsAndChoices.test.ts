@@ -113,12 +113,12 @@ it.each(refusals)(
 
 const noDefaults = {
 	parentSourcesForLeafUnits: null,
-	parentSourcesForUpperUnits: null,
-	dependencyFieldForUpperUnits: null,
-	sizeEstimateFieldForUpperUnits: null,
-	featureOwnerFieldForUpperUnits: null,
+	parentSourcesForNonLeafUnits: null,
+	dependencyFieldForNonLeafUnits: null,
+	sizeEstimateFieldForNonLeafUnits: null,
+	featureOwnerFieldForNonLeafUnits: null,
 	estimationForLeafUnits: null,
-	estimationForUpperUnits: null,
+	estimationForNonLeafUnits: null,
 };
 
 const fields = [
@@ -147,19 +147,19 @@ const answeredPayments = {
 			{ kind: "ADDITIONAL_FIELD", additionalFieldId: 603 },
 			{ kind: "TRACKER_PARENT", additionalFieldId: null },
 		],
-		parentSourcesForUpperUnits: [
+		parentSourcesForNonLeafUnits: [
 			{ kind: "TRACKER_PARENT", additionalFieldId: null },
 		],
-		dependencyFieldForUpperUnits: 601,
-		sizeEstimateFieldForUpperUnits: 603,
-		featureOwnerFieldForUpperUnits: 601,
+		dependencyFieldForNonLeafUnits: 601,
+		sizeEstimateFieldForNonLeafUnits: 603,
+		featureOwnerFieldForNonLeafUnits: 601,
 		estimationForLeafUnits: {
 			additionalFieldId: 601,
 			unit: "points",
 			useNonNumericEstimation: false,
 			estimationCategoryValues: [],
 		},
-		estimationForUpperUnits: {
+		estimationForNonLeafUnits: {
 			additionalFieldId: 603,
 			unit: "size",
 			useNonNumericEstimation: true,
@@ -169,11 +169,11 @@ const answeredPayments = {
 	supportedDefaults: [
 		"PARENT_SOURCES_FOR_LEAF_UNITS",
 		"ESTIMATION_FOR_LEAF_UNITS",
-		"PARENT_SOURCES_FOR_UPPER_UNITS",
-		"DEPENDENCY_FIELD_FOR_UPPER_UNITS",
-		"SIZE_ESTIMATE_FIELD_FOR_UPPER_UNITS",
-		"FEATURE_OWNER_FIELD_FOR_UPPER_UNITS",
-		"ESTIMATION_FOR_UPPER_UNITS",
+		"PARENT_SOURCES_FOR_NON_LEAF_UNITS",
+		"DEPENDENCY_FIELD_FOR_NON_LEAF_UNITS",
+		"SIZE_ESTIMATE_FIELD_FOR_NON_LEAF_UNITS",
+		"FEATURE_OWNER_FIELD_FOR_NON_LEAF_UNITS",
+		"ESTIMATION_FOR_NON_LEAF_UNITS",
 	],
 };
 

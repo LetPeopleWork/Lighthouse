@@ -7,12 +7,12 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl
     [GraphQLName("ConnectionDefaults")]
     public sealed record ConnectionDefaultsAnswer(
         IReadOnlyList<ConnectionParentSource>? ParentSourcesForLeafUnits,
-        IReadOnlyList<ConnectionParentSource>? ParentSourcesForUpperUnits,
-        int? DependencyFieldForUpperUnits,
-        int? SizeEstimateFieldForUpperUnits,
-        int? FeatureOwnerFieldForUpperUnits,
+        IReadOnlyList<ConnectionParentSource>? ParentSourcesForNonLeafUnits,
+        int? DependencyFieldForNonLeafUnits,
+        int? SizeEstimateFieldForNonLeafUnits,
+        int? FeatureOwnerFieldForNonLeafUnits,
         ConnectionEstimation? EstimationForLeafUnits,
-        ConnectionEstimation? EstimationForUpperUnits)
+        ConnectionEstimation? EstimationForNonLeafUnits)
     {
         internal static ConnectionDefaultsAnswer Of(WorkTrackingSystemConnection connection) => new(
             ConnectionParentSource.ListOf(connection.ParentSourcesForTeams),

@@ -14,12 +14,12 @@ it("names the first field as the parent default when the tracker's own parent co
 				{ kind: "TRACKER_PARENT", additionalFieldId: null },
 				{ kind: "ADDITIONAL_FIELD", additionalFieldId: 603 },
 			],
-			parentSourcesForUpperUnits: null,
-			dependencyFieldForUpperUnits: null,
-			sizeEstimateFieldForUpperUnits: null,
-			featureOwnerFieldForUpperUnits: null,
+			parentSourcesForNonLeafUnits: null,
+			dependencyFieldForNonLeafUnits: null,
+			sizeEstimateFieldForNonLeafUnits: null,
+			featureOwnerFieldForNonLeafUnits: null,
 			estimationForLeafUnits: null,
-			estimationForUpperUnits: null,
+			estimationForNonLeafUnits: null,
 		},
 	});
 

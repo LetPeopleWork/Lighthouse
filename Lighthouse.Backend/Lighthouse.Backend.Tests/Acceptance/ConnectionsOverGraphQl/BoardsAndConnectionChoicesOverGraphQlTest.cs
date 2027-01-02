@@ -41,10 +41,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
 
         private const string WhatAUnitFormNeeds =
             "id name tracker highestPlace additionalFields { id displayName reference isPredefined } "
-            + "defaults { parentSourcesForLeafUnits { kind additionalFieldId } parentSourcesForUpperUnits { kind additionalFieldId } "
-            + "dependencyFieldForUpperUnits sizeEstimateFieldForUpperUnits featureOwnerFieldForUpperUnits "
+            + "defaults { parentSourcesForLeafUnits { kind additionalFieldId } parentSourcesForNonLeafUnits { kind additionalFieldId } "
+            + "dependencyFieldForNonLeafUnits sizeEstimateFieldForNonLeafUnits featureOwnerFieldForNonLeafUnits "
             + "estimationForLeafUnits { additionalFieldId unit useNonNumericEstimation estimationCategoryValues } "
-            + "estimationForUpperUnits { additionalFieldId unit useNonNumericEstimation estimationCategoryValues } } "
+            + "estimationForNonLeafUnits { additionalFieldId unit useNonNumericEstimation estimationCategoryValues } } "
             + "supportedDefaults";
 
         private const string ChoicesQuestion = $"query Choices {{ connectionChoices {{ {WhatAUnitFormNeeds} }} }}";
@@ -59,17 +59,17 @@ namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
                  {"id":603,"displayName":"Flagged","reference":"flagged","isPredefined":true}],
                "defaults":{
                  "parentSourcesForLeafUnits":[{"kind":"ADDITIONAL_FIELD","additionalFieldId":602},{"kind":"TRACKER_PARENT","additionalFieldId":null}],
-                 "parentSourcesForUpperUnits":[{"kind":"TRACKER_PARENT","additionalFieldId":null}],
-                 "dependencyFieldForUpperUnits":601,"sizeEstimateFieldForUpperUnits":602,"featureOwnerFieldForUpperUnits":603,
+                 "parentSourcesForNonLeafUnits":[{"kind":"TRACKER_PARENT","additionalFieldId":null}],
+                 "dependencyFieldForNonLeafUnits":601,"sizeEstimateFieldForNonLeafUnits":602,"featureOwnerFieldForNonLeafUnits":603,
                  "estimationForLeafUnits":{"additionalFieldId":601,"unit":"points","useNonNumericEstimation":false,"estimationCategoryValues":[]},
-                 "estimationForUpperUnits":{"additionalFieldId":602,"unit":"size","useNonNumericEstimation":true,"estimationCategoryValues":["S","M","L"]}},
-               "supportedDefaults":["DEPENDENCY_FIELD_FOR_UPPER_UNITS","ESTIMATION_FOR_LEAF_UNITS","ESTIMATION_FOR_UPPER_UNITS","FEATURE_OWNER_FIELD_FOR_UPPER_UNITS","PARENT_SOURCES_FOR_LEAF_UNITS","PARENT_SOURCES_FOR_UPPER_UNITS","SIZE_ESTIMATE_FIELD_FOR_UPPER_UNITS"]},
+                 "estimationForNonLeafUnits":{"additionalFieldId":602,"unit":"size","useNonNumericEstimation":true,"estimationCategoryValues":["S","M","L"]}},
+               "supportedDefaults":["DEPENDENCY_FIELD_FOR_NON_LEAF_UNITS","ESTIMATION_FOR_LEAF_UNITS","ESTIMATION_FOR_NON_LEAF_UNITS","FEATURE_OWNER_FIELD_FOR_NON_LEAF_UNITS","PARENT_SOURCES_FOR_LEAF_UNITS","PARENT_SOURCES_FOR_NON_LEAF_UNITS","SIZE_ESTIMATE_FIELD_FOR_NON_LEAF_UNITS"]},
               {"id":12,"name":"Ideas","tracker":"LINEAR","highestPlace":2,"additionalFields":[],
-               "defaults":{"parentSourcesForLeafUnits":null,"parentSourcesForUpperUnits":null,"dependencyFieldForUpperUnits":null,"sizeEstimateFieldForUpperUnits":null,"featureOwnerFieldForUpperUnits":null,"estimationForLeafUnits":null,"estimationForUpperUnits":null},
+               "defaults":{"parentSourcesForLeafUnits":null,"parentSourcesForNonLeafUnits":null,"dependencyFieldForNonLeafUnits":null,"sizeEstimateFieldForNonLeafUnits":null,"featureOwnerFieldForNonLeafUnits":null,"estimationForLeafUnits":null,"estimationForNonLeafUnits":null},
                "supportedDefaults":[]},
               {"id":13,"name":"Files","tracker":"CSV","highestPlace":null,"additionalFields":[],
-               "defaults":{"parentSourcesForLeafUnits":null,"parentSourcesForUpperUnits":null,"dependencyFieldForUpperUnits":null,"sizeEstimateFieldForUpperUnits":null,"featureOwnerFieldForUpperUnits":null,"estimationForLeafUnits":null,"estimationForUpperUnits":null},
-               "supportedDefaults":["ESTIMATION_FOR_LEAF_UNITS","ESTIMATION_FOR_UPPER_UNITS","FEATURE_OWNER_FIELD_FOR_UPPER_UNITS"]}
+               "defaults":{"parentSourcesForLeafUnits":null,"parentSourcesForNonLeafUnits":null,"dependencyFieldForNonLeafUnits":null,"sizeEstimateFieldForNonLeafUnits":null,"featureOwnerFieldForNonLeafUnits":null,"estimationForLeafUnits":null,"estimationForNonLeafUnits":null},
+               "supportedDefaults":["ESTIMATION_FOR_LEAF_UNITS","ESTIMATION_FOR_NON_LEAF_UNITS","FEATURE_OWNER_FIELD_FOR_NON_LEAF_UNITS"]}
             ]
             """;
 
@@ -436,7 +436,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
         private static int WithAFieldAndItsDefault(string answer)
             => JsonNode.Parse(answer)?["data"]?["connectionChoices"] is JsonArray listed
                 ? listed.Count(one => one!["additionalFields"]!.AsArray().Count == 1
-                    && one["defaults"]?["dependencyFieldForUpperUnits"]?.GetValue<int>() == one["id"]!.GetValue<int>() + 1000)
+                    && one["defaults"]?["dependencyFieldForNonLeafUnits"]?.GetValue<int>() == one["id"]!.GetValue<int>() + 1000)
                 : 0;
 
         private int TrackerCalls()

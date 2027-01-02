@@ -18,20 +18,20 @@ export const connectionChoicesQuery = graphql(`
 					kind
 					additionalFieldId
 				}
-				parentSourcesForUpperUnits {
+				parentSourcesForNonLeafUnits {
 					kind
 					additionalFieldId
 				}
-				dependencyFieldForUpperUnits
-				sizeEstimateFieldForUpperUnits
-				featureOwnerFieldForUpperUnits
+				dependencyFieldForNonLeafUnits
+				sizeEstimateFieldForNonLeafUnits
+				featureOwnerFieldForNonLeafUnits
 				estimationForLeafUnits {
 					additionalFieldId
 					unit
 					useNonNumericEstimation
 					estimationCategoryValues
 				}
-				estimationForUpperUnits {
+				estimationForNonLeafUnits {
 					additionalFieldId
 					unit
 					useNonNumericEstimation

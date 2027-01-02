@@ -85,11 +85,11 @@ const STATE_OF_SECRET: Record<ConnectionSecretState, SecretState> = {
 const NAME_OF_DEFAULT: Record<ConnectionDefault, ConnectionDefaultName> = {
 	PARENT_SOURCES_FOR_LEAF_UNITS: "parentOverrideForTeams",
 	ESTIMATION_FOR_LEAF_UNITS: "estimationForTeams",
-	PARENT_SOURCES_FOR_UPPER_UNITS: "parentOverrideForPortfolios",
-	DEPENDENCY_FIELD_FOR_UPPER_UNITS: "dependencyFieldForPortfolios",
-	SIZE_ESTIMATE_FIELD_FOR_UPPER_UNITS: "sizeEstimateFieldForPortfolios",
-	FEATURE_OWNER_FIELD_FOR_UPPER_UNITS: "featureOwnerFieldForPortfolios",
-	ESTIMATION_FOR_UPPER_UNITS: "estimationForPortfolios",
+	PARENT_SOURCES_FOR_NON_LEAF_UNITS: "parentOverrideForPortfolios",
+	DEPENDENCY_FIELD_FOR_NON_LEAF_UNITS: "dependencyFieldForPortfolios",
+	SIZE_ESTIMATE_FIELD_FOR_NON_LEAF_UNITS: "sizeEstimateFieldForPortfolios",
+	FEATURE_OWNER_FIELD_FOR_NON_LEAF_UNITS: "featureOwnerFieldForPortfolios",
+	ESTIMATION_FOR_NON_LEAF_UNITS: "estimationForPortfolios",
 };
 
 const TRACKER_OF_TYPE: Record<WorkTrackingSystemType, Tracker> = {
@@ -140,19 +140,19 @@ const defaultsFromAnswer = (
 		defaults.parentSourcesForLeafUnits,
 	);
 	const upperSources = parentSourcesFromAnswer(
-		defaults.parentSourcesForUpperUnits,
+		defaults.parentSourcesForNonLeafUnits,
 	);
 	return {
 		parentOverrideForTeams: firstFieldOf(leafSources),
 		parentOverrideForPortfolios: firstFieldOf(upperSources),
 		parentSourcesForTeams: leafSources,
 		parentSourcesForPortfolios: upperSources,
-		dependencyFieldForPortfolios: defaults.dependencyFieldForUpperUnits,
-		sizeEstimateFieldForPortfolios: defaults.sizeEstimateFieldForUpperUnits,
-		featureOwnerFieldForPortfolios: defaults.featureOwnerFieldForUpperUnits,
+		dependencyFieldForPortfolios: defaults.dependencyFieldForNonLeafUnits,
+		sizeEstimateFieldForPortfolios: defaults.sizeEstimateFieldForNonLeafUnits,
+		featureOwnerFieldForPortfolios: defaults.featureOwnerFieldForNonLeafUnits,
 		estimationForTeams: estimationFromAnswer(defaults.estimationForLeafUnits),
 		estimationForPortfolios: estimationFromAnswer(
-			defaults.estimationForUpperUnits,
+			defaults.estimationForNonLeafUnits,
 		),
 	};
 };

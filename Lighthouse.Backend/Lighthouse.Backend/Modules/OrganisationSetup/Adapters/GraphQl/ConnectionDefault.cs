@@ -7,11 +7,11 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl
     {
         ParentSourcesForLeafUnits,
         EstimationForLeafUnits,
-        ParentSourcesForUpperUnits,
-        DependencyFieldForUpperUnits,
-        SizeEstimateFieldForUpperUnits,
-        FeatureOwnerFieldForUpperUnits,
-        EstimationForUpperUnits,
+        ParentSourcesForNonLeafUnits,
+        DependencyFieldForNonLeafUnits,
+        SizeEstimateFieldForNonLeafUnits,
+        FeatureOwnerFieldForNonLeafUnits,
+        EstimationForNonLeafUnits,
     }
 
     internal static class ConnectionDefaultNames
@@ -21,11 +21,11 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl
         {
             ConnectionDefaultSetting.ParentOverrideForTeams => ConnectionDefault.ParentSourcesForLeafUnits,
             ConnectionDefaultSetting.EstimationForTeams => ConnectionDefault.EstimationForLeafUnits,
-            ConnectionDefaultSetting.ParentOverrideForPortfolios => ConnectionDefault.ParentSourcesForUpperUnits,
-            ConnectionDefaultSetting.DependencyFieldForPortfolios => ConnectionDefault.DependencyFieldForUpperUnits,
-            ConnectionDefaultSetting.SizeEstimateFieldForPortfolios => ConnectionDefault.SizeEstimateFieldForUpperUnits,
-            ConnectionDefaultSetting.FeatureOwnerFieldForPortfolios => ConnectionDefault.FeatureOwnerFieldForUpperUnits,
-            ConnectionDefaultSetting.EstimationForPortfolios => ConnectionDefault.EstimationForUpperUnits,
+            ConnectionDefaultSetting.ParentOverrideForPortfolios => ConnectionDefault.ParentSourcesForNonLeafUnits,
+            ConnectionDefaultSetting.DependencyFieldForPortfolios => ConnectionDefault.DependencyFieldForNonLeafUnits,
+            ConnectionDefaultSetting.SizeEstimateFieldForPortfolios => ConnectionDefault.SizeEstimateFieldForNonLeafUnits,
+            ConnectionDefaultSetting.FeatureOwnerFieldForPortfolios => ConnectionDefault.FeatureOwnerFieldForNonLeafUnits,
+            ConnectionDefaultSetting.EstimationForPortfolios => ConnectionDefault.EstimationForNonLeafUnits,
         };
     #pragma warning restore CS8524
     }
