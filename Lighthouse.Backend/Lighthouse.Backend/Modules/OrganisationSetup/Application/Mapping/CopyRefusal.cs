@@ -4,7 +4,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
     internal enum CopyRefusal
     {
         None,
-        ConnectionNotFound,
+        TargetNotFound,
+        SourceNotFound,
         SameConnection,
         DifferentTrackerKind,
         ConnectorUsesNoItemTypes,

@@ -86,3 +86,11 @@ Frontend, in `Lighthouse.Frontend/src`. The first rows are of `components/Common
 | `services/Api/ConnectionMappingService.test.ts`: reading the mapping, its readers and the proposals; adding and removing a type; starting types; saving defaults (8) | Each question and change sends what it must | `modules/organisation/itemTypesAndDefaults.test.ts` (what is sent and shown), `modules/organisation/mappings/levelDefaultsOperations.test.ts` (no version while nothing is stored) |
 | The same file: `refuses ... rather than showing it` (3), `refuses a reader without its name`, `refuses proposals that are not a list of levels with types` | An incomplete answer is not shown | The schema: every one of these fields is non-null in `ConnectionMapping`, `MappedLevel`, `MappedType`, `MappingReader` and `ItemTypeProposal` of `schema.graphql`, so the server answers an error instead |
 | `services/Api/levelNumbers.test.ts`: the row `a connection's mapping` | A level travels as a number | The schema: `level: Int!` in `MappedLevel`. The row on the copy preview stays, because that read is still REST |
+
+## A-S5, copying a mapping
+
+Which of two connections is missing is now decided by the mapping service, not by the controller.
+
+| Deleted test | Rule | Proven now by |
+|---|---|---|
+| `API/ConnectionMappingsControllerTest.cs`: `A_copy_whose_target_connection_is_missing_is_refused_naming_the_target`; `A_copy_whose_source_connection_is_missing_is_refused_naming_the_source` (2, no host) | A copy names the target when it is missing, else the source | `Acceptance/OneStructure/CopyMappingTest.cs`, the three rows of `A_refused_copy_changes_nothing` with a connection that does not exist (target, source, both), for preview and copy. The controller passing the named connection on: `A_copy_and_its_preview_name_the_missing_connection_the_mapping_names` |

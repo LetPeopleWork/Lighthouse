@@ -10,7 +10,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
 
         public sealed record Done : MappingWriteOutcome;
 
-        public sealed record ConnectionNotFound : MappingWriteOutcome;
+        /// <param name="ConnectionId">The connection that does not exist; of a copy, the target when both are missing.</param>
+        public sealed record ConnectionNotFound(int ConnectionId) : MappingWriteOutcome;
 
         /// <param name="Level">The level the write named that is not held, when the write named several.</param>
         public sealed record LevelNotFound(LevelId? Level = null) : MappingWriteOutcome;

@@ -21,7 +21,7 @@ namespace Lighthouse.Backend.Tests.API
 
         private static IEnumerable<TestCaseData> WriteRefusals()
         {
-            yield return Refusal(new MappingWriteOutcome.ConnectionNotFound(), StatusCodes.Status404NotFound, "connection-not-found", "Connection not found",
+            yield return Refusal(new MappingWriteOutcome.ConnectionNotFound(ConnectionId), StatusCodes.Status404NotFound, "connection-not-found", "Connection not found",
                 "There is no connection 4, so it has no mapping. It may have been deleted meanwhile; load the connections again and pick one of them.");
             yield return Refusal(new MappingWriteOutcome.LevelNotFound(), StatusCodes.Status404NotFound, "level-not-found", "Level not found",
                 "There is no level 99, so nothing on it was read or changed. Read the levels with GET api/latest/levels and name a level by the number in its level field.");
@@ -152,27 +152,21 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public async Task A_copy_whose_target_connection_is_missing_is_refused_naming_the_target()
+        public async Task A_copy_and_its_preview_name_the_missing_connection_the_mapping_names()
         {
             var administration = new Mock<IConnectionMappingAdministration>();
-            administration.Setup(each => each.Copy(ConnectionId, 9, "t", "s", It.IsAny<IReadOnlyList<UnitId>>())).ReturnsAsync(new MappingWriteOutcome.ConnectionNotFound());
-            administration.Setup(each => each.Read(ConnectionId)).ReturnsAsync(new MappingRead.ConnectionNotFound());
+            administration.Setup(each => each.CopyPreview(ConnectionId, 9)).ReturnsAsync(new CopyPreviewRead.ConnectionNotFound(9));
+            administration.Setup(each => each.Copy(ConnectionId, 9, "t", "s", It.IsAny<IReadOnlyList<UnitId>>())).ReturnsAsync(new MappingWriteOutcome.ConnectionNotFound(9));
+            var subject = Subject(administration);
 
-            var response = await Subject(administration).CopyMapping(ConnectionId, new MappingCopyRequest(9, "t", "s", []));
+            var preview = await subject.GetCopyPreview(ConnectionId, 9);
+            var copy = await subject.CopyMapping(ConnectionId, new MappingCopyRequest(9, "t", "s", []));
 
-            Assert.That(response.TheProblem()?.Detail, Does.StartWith("There is no connection 4,"));
-        }
-
-        [Test]
-        public async Task A_copy_whose_source_connection_is_missing_is_refused_naming_the_source()
-        {
-            var administration = new Mock<IConnectionMappingAdministration>();
-            administration.Setup(each => each.Copy(ConnectionId, 9, "t", "s", It.IsAny<IReadOnlyList<UnitId>>())).ReturnsAsync(new MappingWriteOutcome.ConnectionNotFound());
-            administration.Setup(each => each.Read(ConnectionId)).ReturnsAsync(new MappingRead.Found(null!));
-
-            var response = await Subject(administration).CopyMapping(ConnectionId, new MappingCopyRequest(9, "t", "s", []));
-
-            Assert.That(response.TheProblem()?.Detail, Does.StartWith("There is no connection 9,"));
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(preview.Result.TheProblem()?.Detail, Does.StartWith("There is no connection 9,"));
+                Assert.That(copy.TheProblem()?.Detail, Does.StartWith("There is no connection 9,"));
+            }
         }
 
         [Test]

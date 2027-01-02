@@ -119,7 +119,7 @@ namespace Lighthouse.Backend.API
             return read switch
             {
                 CopyPreviewRead.Found found => Ok(MappingCopyPreviewDto.From(found.Preview)),
-                CopyPreviewRead.ConnectionNotFound => await MissingConnectionOfCopy(connectionId, from),
+                CopyPreviewRead.ConnectionNotFound missing => this.ConnectionNotFound(missing.ConnectionId),
                 CopyPreviewRead.SameConnection => this.SameConnection(),
                 CopyPreviewRead.DifferentTrackerKind => this.DifferentTrackerKind(),
                 CopyPreviewRead.ConnectorUsesNoItemTypes => this.ConnectorUsesNoItemTypes(),
@@ -134,23 +134,14 @@ namespace Lighthouse.Backend.API
             var confirmedUnits = (request.ConfirmedUnits ?? []).Select(unit => unit.ToUnitId()).ToList();
             var from = request.From ?? 0;
             var outcome = await mappingAdministration.Copy(connectionId, from, request.TargetVersion ?? string.Empty, request.SourceVersion ?? string.Empty, confirmedUnits);
-            return outcome is MappingWriteOutcome.ConnectionNotFound
-                ? await MissingConnectionOfCopy(connectionId, from)
-                : Answer(outcome, connectionId, 0);
-        }
-
-        // A copy names two connections; the refusal names the one that does not exist, the source when the target is there.
-        private async Task<ActionResult> MissingConnectionOfCopy(int targetId, int sourceId)
-        {
-            var target = await mappingAdministration.Read(targetId);
-            return this.ConnectionNotFound(target is MappingRead.ConnectionNotFound ? targetId : sourceId);
+            return Answer(outcome, connectionId, 0);
         }
 
         private ActionResult Answer(MappingWriteOutcome outcome, int connectionId, int level)
             => outcome switch
             {
                 MappingWriteOutcome.Done => NoContent(),
-                MappingWriteOutcome.ConnectionNotFound => this.ConnectionNotFound(connectionId),
+                MappingWriteOutcome.ConnectionNotFound missing => this.ConnectionNotFound(missing.ConnectionId),
                 MappingWriteOutcome.LevelNotFound notFound => this.LevelNotFound(notFound.Level?.ToNumber() ?? level),
                 MappingWriteOutcome.TypeMissing => this.ItemTypeMissing(),
                 MappingWriteOutcome.AlreadyOnLevel already => this.ItemTypeAlreadyOnLevel(already.Type),

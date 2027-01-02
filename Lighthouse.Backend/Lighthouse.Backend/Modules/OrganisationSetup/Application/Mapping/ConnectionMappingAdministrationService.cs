@@ -130,8 +130,10 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
         {
             switch (CopyRefusalOf(targetConnectionId, sourceConnectionId))
             {
-                case CopyRefusal.ConnectionNotFound:
-                    return new CopyPreviewRead.ConnectionNotFound();
+                case CopyRefusal.TargetNotFound:
+                    return new CopyPreviewRead.ConnectionNotFound(targetConnectionId);
+                case CopyRefusal.SourceNotFound:
+                    return new CopyPreviewRead.ConnectionNotFound(sourceConnectionId);
                 case CopyRefusal.SameConnection:
                     return new CopyPreviewRead.SameConnection();
                 case CopyRefusal.DifferentTrackerKind:
@@ -165,8 +167,10 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
         {
             switch (CopyRefusalOf(targetConnectionId, sourceConnectionId))
             {
-                case CopyRefusal.ConnectionNotFound:
-                    return new MappingWriteOutcome.ConnectionNotFound();
+                case CopyRefusal.TargetNotFound:
+                    return new MappingWriteOutcome.ConnectionNotFound(targetConnectionId);
+                case CopyRefusal.SourceNotFound:
+                    return new MappingWriteOutcome.ConnectionNotFound(sourceConnectionId);
                 case CopyRefusal.SameConnection:
                     return new MappingWriteOutcome.SameConnection();
                 case CopyRefusal.DifferentTrackerKind:
@@ -276,9 +280,14 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
         {
             var target = connections.Find(targetConnectionId);
             var source = connections.Find(sourceConnectionId);
-            if (target is null || source is null)
+            if (target is null)
             {
-                return CopyRefusal.ConnectionNotFound;
+                return CopyRefusal.TargetNotFound;
+            }
+
+            if (source is null)
+            {
+                return CopyRefusal.SourceNotFound;
             }
 
             if (targetConnectionId == sourceConnectionId)
@@ -324,7 +333,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
             var connection = connections.Find(connectionId);
             if (connection is null)
             {
-                return new MappingWriteOutcome.ConnectionNotFound();
+                return new MappingWriteOutcome.ConnectionNotFound(connectionId);
             }
 
             return ConnectionMapping.UsesItemTypes(connection.WorkTrackingSystem) ? null : new MappingWriteOutcome.ConnectorUsesNoItemTypes();

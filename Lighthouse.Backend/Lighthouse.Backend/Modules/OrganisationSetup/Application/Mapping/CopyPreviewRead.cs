@@ -8,7 +8,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
 
         public sealed record Found(MappingCopyPreview Preview) : CopyPreviewRead;
 
-        public sealed record ConnectionNotFound : CopyPreviewRead;
+        /// <param name="ConnectionId">The connection that does not exist, the target when both are missing.</param>
+        public sealed record ConnectionNotFound(int ConnectionId) : CopyPreviewRead;
 
         /// <summary>The source is the target itself.</summary>
         public sealed record SameConnection : CopyPreviewRead;
