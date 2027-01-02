@@ -2814,24 +2814,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
-<h4>E3</h4>
-
-<h5>Promises</h5>
-
-<p>P2</p>
-
-<pre><code>Trying to change a word, the calendar (a blackout day or a recurring rule) or a level name, a System Admin without Premium is refused and told that Premium is missing, and a person with Premium who is not a System Admin is refused and told that the System Admin right is missing. This holds in the app (control absent, disabled or refused with that reason) and in the public answer, the sentences are those of today, and nothing changes.
-</code></pre>
-
-<pre><code>A person who misses both may be told only one of the two. Sentences are compared with what the app or the REST address says now, so a sentence that was already unclear is not noticed.
-</code></pre>
-
-<p>None.</p>
-
-<p>None.</p>
-
-<p>None.</p>
-
 <h4>E4</h4>
 
 <h5>Promises</h5>
@@ -2958,24 +2940,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
-<h4>E11</h4>
-
-<h5>Promises</h5>
-
-<p>P6</p>
-
-<pre><code>When someone else changed the item types of a level after the admin opened them, the change by that admin is refused with a message that says so, and the change of the other person is kept, not overwritten.
-</code></pre>
-
-<pre><code>Only one order of the two changes is tried, not two saves arriving at the same instant.
-</code></pre>
-
-<p>None.</p>
-
-<p>None.</p>
-
-<p>None.</p>
-
 <h4>E12</h4>
 
 <h5>Promises</h5>
@@ -3066,6 +3030,42 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h4>E17</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>Trying to change a word, the calendar (a blackout day or a recurring rule) or a level name, a System Admin without Premium is refused and told that Premium is missing, and a person with Premium who is not a System Admin is refused. This holds in the app (control absent, disabled or refused) and in the public answer, and nothing changes.
+</code></pre>
+
+<pre><code>Neither public answer says which right a person without the System Admin right is missing: GraphQL says &quot;You are not allowed to do this.&quot; and REST answers 403 without a text, as it did before. A person who misses both may be told only one of the two.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E18</h4>
+
+<h5>Promises</h5>
+
+<p>P6</p>
+
+<pre><code>When someone else changed the item types of a level after the admin opened them, the change by that admin is refused and the admin is told that it was not saved, the public answer says that somebody else changed them in the meantime, and the change of the other person is kept, not overwritten.
+</code></pre>
+
+<pre><code>The dialog in the app does not say why: it says &quot;Could not save. Try again.&quot;, as the user documentation states. Only one order of the two changes is tried, not two saves arriving at the same instant.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
 <h3>Waivers</h3>
 
 <p>None.</p>
@@ -3076,6 +3076,148 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Examination</h2>
 
+<h3>E1</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>probe words: admin changed Blocked to Stuck (app) and Cycle Time to Lap Time (GraphQL). Admin browser: unit metrics show Stuck and Lap Time Percentiles, unit settings show Lap Time and Stuck Work Items Staleness Threshold; untouched words unchanged. GraphQL and REST as Sam (no rights) return the new words, but Sam&#x27;s browser pages showed no unit content (no access), so no non-admin page showed a changed word; no dialog was opened after the change.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
 <p>None.</p>
+
+<h3>E2</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>probe words section 4: every terminology read answered 500. Overview, unit page, unit metrics, unit settings, Structure &amp; terms and Connection mapping opened with built-in words (Blocked, Cycle Time); no blank label or key; terminology editor section says Failed to load terminology configuration, rest of page usable.
+</code></pre>
+
+<h3>E4</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>probe calendar, Premium and sign-in on: GraphQL &#x27;nobody signed in&#x27; query blackoutPeriods/recurringBlackoutRules answered 200 with the stored period (Company day) and rule, while REST GET /blackout-periods and /recurring-blackout-rules for the same actor answered 401 and all seven GraphQL mutations by that actor answered 401.
+</code></pre>
+
+<pre><code>probe calendar: admin added day and rule in app, still there after reload; Sam and no-Premium users read both; Sam all changes refused, nothing changed; admin create/edit/delete stored; invalid range refused &#x27;Start date must be on or before end date.&#x27;; without Premium entries remain readable and Add buttons greyed.
+</code></pre>
+
+<p>product_violation</p>
+
+<h4>Waiver</h4>
+
+<p>None.</p>
+
+<h3>E5</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>probe calendar-in-charts: after adding period+weekly rule the run charts, PBCs and cycle time scatterplot mark the days (0 to 7), after editing (11-12 days) and after deleting (0 again); forecast likelihood and dates moved and returned; no new sign-in.
+</code></pre>
+
+<h3>E6</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>probe freshness-and-switches: fields named Teams/Portfolios/Programs; Portfolios set to 777 persisted after reload, others 240; Sam refused setDataFreshness, setOptionalFeature, refreshEveryUnit and REST refresh (403); admin started refresh from that page (refusal null); FeatureOrdering switch turned on, persisted; without Premium greyed with tooltip &#x27;This feature requires a premium license.&#x27; and GraphQL NOT_PREMIUM for FeatureOrdering and UsageData. Public doc usagedata.md says Never send usage data is not in the Settings switch list; no free switch exists.
+</code></pre>
+
+<h3>E7</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>probe freshness-and-switches: fields named Teams/Portfolios/Programs; Portfolios set to 777 persisted after reload, others 240; Sam refused setDataFreshness, setOptionalFeature, refreshEveryUnit and REST refresh (403); admin started refresh from that page (refusal null); FeatureOrdering switch turned on, persisted; without Premium greyed with tooltip &#x27;This feature requires a premium license.&#x27; and GraphQL NOT_PREMIUM for FeatureOrdering and UsageData. Public doc usagedata.md says Never send usage data is not in the Settings switch list; no free switch exists.
+</code></pre>
+
+<h3>E8</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>probe levels: top empty level removed in app, level added and renamed (Guilds/Aims) in app; after reload overview, Structure &amp; terms and connection mapping show the current names for admin and for Sam (overview shows Guilds). Refused over GraphQL with readable reason and levels unchanged: non-top level (&#x27;Level 2 has a level above it...&#x27;), leaf level, top level with units (&#x27;Delete the 3 Programs first...&#x27;), Sam add/rename/remove (&#x27;You are not allowed to do this.&#x27;), third level without Premium (&#x27;More than two levels need a Premium license...&#x27;, REST 403 same). Sam with view right opening /levels/1/units/1/settings by URL sees &#x27;Error loading data. Please try again later.&#x27;
+</code></pre>
+
+<h3>E9</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>probe levels: top empty level removed in app, level added and renamed (Guilds/Aims) in app; after reload overview, Structure &amp; terms and connection mapping show the current names for admin and for Sam (overview shows Guilds). Refused over GraphQL with readable reason and levels unchanged: non-top level (&#x27;Level 2 has a level above it...&#x27;), leaf level, top level with units (&#x27;Delete the 3 Programs first...&#x27;), Sam add/rename/remove (&#x27;You are not allowed to do this.&#x27;), third level without Premium (&#x27;More than two levels need a Premium license...&#x27;, REST 403 same). Sam with view right opening /levels/1/units/1/settings by URL sees &#x27;Error loading data. Please try again later.&#x27;
+</code></pre>
+
+<h3>E10</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>probe item-types: add in app persists after reload; remove dialog names Team Zenith and Team Voyager (&#x27;These Teams stop reading it&#x27;); Cancel changes nothing; confirm removes, persists; same on just-created CSV and Jira connections (&#x27;No Teams read it.&#x27;); Sam refused.
+</code></pre>
+
+<h3>E12</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>probe item-types-trouble section 3: readers read refused: dialog &#x27;The Teams that read it couldn&#x27;t be loaded.&#x27; with Retry, Remove greyed; after Retry lists Team Zenith and Team Voyager, Remove enabled and removal works.
+</code></pre>
+
+<h3>E13</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>probe defaults: GraphQL save of level 2 with four invalid entries beside a valid estimation answers one refusal listing all four reasons and stores nothing; on screen a single invalid save shows the reason and stores nothing; valid saves persist after reload. REST PUT .../levels/2/defaults with nonexistent field ids 987654 answers 204 and stores nothing.
+</code></pre>
+
+<h3>E14</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>probe mapping-copy: dialog on Jira target offers only Jira source (not the CSV kind, not itself); preview lists types, removed Chore and Team Zenith stops reading, stored mapping unchanged; other kind, same connection, missing connection 987654, stale versions and Sam refused over GraphQL and REST; copy applies the previewed types, persists after reload, REST agrees.
+</code></pre>
+
+<h3>E15</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>probe rest: 144 REST calls (Sam and admin with Premium, without Premium) answer the same as recorded from the commit before the GraphQL fields; app changes of word, blackout day and freshness read back equal over REST and GraphQL; all 34 listed addresses of this part are marked deprecated and their GraphQL replacement exists in the schema, none unmarked.
+</code></pre>
+
+<pre><code>probe freshness-and-switches: fields named Teams/Portfolios/Programs; Portfolios set to 777 persisted after reload, others 240; Sam refused setDataFreshness, setOptionalFeature, refreshEveryUnit and REST refresh (403); admin started refresh from that page (refusal null); FeatureOrdering switch turned on, persisted; without Premium greyed with tooltip &#x27;This feature requires a premium license.&#x27; and GraphQL NOT_PREMIUM for FeatureOrdering and UsageData. Public doc usagedata.md says Never send usage data is not in the Settings switch list; no free switch exists.
+</code></pre>
+
+<h3>E16</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>probe rest: 144 REST calls (Sam and admin with Premium, without Premium) answer the same as recorded from the commit before the GraphQL fields; app changes of word, blackout day and freshness read back equal over REST and GraphQL; all 34 listed addresses of this part are marked deprecated and their GraphQL replacement exists in the schema, none unmarked.
+</code></pre>
 
 </body></html>

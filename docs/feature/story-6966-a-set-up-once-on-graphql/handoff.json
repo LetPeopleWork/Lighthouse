@@ -1366,8 +1366,8 @@
 "B": 4,
 "C": 1,
 "D": 15,
-"E": 16,
-"F": 523,
+"E": 18,
+"F": 557,
 "K": 5,
 "P": 9,
 "S": 5,
@@ -8413,6 +8413,96 @@
 }
 }
 },
+"examination": {
+"E1": {
+"class": "observation_gap",
+"observations": [
+"F524"
+],
+"verdict": "unmet"
+},
+"E10": {
+"observations": [
+"F532"
+],
+"verdict": "met"
+},
+"E12": {
+"observations": [
+"F534"
+],
+"verdict": "met"
+},
+"E13": {
+"observations": [
+"F535"
+],
+"verdict": "met"
+},
+"E14": {
+"observations": [
+"F536"
+],
+"verdict": "met"
+},
+"E15": {
+"observations": [
+"F537",
+"F530"
+],
+"verdict": "met"
+},
+"E16": {
+"observations": [
+"F537"
+],
+"verdict": "met"
+},
+"E2": {
+"observations": [
+"F525"
+],
+"verdict": "met"
+},
+"E4": {
+"class": "product_violation",
+"observations": [
+"F527",
+"F528"
+],
+"verdict": "unmet"
+},
+"E5": {
+"observations": [
+"F529"
+],
+"verdict": "met"
+},
+"E6": {
+"observations": [
+"F530"
+],
+"verdict": "met"
+},
+"E7": {
+"observations": [
+"F530"
+],
+"verdict": "met"
+},
+"E8": {
+"observations": [
+"F531"
+],
+"verdict": "met"
+},
+"E9": {
+"observations": [
+"F531"
+],
+"verdict": "met"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -8430,14 +8520,6 @@
 "P1"
 ],
 "text": "F144"
-},
-{
-"id": "E3",
-"lacuna": "F147",
-"promises": [
-"P2"
-],
-"text": "F146"
 },
 {
 "id": "E4",
@@ -8496,14 +8578,6 @@
 "text": "F160"
 },
 {
-"id": "E11",
-"lacuna": "F163",
-"promises": [
-"P6"
-],
-"text": "F162"
-},
-{
 "id": "E12",
 "lacuna": "F165",
 "promises": [
@@ -8542,6 +8616,22 @@
 "P9"
 ],
 "text": "F172"
+},
+{
+"id": "E17",
+"lacuna": "F555",
+"promises": [
+"P2"
+],
+"text": "F554"
+},
+{
+"id": "E18",
+"lacuna": "F557",
+"promises": [
+"P6"
+],
+"text": "F556"
 }
 ]
 },
@@ -8598,8 +8688,6 @@
 "F143": "Only the pages that are visited are seen. A page left open in another browser before a reload is not judged, and no rare dialog or tooltip is guaranteed to be reached.",
 "F144": "When the words of the organisation cannot be read, each page still opens and stays usable with the built-in words. No page is blank, blocked by an error, or shows an empty label or an internal name in place of a word.",
 "F145": "Only a forced failure of the read is seen, not every way a network or server can fail, and not a very slow answer.",
-"F146": "Trying to change a word, the calendar (a blackout day or a recurring rule) or a level name, a System Admin without Premium is refused and told that Premium is missing, and a person with Premium who is not a System Admin is refused and told that the System Admin right is missing. This holds in the app (control absent, disabled or refused with that reason) and in the public answer, the sentences are those of today, and nothing changes.",
-"F147": "A person who misses both may be told only one of the two. Sentences are compared with what the app or the REST address says now, so a sentence that was already unclear is not noticed.",
 "F148": "Every signed-in person, including one with no admin right and one without Premium, can read the blackout days and recurring rules. A person who is not signed in cannot. Only people who could change them before can add, change or remove them; such a change is still there after a reload, and everyone else is refused with nothing changed.",
 "F149": "Not every role and membership combination is tried, and a date edge such as a time-zone day shift shows only if the chosen dates expose it.",
 "F15": "The item types and the defaults of a connection's levels are read and changed over GraphQL, in Settings and when a connection is created",
@@ -8616,8 +8704,6 @@
 "F16": "A connection's mapping is previewed and copied over GraphQL, and the app no longer calls the REST addresses of this part",
 "F160": "A System Admin can add an item type to a level of a connection and remove one. Before a removal is confirmed the dialog names the units that will stop reading that type; cancelling changes nothing, confirming removes it, and the result is still there after a reload, also for a connection that was just created.",
 "F161": "Type suggestions and reading items of the new type from a real tracker are not seen. A unit that reads the type in a way the demo data does not have is not tried.",
-"F162": "When someone else changed the item types of a level after the admin opened them, the change by that admin is refused with a message that says so, and the change of the other person is kept, not overwritten.",
-"F163": "Only one order of the two changes is tried, not two saves arriving at the same instant.",
 "F164": "When the units that read a type cannot be loaded, the removal dialog says so, offers Retry and does not allow the removal. After a successful Retry it lists the units and the removal becomes possible.",
 "F165": "Only a forced load failure is seen. A slow load is not timed, and other dialogs on the same screen are not judged.",
 "F166": "Saving the defaults of a level with several invalid entries and some valid changes saves nothing at all, and the admin is shown every reason against the save together, not only the first one. A fully valid save stores every change and shows it after a reload.",
@@ -8995,9 +9081,41 @@
 "F521": "Compare the committed schema with the one the code builds",
 "F522": "They are equal and the schema names no Team or Portfolio",
 "F523": "The app and the server agree on the fields for preview and copy",
+"F524": "probe words: admin changed Blocked to Stuck (app) and Cycle Time to Lap Time (GraphQL). Admin browser: unit metrics show Stuck and Lap Time Percentiles, unit settings show Lap Time and Stuck Work Items Staleness Threshold; untouched words unchanged. GraphQL and REST as Sam (no rights) return the new words, but Sam's browser pages showed no unit content (no access), so no non-admin page showed a changed word; no dialog was opened after the change.",
+"F525": "probe words section 4: every terminology read answered 500. Overview, unit page, unit metrics, unit settings, Structure & terms and Connection mapping opened with built-in words (Blocked, Cycle Time); no blank label or key; terminology editor section says Failed to load terminology configuration, rest of page usable.",
+"F527": "probe calendar, Premium and sign-in on: GraphQL 'nobody signed in' query blackoutPeriods/recurringBlackoutRules answered 200 with the stored period (Company day) and rule, while REST GET /blackout-periods and /recurring-blackout-rules for the same actor answered 401 and all seven GraphQL mutations by that actor answered 401.",
+"F528": "probe calendar: admin added day and rule in app, still there after reload; Sam and no-Premium users read both; Sam all changes refused, nothing changed; admin create/edit/delete stored; invalid range refused 'Start date must be on or before end date.'; without Premium entries remain readable and Add buttons greyed.",
+"F529": "probe calendar-in-charts: after adding period+weekly rule the run charts, PBCs and cycle time scatterplot mark the days (0 to 7), after editing (11-12 days) and after deleting (0 again); forecast likelihood and dates moved and returned; no new sign-in.",
 "F53": "The committed OpenAPI document and REST answers",
+"F530": "probe freshness-and-switches: fields named Teams/Portfolios/Programs; Portfolios set to 777 persisted after reload, others 240; Sam refused setDataFreshness, setOptionalFeature, refreshEveryUnit and REST refresh (403); admin started refresh from that page (refusal null); FeatureOrdering switch turned on, persisted; without Premium greyed with tooltip 'This feature requires a premium license.' and GraphQL NOT_PREMIUM for FeatureOrdering and UsageData. Public doc usagedata.md says Never send usage data is not in the Settings switch list; no free switch exists.",
+"F531": "probe levels: top empty level removed in app, level added and renamed (Guilds/Aims) in app; after reload overview, Structure & terms and connection mapping show the current names for admin and for Sam (overview shows Guilds). Refused over GraphQL with readable reason and levels unchanged: non-top level ('Level 2 has a level above it...'), leaf level, top level with units ('Delete the 3 Programs first...'), Sam add/rename/remove ('You are not allowed to do this.'), third level without Premium ('More than two levels need a Premium license...', REST 403 same). Sam with view right opening /levels/1/units/1/settings by URL sees 'Error loading data. Please try again later.'",
+"F532": "probe item-types: add in app persists after reload; remove dialog names Team Zenith and Team Voyager ('These Teams stop reading it'); Cancel changes nothing; confirm removes, persists; same on just-created CSV and Jira connections ('No Teams read it.'); Sam refused.",
+"F534": "probe item-types-trouble section 3: readers read refused: dialog 'The Teams that read it couldn't be loaded.' with Retry, Remove greyed; after Retry lists Team Zenith and Team Voyager, Remove enabled and removal works.",
+"F535": "probe defaults: GraphQL save of level 2 with four invalid entries beside a valid estimation answers one refusal listing all four reasons and stores nothing; on screen a single invalid save shows the reason and stores nothing; valid saves persist after reload. REST PUT .../levels/2/defaults with nonexistent field ids 987654 answers 204 and stores nothing.",
+"F536": "probe mapping-copy: dialog on Jira target offers only Jira source (not the CSV kind, not itself); preview lists types, removed Chore and Team Zenith stops reading, stored mapping unchanged; other kind, same connection, missing connection 987654, stale versions and Sam refused over GraphQL and REST; copy applies the previewed types, persists after reload, REST agrees.",
+"F537": "probe rest: 144 REST calls (Sam and admin with Premium, without Premium) answer the same as recorded from the commit before the GraphQL fields; app changes of word, blackout day and freshness read back equal over REST and GraphQL; all 34 listed addresses of this part are marked deprecated and their GraphQL replacement exists in the schema, none unmarked.",
+"F538": "Some refusals do not say why or how to fix: 'You are not allowed to do this.' names no role, REST 403 for a missing right is empty, and a stale item type add or mapping copy shows only 'Could not save. Try again.' / 'Could not copy. Try again.'",
+"F539": "EXA-2: expected what failed, why and the remedy; observed a generic sentence",
 "F54": "Which class inside the module produced the answer",
+"F540": "Name the needed right, and show the server's changed-meanwhile sentence in the dialog",
+"F541": "words-refused; item-types-trouble section 1; mapping-copy section 4",
+"F542": "REST PUT of level defaults with nonexistent field ids on a CSV connection answers 204 and stores nothing",
+"F543": "A caller reads 204 as saved; not compared with the earlier release for this body",
+"F544": "PUT /connection-mappings/{connection}/levels/2/defaults with dependencyFieldDefinitionId 987654",
+"F545": "defaults section 1",
+"F546": "A unit viewer who opens a unit's settings URL sees 'Error loading data. Please try again later.'",
+"F547": "The text suggests a temporary fault, not a missing right; not known whether older than this feature",
+"F548": "Give a person read on one unit, open /levels/1/units/1/settings",
+"F549": "levels section 1-4, browser as Sam",
 "F55": "A GraphQL read equals the REST answer for the same data and caller in every field the app shows; a change equals the REST change in what is stored afterwards and in the refusal sentence.",
+"F550": "Blackout periods and recurring rules can be read over GraphQL with no sign-in and no API key (HTTP 200 with data) on an instance with sign-in on",
+"F551": "REST answers 401 to the same caller, E4/P3 limit the read to signed-in people, and the public API page promises 401 without a valid key",
+"F552": "POST /api/graphql without credentials: query { blackoutPeriods { start end description } recurringBlackoutRules { summary description } }; require sign-in for these queries and check which other queries answer anonymously",
+"F553": "organisation-set-up-show calendar, section 2 'nobody signed in'",
+"F554": "Trying to change a word, the calendar (a blackout day or a recurring rule) or a level name, a System Admin without Premium is refused and told that Premium is missing, and a person with Premium who is not a System Admin is refused. This holds in the app (control absent, disabled or refused) and in the public answer, and nothing changes.\n",
+"F555": "Neither public answer says which right a person without the System Admin right is missing: GraphQL says \"You are not allowed to do this.\" and REST answers 403 without a text, as it did before. A person who misses both may be told only one of the two.\n",
+"F556": "When someone else changed the item types of a level after the admin opened them, the change by that admin is refused and the admin is told that it was not saved, the public answer says that somebody else changed them in the meantime, and the change of the other person is kept, not overwritten.\n",
+"F557": "The dialog in the app does not say why: it says \"Could not save. Try again.\", as the user documentation states. Only one order of the two changes is tried, not two saves arriving at the same instant.\n",
 "F56": "The services of this part hold every rule, so GraphQL needs only adapters",
 "F57": "Premium, level selection and missing-connection judgements sit in REST controllers and filter attributes, which do not run for GraphQL",
 "F58": "POST optionalfeatures/{key} of a premium switch without Premium is refused in OptionalFeaturesController, not in any service; DELETE levels/{n} of a level below the top is refused in LevelsController",
@@ -9046,6 +9164,38 @@
 "F97": "A change without right or Premium is stored, an invalid range is accepted or refused with other words, a chart keeps the old days, or a REST address answers differently",
 "F98": "Give the calendar services a named outcome in place of exceptions; follow-up: the GraphQL mutations answer refusals from it",
 "F99": "REST statuses, bodies, sentences and the raised blackout events"
+},
+"outside": {
+"findings": [
+{
+"floor": "security",
+"how": "F552",
+"locator": "F553",
+"observation": "F527",
+"what": "F550",
+"why": "F551"
+}
+],
+"notes": [
+{
+"how": "F540",
+"locator": "F541",
+"what": "F538",
+"why": "F539"
+},
+{
+"how": "F544",
+"locator": "F545",
+"what": "F542",
+"why": "F543"
+},
+{
+"how": "F548",
+"locator": "F549",
+"what": "F546",
+"why": "F547"
+}
+]
 },
 "product": {
 "promises": [

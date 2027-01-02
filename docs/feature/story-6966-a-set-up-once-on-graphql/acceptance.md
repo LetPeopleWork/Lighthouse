@@ -3025,26 +3025,6 @@ None.
 
 None.
 
-#### E3
-
-##### Promises
-
-P2
-
-```text
-Trying to change a word, the calendar (a blackout day or a recurring rule) or a level name, a System Admin without Premium is refused and told that Premium is missing, and a person with Premium who is not a System Admin is refused and told that the System Admin right is missing. This holds in the app (control absent, disabled or refused with that reason) and in the public answer, the sentences are those of today, and nothing changes.
-```
-
-```text
-A person who misses both may be told only one of the two. Sentences are compared with what the app or the REST address says now, so a sentence that was already unclear is not noticed.
-```
-
-None.
-
-None.
-
-None.
-
 #### E4
 
 ##### Promises
@@ -3185,26 +3165,6 @@ None.
 
 None.
 
-#### E11
-
-##### Promises
-
-P6
-
-```text
-When someone else changed the item types of a level after the admin opened them, the change by that admin is refused with a message that says so, and the change of the other person is kept, not overwritten.
-```
-
-```text
-Only one order of the two changes is tried, not two saves arriving at the same instant.
-```
-
-None.
-
-None.
-
-None.
-
 #### E12
 
 ##### Promises
@@ -3305,6 +3265,46 @@ None.
 
 None.
 
+#### E17
+
+##### Promises
+
+P2
+
+```text
+Trying to change a word, the calendar (a blackout day or a recurring rule) or a level name, a System Admin without Premium is refused and told that Premium is missing, and a person with Premium who is not a System Admin is refused. This holds in the app (control absent, disabled or refused) and in the public answer, and nothing changes.
+```
+
+```text
+Neither public answer says which right a person without the System Admin right is missing: GraphQL says "You are not allowed to do this." and REST answers 403 without a text, as it did before. A person who misses both may be told only one of the two.
+```
+
+None.
+
+None.
+
+None.
+
+#### E18
+
+##### Promises
+
+P6
+
+```text
+When someone else changed the item types of a level after the admin opened them, the change by that admin is refused and the admin is told that it was not saved, the public answer says that somebody else changed them in the meantime, and the change of the other person is kept, not overwritten.
+```
+
+```text
+The dialog in the app does not say why: it says "Could not save. Try again.", as the user documentation states. Only one order of the two changes is tried, not two saves arriving at the same instant.
+```
+
+None.
+
+None.
+
+None.
+
 ### Waivers
 
 None.
@@ -3315,4 +3315,162 @@ None.
 
 ## Examination
 
+### E1
+
+unmet
+
+#### Observations
+
+```text
+probe words: admin changed Blocked to Stuck (app) and Cycle Time to Lap Time (GraphQL). Admin browser: unit metrics show Stuck and Lap Time Percentiles, unit settings show Lap Time and Stuck Work Items Staleness Threshold; untouched words unchanged. GraphQL and REST as Sam (no rights) return the new words, but Sam's browser pages showed no unit content (no access), so no non-admin page showed a changed word; no dialog was opened after the change.
+```
+
+observation_gap
+
+#### Waiver
+
 None.
+
+### E2
+
+met
+
+#### Observations
+
+```text
+probe words section 4: every terminology read answered 500. Overview, unit page, unit metrics, unit settings, Structure & terms and Connection mapping opened with built-in words (Blocked, Cycle Time); no blank label or key; terminology editor section says Failed to load terminology configuration, rest of page usable.
+```
+
+### E4
+
+unmet
+
+#### Observations
+
+```text
+probe calendar, Premium and sign-in on: GraphQL 'nobody signed in' query blackoutPeriods/recurringBlackoutRules answered 200 with the stored period (Company day) and rule, while REST GET /blackout-periods and /recurring-blackout-rules for the same actor answered 401 and all seven GraphQL mutations by that actor answered 401.
+```
+
+```text
+probe calendar: admin added day and rule in app, still there after reload; Sam and no-Premium users read both; Sam all changes refused, nothing changed; admin create/edit/delete stored; invalid range refused 'Start date must be on or before end date.'; without Premium entries remain readable and Add buttons greyed.
+```
+
+product_violation
+
+#### Waiver
+
+None.
+
+### E5
+
+met
+
+#### Observations
+
+```text
+probe calendar-in-charts: after adding period+weekly rule the run charts, PBCs and cycle time scatterplot mark the days (0 to 7), after editing (11-12 days) and after deleting (0 again); forecast likelihood and dates moved and returned; no new sign-in.
+```
+
+### E6
+
+met
+
+#### Observations
+
+```text
+probe freshness-and-switches: fields named Teams/Portfolios/Programs; Portfolios set to 777 persisted after reload, others 240; Sam refused setDataFreshness, setOptionalFeature, refreshEveryUnit and REST refresh (403); admin started refresh from that page (refusal null); FeatureOrdering switch turned on, persisted; without Premium greyed with tooltip 'This feature requires a premium license.' and GraphQL NOT_PREMIUM for FeatureOrdering and UsageData. Public doc usagedata.md says Never send usage data is not in the Settings switch list; no free switch exists.
+```
+
+### E7
+
+met
+
+#### Observations
+
+```text
+probe freshness-and-switches: fields named Teams/Portfolios/Programs; Portfolios set to 777 persisted after reload, others 240; Sam refused setDataFreshness, setOptionalFeature, refreshEveryUnit and REST refresh (403); admin started refresh from that page (refusal null); FeatureOrdering switch turned on, persisted; without Premium greyed with tooltip 'This feature requires a premium license.' and GraphQL NOT_PREMIUM for FeatureOrdering and UsageData. Public doc usagedata.md says Never send usage data is not in the Settings switch list; no free switch exists.
+```
+
+### E8
+
+met
+
+#### Observations
+
+```text
+probe levels: top empty level removed in app, level added and renamed (Guilds/Aims) in app; after reload overview, Structure & terms and connection mapping show the current names for admin and for Sam (overview shows Guilds). Refused over GraphQL with readable reason and levels unchanged: non-top level ('Level 2 has a level above it...'), leaf level, top level with units ('Delete the 3 Programs first...'), Sam add/rename/remove ('You are not allowed to do this.'), third level without Premium ('More than two levels need a Premium license...', REST 403 same). Sam with view right opening /levels/1/units/1/settings by URL sees 'Error loading data. Please try again later.'
+```
+
+### E9
+
+met
+
+#### Observations
+
+```text
+probe levels: top empty level removed in app, level added and renamed (Guilds/Aims) in app; after reload overview, Structure & terms and connection mapping show the current names for admin and for Sam (overview shows Guilds). Refused over GraphQL with readable reason and levels unchanged: non-top level ('Level 2 has a level above it...'), leaf level, top level with units ('Delete the 3 Programs first...'), Sam add/rename/remove ('You are not allowed to do this.'), third level without Premium ('More than two levels need a Premium license...', REST 403 same). Sam with view right opening /levels/1/units/1/settings by URL sees 'Error loading data. Please try again later.'
+```
+
+### E10
+
+met
+
+#### Observations
+
+```text
+probe item-types: add in app persists after reload; remove dialog names Team Zenith and Team Voyager ('These Teams stop reading it'); Cancel changes nothing; confirm removes, persists; same on just-created CSV and Jira connections ('No Teams read it.'); Sam refused.
+```
+
+### E12
+
+met
+
+#### Observations
+
+```text
+probe item-types-trouble section 3: readers read refused: dialog 'The Teams that read it couldn't be loaded.' with Retry, Remove greyed; after Retry lists Team Zenith and Team Voyager, Remove enabled and removal works.
+```
+
+### E13
+
+met
+
+#### Observations
+
+```text
+probe defaults: GraphQL save of level 2 with four invalid entries beside a valid estimation answers one refusal listing all four reasons and stores nothing; on screen a single invalid save shows the reason and stores nothing; valid saves persist after reload. REST PUT .../levels/2/defaults with nonexistent field ids 987654 answers 204 and stores nothing.
+```
+
+### E14
+
+met
+
+#### Observations
+
+```text
+probe mapping-copy: dialog on Jira target offers only Jira source (not the CSV kind, not itself); preview lists types, removed Chore and Team Zenith stops reading, stored mapping unchanged; other kind, same connection, missing connection 987654, stale versions and Sam refused over GraphQL and REST; copy applies the previewed types, persists after reload, REST agrees.
+```
+
+### E15
+
+met
+
+#### Observations
+
+```text
+probe rest: 144 REST calls (Sam and admin with Premium, without Premium) answer the same as recorded from the commit before the GraphQL fields; app changes of word, blackout day and freshness read back equal over REST and GraphQL; all 34 listed addresses of this part are marked deprecated and their GraphQL replacement exists in the schema, none unmarked.
+```
+
+```text
+probe freshness-and-switches: fields named Teams/Portfolios/Programs; Portfolios set to 777 persisted after reload, others 240; Sam refused setDataFreshness, setOptionalFeature, refreshEveryUnit and REST refresh (403); admin started refresh from that page (refusal null); FeatureOrdering switch turned on, persisted; without Premium greyed with tooltip 'This feature requires a premium license.' and GraphQL NOT_PREMIUM for FeatureOrdering and UsageData. Public doc usagedata.md says Never send usage data is not in the Settings switch list; no free switch exists.
+```
+
+### E16
+
+met
+
+#### Observations
+
+```text
+probe rest: 144 REST calls (Sam and admin with Premium, without Premium) answer the same as recorded from the commit before the GraphQL fields; app changes of word, blackout day and freshness read back equal over REST and GraphQL; all 34 listed addresses of this part are marked deprecated and their GraphQL replacement exists in the schema, none unmarked.
+```

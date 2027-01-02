@@ -256,6 +256,25 @@ const steps = {
 			`    ${new URL(page.url()).pathname} mentions, of ${words.join(", ")}: ${[...new Set(found)].slice(0, 25).join(" | ") || "none"}`,
 		);
 	},
+	itemsDialog: async ({ widget, words }) => {
+		const widgets = await new MetricsPage(page, "team").switchCategory(
+			"flow-overview",
+		);
+		const wanted = widgets.find((one) =>
+			one.Id.toLowerCase().includes(widget),
+		);
+		if (!wanted) {
+			say(`    no widget whose id holds ${widget}`);
+			return;
+		}
+		const items = await wanted.openDialog();
+		say(`    the dialog of its items: ${await dialogText(page)}`);
+		const text = (await items.dialog.innerText()).toLowerCase();
+		say(
+			`    that dialog mentions: ${words.filter((word) => text.includes(word.toLowerCase())).join(", ") || "none of the words"}`,
+		);
+		await items.close();
+	},
 	markedDays: async ({ category, picture }) => {
 		const metrics = new MetricsPage(page, "team");
 		const widgets = await metrics.switchCategory(category);

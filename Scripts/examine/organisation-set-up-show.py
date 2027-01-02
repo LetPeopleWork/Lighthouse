@@ -134,8 +134,12 @@ class Instance:
     def levels(self, show=True):
         return self.gql(self.alex, LEVELS, show=show, cut=1600)["data"]["levels"]
 
-    def calendar(self, key=None, who=""):
-        return self.gql(key or self.alex, CALENDAR, who=who, what="read of the calendar", cut=1200)["data"]
+    def calendar(self, who=""):
+        return self.calendar_for(self.alex, who)
+
+    def calendar_for(self, key, who):
+        """No key means that nobody is signed in."""
+        return self.gql(key, CALENDAR, who=who, what="read of the calendar", cut=1200)["data"]
 
     def connections(self):
         return self.gql(self.alex, "{ connectionChoices { id name tracker } }", show=False)["data"]["connectionChoices"]
@@ -178,8 +182,12 @@ def topic_words(app):
         it.gql(key, WORDS, who=who, cut=1500)
         it.rest(key, "/terminology/all", who=who, cut=1500)
     words = ["Blocked", "Stuck", "Cycle Time", "Lap Time"]
-    it.screen(*pages(it, words))
-    it.screen(*pages(it, words), person="sam")
+    dialog = ["itemsDialog", {"widget": "blocked", "words": words}]
+    metrics = goto(f"/levels/1/units/{min(it.at.units[1])}/metrics")
+    it.screen(*pages(it, words), metrics, dialog)
+    say("  Sam gets the right to view one unit, and no other right")
+    it.at.let_sam_read(1, min(it.at.units[1]))
+    it.screen(*pages(it, words), metrics, dialog, person="sam")
     say("\n== 4. The read of the words is refused (every request naming the terminology answers 500)")
     it.screen(["disturb", {"word": "erminology"}], *pages(it, words))
 
@@ -236,11 +244,14 @@ def topic_calendar(app):
     def readers(label):
         say(f"\n== {label}: read over GraphQL and REST")
         for key, who in ((it.alex, "admin: "), (it.sam, "Sam: "), (None, "nobody signed in: ")):
-            it.calendar(key, who)
+            it.calendar_for(key, who)
             it.rest(key, "/blackout-periods", who=who)
             it.rest(key, "/recurring-blackout-rules", who=who)
 
     readers("2. With Premium")
+    say("  The other reads of the set-up, nobody signed in")
+    for query in (WORDS, LEVELS, "{ connectionChoices { id name tracker } }"):
+        it.gql(None, query, who="nobody signed in: ")
     it.screen(goto(CALENDAR_PAGE), look("Calendar", 1200), person="sam")
     stored = it.calendar(who="now, ")
     period, rule = stored["blackoutPeriods"][-1]["id"], stored["recurringBlackoutRules"][-1]["id"]
