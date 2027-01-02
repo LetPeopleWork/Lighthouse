@@ -1,5 +1,3 @@
-import { z } from "zod";
-
 /**
  * One level of the organisation's structure, in the words the organisation gave its unit and its item.
  * `level` is the id a later write addresses the level by, given once and never following the place; `ordinal` is the
@@ -7,17 +5,15 @@ import { z } from "zod";
  * holds; a level is removed only while it holds none. It is optional because a reader that only
  * needs a level's names, such as the rename dialog, is handed a level without one.
  */
-export const LevelSchema = z.object({
-	level: z.number().int().positive(),
-	ordinal: z.number().int().positive(),
-	unitSingular: z.string(),
-	unitPlural: z.string(),
-	itemSingular: z.string(),
-	itemPlural: z.string(),
-	unitCount: z.number().int().nonnegative().optional(),
-});
-
-export type ILevel = z.infer<typeof LevelSchema>;
+export interface ILevel {
+	level: number;
+	ordinal: number;
+	unitSingular: string;
+	unitPlural: string;
+	itemSingular: string;
+	itemPlural: string;
+	unitCount?: number;
+}
 
 /** The place of the level where the work is done, the level of the leaf units. */
 export const LEAF_UNITS_PLACE = 1;

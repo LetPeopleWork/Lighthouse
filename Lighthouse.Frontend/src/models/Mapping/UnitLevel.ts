@@ -1,5 +1,3 @@
-import { z } from "zod";
-
 /** The Team level, where the work is done: levels are named by number, never by a word people can rename. */
 export const TEAM_LEVEL = 1;
 
@@ -16,5 +14,3 @@ export type UpperUnitLevel = number & { readonly isAboveTheTeams: true };
 /** A level whose units are listed as upper units: the level above the Teams, or any level checked to be above them. */
 export type UpperLevelOfList =
 	UpperUnitLevel | typeof LEVEL_ABOVE_THE_LEAF_UNITS;
-
-export const UnitLevelSchema = z.number().int().min(TEAM_LEVEL);
