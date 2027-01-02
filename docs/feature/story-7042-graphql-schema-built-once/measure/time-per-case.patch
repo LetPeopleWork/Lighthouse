@@ -1,0 +1,114 @@
+diff --git a/Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/GraphQlAtThePortTest.cs b/Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/GraphQlAtThePortTest.cs
+index 4a7aab4bba..910c5f98f4 100644
+--- a/Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/GraphQlAtThePortTest.cs
++++ b/Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/GraphQlAtThePortTest.cs
+@@ -63,8 +63,43 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
+         // schema can only be disposed asynchronously, and the harness disposes its container synchronously.
+         private ServiceProvider? whereTheSchemaRuns;
+ 
++        private readonly Dictionary<string, double> spent = [];
++        private long caseStarted;
++        private static readonly Lock OneWriter = new();
++
++        private void Spent(string what, long since)
++            => spent[what] = spent.GetValueOrDefault(what) + System.Diagnostics.Stopwatch.GetElapsedTime(since).TotalMilliseconds;
++
++        private static long Now() => System.Diagnostics.Stopwatch.GetTimestamp();
++
++        [SetUp]
++        public void ProbeStarts()
++        {
++            spent.Clear();
++            caseStarted = Now();
++        }
++
+         [TearDown]
+         public async Task RemoveTheScenariosDatabase()
++        {
++            var tearDown = Now();
++            try
++            {
++                await RemoveIt();
++            }
++            finally
++            {
++                Spent("teardown", tearDown);
++                Spent("total", caseStarted);
++                var line = string.Join("\t", new[] { GetType().Name }.Concat(spent.Select(one => string.Create(CultureInfo.InvariantCulture, $"{one.Key}={one.Value:F2}"))));
++                lock (OneWriter)
++                {
++                    File.AppendAllText(Environment.GetEnvironmentVariable("PROBE_OUT") ?? "/dev/null", line + "\n");
++                }
++            }
++        }
++
++        private async Task RemoveIt()
+         {
+             if (whereTheSchemaRuns is not null)
+             {
+@@ -164,8 +199,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
+         /// <summary>The whole answer as text, written the way the address writes it. Each request gets a scope of its own.</summary>
+         protected async Task<string> WhenAsked(ClaimsPrincipal who, string query, IReadOnlyDictionary<string, object?>? variables = null)
+         {
++            var asked = Now();
+             await using var scope = whereTheSchemaRuns!.CreateAsyncScope();
+             var executor = await scope.ServiceProvider.GetRequiredService<IRequestExecutorProvider>().GetExecutorAsync();
++            Spent("schema", asked);
++            var executing = Now();
+             var request = OperationRequestBuilder.New().SetDocument(query).SetUser(who).SetServices(scope.ServiceProvider);
+             if (variables is not null)
+             {
+@@ -177,6 +215,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
+             var writer = PipeWriter.Create(text, new StreamPipeWriterOptions(leaveOpen: true));
+             await new JsonResultFormatter().FormatAsync(result, writer, ExecutionResultFormatFlags.None, CancellationToken.None);
+             await writer.CompleteAsync();
++            Spent("execute", executing);
+             return Encoding.UTF8.GetString(text.ToArray());
+         }
+ 
+@@ -236,8 +275,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
+         protected ServicePortHarness TheHarness => harness ?? throw new InvalidOperationException("The scenario says first whether access rules are on.");
+ 
+         private void Compose(bool rulesOn, bool premium, Action<IServiceCollection>? standIns, Action<IRequestExecutorBuilder>? moreSchema)
+-            => harness = new ServicePortHarness(services =>
++        {
++            var all = Now();
++            var inside = 0d;
++            harness = new ServicePortHarness(services =>
+             {
++                var began = Now();
+                 foreach (var registration in ReportsAtThePortTest.WhatItRegisters)
+                 {
+                     services.Add(registration);
+@@ -253,20 +296,30 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
+                 var schema = Program.AddGraphQlSchema(services);
+                 moreSchema?.Invoke(schema);
+                 whereTheSchemaRuns = services.BuildServiceProvider();
++                Spent("services", began);
++                inside = System.Diagnostics.Stopwatch.GetElapsedTime(began).TotalMilliseconds;
+             });
++            Spent("dbcopy_and_harness", all);
++            spent["dbcopy_and_harness"] -= inside;
++        }
+ 
+         protected async Task Seed(Action<LighthouseAppContext> add)
+         {
++            var seeding = Now();
+             using var scope = TheHarness.NewScope();
+             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+             add(context);
+             await context.SaveChangesAsync();
++            Spent("seed", seeding);
+         }
+ 
+         private async Task<T> Access<T>(Func<IRbacAdministrationService, Task<T>> step)
+         {
++            var granting = Now();
+             using var scope = TheHarness.NewScope();
+-            return await step(scope.ServiceProvider.GetRequiredService<IRbacAdministrationService>());
++            var outcome = await step(scope.ServiceProvider.GetRequiredService<IRbacAdministrationService>());
++            Spent("seed", granting);
++            return outcome;
+         }
+ 
+         private int ProfileOf(ClaimsPrincipal who)
