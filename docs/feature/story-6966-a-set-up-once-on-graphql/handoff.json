@@ -1200,9 +1200,6 @@
 ],
 "disposition": {
 "kind": "Tested",
-"obligations": [
-"T12"
-],
 "test": "The_preview_of_a_copy_says_what_REST_says",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/MappingCopyOverGraphQlTest.cs"
 },
@@ -1216,9 +1213,6 @@
 ],
 "disposition": {
 "kind": "Tested",
-"obligations": [
-"T11"
-],
 "test": "A_copy_stores_exactly_the_previewed_lists_and_leaves_the_rest_of_the_target_alone",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/MappingCopyOverGraphQlTest.cs"
 },
@@ -1258,12 +1252,12 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F501",
+"still_passes_if": "F515",
 "test": "A_copy_that_another_save_overtakes_is_refused_as_changed_meanwhile",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/MappingCopyOverGraphQlTest.cs"
 },
-"expected": "F499",
-"stimulus": "F498",
+"expected": "F514",
+"stimulus": "F513",
 "user_result": "F500"
 },
 {
@@ -1298,9 +1292,6 @@
 ],
 "disposition": {
 "kind": "Tested",
-"obligations": [
-"T10"
-],
 "test": "copying the mapping of a connection",
 "test_path": "Lighthouse.Frontend/src/modules/organisation/mappingCopy.test.ts"
 },
@@ -1320,6 +1311,54 @@
 "expected": "F512",
 "stimulus": "F511",
 "user_result": "F256"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T10"
+],
+"test": "the frontend layers",
+"test_path": "Lighthouse.Frontend/src/layerBoundaries.enforcement.test.ts"
+},
+"expected": "F517",
+"stimulus": "F516",
+"user_result": "F518"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T11"
+],
+"test": "OrganisationSetupModuleBoundariesArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F470",
+"stimulus": "F519",
+"user_result": "F520"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T12"
+],
+"test": "CommittedGraphQlSchemaTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs"
+},
+"expected": "F522",
+"stimulus": "F521",
+"user_result": "F523"
 }
 ]
 },
@@ -1328,7 +1367,7 @@
 "C": 1,
 "D": 15,
 "E": 16,
-"F": 512,
+"F": 523,
 "K": 5,
 "P": 9,
 "S": 5,
@@ -8929,12 +8968,9 @@
 "F495": "Copy when already the same, with an older target or source version, or for other units",
 "F496": "Refused with its reason and today's sentence, nothing stored",
 "F497": "Nothing is copied that the admin did not see",
-"F498": "Copy while another save of a unit gets in between",
-"F499": "Refused as changed meanwhile",
 "F5": "Blackout days and recurring rules can be read by everyone signed in, and changed under today's rules. Forecasts and charts react as before",
 "F50": "Which store method ran, and the order of writes",
 "F500": "The admin is asked to look again, not shown an unexpected error",
-"F501": "The store itself turned every conflict into a refusal and the field did not; the row uses a stand-in service that throws",
 "F502": "Preview and copy with a missing target, a missing source and both missing",
 "F503": "The refusal names the target when it is missing, else the source",
 "F504": "The admin knows which connection to pick again",
@@ -8947,7 +8983,18 @@
 "F510": "Copying looks and behaves as before",
 "F511": "Read the published API document",
 "F512": "The preview and copy addresses are marked deprecated",
+"F513": "Copy while another save of a narrowed unit lands between the copy reading it and saving it",
+"F514": "Refused as changed meanwhile with today's sentence, and nothing stored",
+"F515": "A second database connection behaved differently; the other save goes through the copy's own connection",
+"F516": "Check which frontend code reaches into a module",
+"F517": "Code outside a module imports only its entry, and components and hooks import no module",
+"F518": "Copying stays wired through the module's one entry",
+"F519": "Check what the set-up module's code reaches",
 "F52": "How long the answer was cached beyond the existing query keys",
+"F520": "No change the user sees; the module stays separate",
+"F521": "Compare the committed schema with the one the code builds",
+"F522": "They are equal and the schema names no Team or Portfolio",
+"F523": "The app and the server agree on the fields for preview and copy",
 "F53": "The committed OpenAPI document and REST answers",
 "F54": "Which class inside the module produced the answer",
 "F55": "A GraphQL read equals the REST answer for the same data and caller in every field the app shows; a change equals the REST change in what is stored afterwards and in the refusal sentence.",

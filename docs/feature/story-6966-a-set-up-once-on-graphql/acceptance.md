@@ -2650,6 +2650,7 @@ None.
 
 ###### Obligations
 
+None.
 
 ##### Covers
 
@@ -2679,6 +2680,7 @@ None.
 
 ###### Obligations
 
+None.
 
 ##### Covers
 
@@ -2745,11 +2747,11 @@ None.
 P8
 
 ```text
-Copy while another save of a unit gets in between
+Copy while another save of a narrowed unit lands between the copy reading it and saving it
 ```
 
 ```text
-Refused as changed meanwhile
+Refused as changed meanwhile with today's sentence, and nothing stored
 ```
 
 ```text
@@ -2765,7 +2767,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOv
 A\_copy\_that\_another\_save\_overtakes\_is\_refused\_as\_changed\_meanwhile
 
 ```text
-The store itself turned every conflict into a refusal and the field did not; the row uses a stand-in service that throws
+A second database connection behaved differently; the other save goes through the copy's own connection
 ```
 
 ###### Obligations
@@ -2860,6 +2862,7 @@ None.
 
 ###### Obligations
 
+None.
 
 ##### Covers
 
@@ -2890,6 +2893,93 @@ None.
 ###### Obligations
 
 None.
+
+##### Covers
+
+P8
+
+```text
+Check which frontend code reaches into a module
+```
+
+```text
+Code outside a module imports only its entry, and components and hooks import no module
+```
+
+```text
+Copying stays wired through the module's one entry
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/layerBoundaries\.enforcement\.test\.ts
+
+the frontend layers
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+```text
+Check what the set-up module's code reaches
+```
+
+```text
+The module keeps its boundaries
+```
+
+```text
+No change the user sees; the module stays separate
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OrganisationSetupModuleBoundariesArchUnitTest\.cs
+
+OrganisationSetupModuleBoundariesArchUnitTest
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+```text
+Compare the committed schema with the one the code builds
+```
+
+```text
+They are equal and the schema names no Team or Portfolio
+```
+
+```text
+The app and the server agree on the fields for preview and copy
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/CommittedGraphQlSchemaTest\.cs
+
+CommittedGraphQlSchemaTest
+
+None.
+
+###### Obligations
+
 
 ## Expectations
 

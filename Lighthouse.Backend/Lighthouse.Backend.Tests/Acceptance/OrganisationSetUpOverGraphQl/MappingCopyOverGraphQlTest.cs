@@ -15,6 +15,7 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
 using Lighthouse.Backend.Modules.WorkItems;
 using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Platform.Seeding;
+using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.Acceptance.GraphQl;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.AspNetCore.Mvc;
@@ -184,14 +185,20 @@ namespace Lighthouse.Backend.Tests.Acceptance.OrganisationSetUpOverGraphQl
         [Test]
         public async Task A_copy_that_another_save_overtakes_is_refused_as_changed_meanwhile()
         {
-            var overtaken = new Mock<IConnectionMappingAdministration>();
-            overtaken.Setup(port => port.Copy(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<IReadOnlyList<UnitId>>()))
-                .ThrowsAsync(new DbUpdateConcurrencyException("Another save came first."));
-            await GivenTheSetUp(services => services.AddScoped(_ => overtaken.Object));
+            var anotherSave = new AnotherSaveOfAUnit();
+            await GivenTwoConnections(services => services.AddScoped<IUnitStore>(provider => anotherSave.Beating(provider)));
+            var previewed = await PreviewOverRest();
+            var before = await EverythingStored();
+            anotherSave.Of = platform;
 
-            var copy = await WhenAsked(Alex, Copy(1, 2, "read", "read"));
+            var copy = await WhenAsked(Alex, Copy(target, source, previewed.TargetVersion, previewed.SourceVersion, platform, ops));
 
-            Assert.That(RefusalIn(copy, "copyMapping"), Is.EqualTo(ChangedMeanwhile), "WHAT: an overtaken copy is not refused as changed meanwhile. WHY: a unit deleted or saved during the copy must not show as an unexpected error. HOW: answer the overtaken save as the other changes do.");
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(anotherSave.CameFirst, Is.True, "Setting up the scenario: the other save did not get in before the copy was saved.");
+                Assert.That(RefusalIn(copy, "copyMapping"), Is.EqualTo(ChangedMeanwhile), "WHAT: an overtaken copy is not refused as changed meanwhile. WHY: a unit saved during the copy must not show as an unexpected error. HOW: answer the overtaken save as the other changes do.");
+                Assert.That(await EverythingStored(), Is.EqualTo(before), "WHAT: an overtaken copy stored something. WHY: a refusal stores nothing. HOW: save the lists and the units in one transaction.");
+            }
         }
 
         // --- A connection there is not ---
@@ -271,9 +278,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.OrganisationSetUpOverGraphQl
             }
         }
 
-        private async Task GivenTwoConnections()
+        private async Task GivenTwoConnections(Action<IServiceCollection>? standIns = null)
         {
-            await GivenTheSetUp();
+            await GivenTheSetUp(standIns);
             source = await GivenAConnection("Jira source", WorkTrackingSystems.Jira);
             target = await GivenAConnection("Jira target", WorkTrackingSystems.Jira);
             await GivenAConnection("Azure DevOps", WorkTrackingSystems.AzureDevOps);
@@ -450,6 +457,36 @@ namespace Lighthouse.Backend.Tests.Acceptance.OrganisationSetUpOverGraphQl
 
             Assert.That(directory, Is.Not.Null, "The published API document was not found above the test assembly.");
             return JsonNode.Parse(File.ReadAllText(Path.Combine(directory!.FullName, "Lighthouse.Backend", "openapi", "v1.json")))!;
+        }
+
+        /// <summary>
+        /// Someone else's save of one unit, landing after the copy has read the unit and before the copy saves it. It goes
+        /// through the copy's own database connection, because SQLite lets no second one write while the copy holds its
+        /// transaction; the conflict that follows is the database's own.
+        /// </summary>
+        private sealed class AnotherSaveOfAUnit
+        {
+            public int? Of { get; set; }
+
+            public bool CameFirst { get; private set; }
+
+            public IUnitStore Beating(IServiceProvider services)
+            {
+                var real = new UnitStore(services.GetRequiredService<IRepository<Team>>(), services.GetRequiredService<IRepository<Portfolio>>());
+                var context = services.GetRequiredService<LighthouseAppContext>();
+                var store = new Mock<IUnitStore>(MockBehavior.Strict);
+                store.Setup(port => port.SaveChanges()).Returns(async () =>
+                {
+                    if (Of is { } unit)
+                    {
+                        CameFirst = await context.Teams.Where(team => team.Id == unit)
+                            .ExecuteUpdateAsync(team => team.SetProperty(stored => stored.ConcurrencyToken, Guid.NewGuid())) == 1;
+                    }
+
+                    await real.SaveChanges();
+                });
+                return store.Object;
+            }
         }
     }
 }

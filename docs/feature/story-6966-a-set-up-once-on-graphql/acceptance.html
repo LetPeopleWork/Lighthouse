@@ -2477,6 +2477,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h6>Obligations</h6>
 
+<p>None.</p>
 
 <h5>Covers</h5>
 
@@ -2503,6 +2504,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h6>Obligations</h6>
 
+<p>None.</p>
 
 <h5>Covers</h5>
 
@@ -2562,10 +2564,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P8</p>
 
-<pre><code>Copy while another save of a unit gets in between
+<pre><code>Copy while another save of a narrowed unit lands between the copy reading it and saving it
 </code></pre>
 
-<pre><code>Refused as changed meanwhile
+<pre><code>Refused as changed meanwhile with today&#x27;s sentence, and nothing stored
 </code></pre>
 
 <pre><code>The admin is asked to look again, not shown an unexpected error
@@ -2579,7 +2581,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>A_copy_that_another_save_overtakes_is_refused_as_changed_meanwhile</p>
 
-<pre><code>The store itself turned every conflict into a refusal and the field did not; the row uses a stand-in service that throws
+<pre><code>A second database connection behaved differently; the other save goes through the copy&#x27;s own connection
 </code></pre>
 
 <h6>Obligations</h6>
@@ -2665,6 +2667,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h6>Obligations</h6>
 
+<p>None.</p>
 
 <h5>Covers</h5>
 
@@ -2692,6 +2695,84 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 <p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Check which frontend code reaches into a module
+</code></pre>
+
+<pre><code>Code outside a module imports only its entry, and components and hooks import no module
+</code></pre>
+
+<pre><code>Copying stays wired through the module&#x27;s one entry
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/layerBoundaries.enforcement.test.ts</p>
+
+<p>the frontend layers</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Check what the set-up module&#x27;s code reaches
+</code></pre>
+
+<pre><code>The module keeps its boundaries
+</code></pre>
+
+<pre><code>No change the user sees; the module stays separate
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupModuleBoundariesArchUnitTest.cs</p>
+
+<p>OrganisationSetupModuleBoundariesArchUnitTest</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Compare the committed schema with the one the code builds
+</code></pre>
+
+<pre><code>They are equal and the schema names no Team or Portfolio
+</code></pre>
+
+<pre><code>The app and the server agree on the fields for preview and copy
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs</p>
+
+<p>CommittedGraphQlSchemaTest</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 
