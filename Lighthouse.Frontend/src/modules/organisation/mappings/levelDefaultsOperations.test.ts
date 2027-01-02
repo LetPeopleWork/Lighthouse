@@ -25,6 +25,18 @@ it.each<[string, ILevelDefaults, object]>([
 		{ estimation: null },
 	],
 	[
+		"an estimation that only names its field as numeric and without categories",
+		{ estimation: { additionalFieldDefinitionId: 7, unit: null } },
+		{
+			estimation: {
+				additionalFieldId: 7,
+				unit: null,
+				useNonNumericEstimation: false,
+				estimationCategoryValues: [],
+			},
+		},
+	],
+	[
 		"a cleared list of parent sources as none",
 		{ parentSources: null },
 		{ parentSources: null },

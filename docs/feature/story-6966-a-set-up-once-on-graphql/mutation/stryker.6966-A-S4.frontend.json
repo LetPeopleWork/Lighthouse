@@ -1,0 +1,52 @@
+{
+	"packageManager": "pnpm",
+	"testRunner": "vitest",
+	"plugins": [
+		"@stryker-mutator/vitest-runner"
+	],
+	"vitest": {
+		"configFile": "vitest.stryker.6966-A-S4.mutation.ts"
+	},
+	"reporters": [
+		"clear-text",
+		"progress",
+		"json"
+	],
+	"coverageAnalysis": "perTest",
+	"concurrency": 2,
+	"timeoutMS": 120000,
+	"inPlace": true,
+	"incremental": true,
+	"incrementalFile": "reports/mutation/stryker-incremental-6966-A-S4.json",
+	"disableTypeChecks": false,
+	"ignorePatterns": [
+		"/dist",
+		"/coverage",
+		"/playwright-report",
+		"/reports",
+		"/src-tauri/target"
+	],
+	"mutate": [
+		"src/modules/organisation/ConnectionMappingApi.ts",
+		"src/modules/organisation/mappings/connectionMappingOperations.ts",
+		"src/modules/organisation/mappings/levelDefaultsOperations.ts",
+		"src/modules/organisation/refusedChange.ts:10-10",
+		"src/modules/connections/reads/connectionFromAnswer.ts:91-95",
+		"src/services/Api/connectionAnswers.ts",
+		"src/models/Mapping/mappedTypes.ts:67-91",
+		"src/components/Common/Connection/ItemTypesPerLevelStep.tsx:49-49",
+		"src/components/Common/WorkItemTypes/WorkItemTypesComponent.tsx:123-144",
+		"src/hooks/useConnectionMapping.ts:26-41",
+		"src/pages/Settings/Organization/RemoveItemTypeDialog.tsx:61-68",
+		"src/pages/Settings/Organization/RemoveItemTypeDialog.tsx:94-118"
+	],
+	"thresholds": {
+		"high": 90,
+		"low": 80,
+		"break": 0
+	},
+	"jsonReporter": {
+		"fileName": "reports/mutation/stryker-6966-A-S4-frontend.json"
+	},
+	"tempDirName": ".stryker-tmp-6966-A-S4"
+}

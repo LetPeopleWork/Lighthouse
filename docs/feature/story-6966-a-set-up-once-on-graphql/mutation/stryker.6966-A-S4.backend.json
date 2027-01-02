@@ -1,0 +1,52 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/ConnectionMappingAnswer.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/ConnectionMappingChangeFields.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/ConnectionMappingFields.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/ConnectionRefusal.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/EstimationInput.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/ItemTypeProposalAnswer.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/LevelDefaultsAnswer.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/LevelDefaultsEditInput.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/MappedLevelAnswer.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/MappingReaderAnswer.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/MappingRefusal.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/OvertakenSave.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/ParentSourceInput.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/StartingTypesInput.cs",
+      "**/Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultValue.cs",
+      "**/Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultsEdit.cs",
+      "**/Modules/OrganisationSetup/Application/LevelDefaults/LevelDefaultsWriteOutcome.cs",
+      "**/Modules/OrganisationSetup/Application/Mapping/MappingSentences.cs",
+      "**/API/DTO/EstimationDefaultDto.cs",
+      "**/API/DTO/LevelDefaultsDto.cs",
+      "**/API/DTO/LevelDefaultsSaveDto.cs",
+      "**/API/DTO/ParentSourceEntryDto.cs",
+      "**/API/Helpers/LevelDefaultsRefusals.cs",
+      "**/API/Helpers/MappingRefusals.cs",
+      "**/Models/EstimationBundle.cs",
+      "**/Models/ParentSourceEntry.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.ConnectionMappingFieldsTest|FullyQualifiedName~.ItemTypesAndLevelDefaultsOverGraphQlTest|FullyQualifiedName~.BoardsAndConnectionChoicesOverGraphQlTest|FullyQualifiedName~.ConnectionMappingsControllerTest|FullyQualifiedName~.ConnectionMappingsControllerLevelDefaultsTest|FullyQualifiedName~.EstimationDefaultDtoTest|FullyQualifiedName~.LevelDefaultsDtoTest|FullyQualifiedName~.ParentSourceEntryDtoTest|FullyQualifiedName~.SettingsOwnerDtoRoundTripTest|FullyQualifiedName~.EstimationBundleTest|FullyQualifiedName~.ParentSourceEntrySerialiserTest|FullyQualifiedName~.ParentSourcesTest|FullyQualifiedName~.ConnectionMappingChangeFieldsTest|FullyQualifiedName~.LevelDefaultsEditInputTest|FullyQualifiedName~.LevelDefaultValueTest|FullyQualifiedName~.LevelDefaultsAdministrationServiceTest|FullyQualifiedName~.LevelDefaultsEditOrderTest|FullyQualifiedName~.WorkTrackingSystemConnectionControllerTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
