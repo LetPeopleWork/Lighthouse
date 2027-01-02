@@ -22,8 +22,12 @@ export class CalendarPage {
 		return this.page.getByRole("button", { name: "Add Blackout Period" });
 	}
 
+	get addRecurringRuleButton(): Locator {
+		return this.page.getByRole("button", { name: "Add Recurring Rule" });
+	}
+
 	async addRecurringRule(): Promise<RecurringBlackoutRuleDialog> {
-		await this.page.getByRole("button", { name: "Add Recurring Rule" }).click();
+		await this.addRecurringRuleButton.click();
 
 		return new RecurringBlackoutRuleDialog(this.page);
 	}

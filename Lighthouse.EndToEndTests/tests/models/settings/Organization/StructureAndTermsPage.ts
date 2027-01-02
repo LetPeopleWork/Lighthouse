@@ -88,15 +88,19 @@ export class StructureAndTermsPage {
 		await expect(dialog).toBeHidden();
 	}
 
-	/** Opens the rename dialog of one level, named by its ordinal (1 is where the work is done). */
-	async openRenameLevel(ordinal: number): Promise<RenameLevelDialog> {
-		await this.levelsTable
+	/** The button that opens the rename dialog of one level, named by its ordinal (1 is where the work is done). */
+	editLevelButton(ordinal: number): Locator {
+		return this.levelsTable
 			.getByRole("row")
 			.filter({
 				has: this.page.getByRole("cell", { name: `${ordinal}`, exact: true }),
 			})
-			.getByRole("button", { name: "Edit" })
-			.click();
+			.getByRole("button", { name: "Edit" });
+	}
+
+	/** Opens the rename dialog of one level, named by its ordinal. */
+	async openRenameLevel(ordinal: number): Promise<RenameLevelDialog> {
+		await this.editLevelButton(ordinal).click();
 
 		const dialog = new RenameLevelDialog(this.page, ordinal);
 		await expect(dialog.dialog).toBeVisible();

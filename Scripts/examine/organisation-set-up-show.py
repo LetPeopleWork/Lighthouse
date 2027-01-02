@@ -6,14 +6,16 @@ Usage: organisation-set-up-show <topic>
   words-refused     a word, a blackout day, a recurring rule and a level name changed by an admin without Premium and by
                     a person with Premium who is no admin
   calendar          blackout days and recurring rules read, added, changed and removed by several people
-  calendar-in-charts  throughput and a forecast of demo data before and after a blackout day and a recurring rule
+  calendar-in-charts  throughput and a forecast of demo data as a blackout day and a recurring rule are added, changed
+                    and removed
   freshness-and-switches  data freshness per level, starting a refresh, every switch turned over, with and without Premium
   levels            a level added, renamed and removed, then the refusals
   item-types        a type added to and removed from a level of a connection
   item-types-trouble  types changed by someone else meanwhile; the units of a type cannot be loaded
   mapping-copy      one connection's mapping previewed and copied onto another, and every way a copy is refused
   defaults          a level's defaults saved with invalid entries beside valid ones, then a valid save
-  rest              the REST addresses: status, body, agreement with GraphQL, and their deprecated mark
+  rest              the REST addresses: each answer beside the one the version before gave to the same call (kept in
+                    organisation-set-up-rest-before.json), agreement with the app and GraphQL, and their deprecated mark
 
 It builds the checked-out version, runs it the way a release runs, on its own port with its own database, and removes
 everything at the end. No real tracker is reached. It prints what was sent and what came back, and judges nothing.
@@ -21,12 +23,13 @@ everything at the end. No real tracker is reached. It prints what was sent and w
 import datetime
 import json
 import os
+import re
 import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import quote
 
-from throwaway_lighthouse import MISSING, Prepared, ask, configure, in_a_browser, run_topic, say, with_page_objects
+from throwaway_lighthouse import MISSING, Lighthouse, Prepared, ask, configure, in_a_browser, run_topic, say, with_page_objects
 
 REPO = sys.argv[1]
 TOPIC = sys.argv[2] if len(sys.argv) > 2 else ""
@@ -202,9 +205,15 @@ def change_attempts(it, key, who):
 def refusal_screens(it, person):
     it.screen(goto(STRUCTURE), look("Structure & terms", 1500), ["changeWord", {"seeded": "Blocked", "word": "Refused word"}],
               look("after trying to save a word", 900), goto(CALENDAR_PAGE), look("Calendar", 1200),
-              ["addBlackout", {"name": "Refused day", "start": day(3), "end": day(4)}], look("after trying to add a day", 900), person=person)
+              ["addBlackout", {"name": "Refused day", "start": day(3), "end": day(4)}], look("after trying to add a day", 900),
+              goto(CALENDAR_PAGE),
+              ["addRule", {"weekdays": ["Friday"], "intervalWeeks": 1, "startDate": day(1), "description": "Refused rule"}],
+              look("after trying to add a recurring rule", 900), goto(STRUCTURE),
+              ["renameLevel", {"ordinal": 1, "names": names("Refused", "Thing")}],
+              look("after trying to rename a level", 900), person=person)
     say(f"  stored words now: {it.stored_words()}")
     it.calendar(who="stored now, ")
+    it.levels()
 
 
 def topic_words_refused(app):
@@ -263,11 +272,11 @@ def topic_calendar_in_charts(app):
 
     def numbers(label):
         say(f"\n== {label}")
-        chart = it.rest(it.alex, f"/teams/{unit}/metrics/throughput?startDate={day(-29)}&endDate={day(0)}", show=False)
+        chart = it.rest(it.alex, f"/teams/{unit}/metrics/throughput?startDate={day(-30)}&endDate={day(0)}", show=False)
         data = chart["data"] or {}
         short = {key: value for key, value in data.items() if key != "workItemsPerUnitOfTime"}
         per_day = data.get("workItemsPerUnitOfTime") or {}
-        say(f"  throughput of unit {unit}, last 30 days, status {chart['status']}: {json.dumps(short)[:700]}")
+        say(f"  throughput of unit {unit}, the 31 days the page shows, status {chart['status']}: {json.dumps(short)[:700]}")
         say(f"    items per day (day index: count): { {key: len(value) for key, value in per_day.items()} }")
         it.rest(it.alex, f"/forecast/manual/{unit}", "POST", {"remainingItems": 20, "targetDate": day(45)}, cut=1500)
         steps = [goto(f"/levels/1/units/{unit}/metrics")]
@@ -282,10 +291,17 @@ def topic_calendar_in_charts(app):
     numbers("2. With a blackout period and a weekly rule")
     stored = it.calendar()
     for period in stored["blackoutPeriods"]:
+        it.do(it.alex, change("editBlackoutPeriod", id=period["id"], start=day(-20), end=day(-16), description="Five other days"))
+    for rule in stored["recurringBlackoutRules"]:
+        it.do(it.alex, change("editRecurringBlackoutRule", id=rule["id"], weekdays=["WEDNESDAY", "THURSDAY"], intervalWeeks=1,
+                              start=day(-60), description="Wednesdays and Thursdays"))
+    it.calendar(who="stored now, ")
+    numbers("3. Both changed: the period is five other days, the rule now names two other weekdays")
+    for period in stored["blackoutPeriods"]:
         it.do(it.alex, change("deleteBlackoutPeriod", id=period["id"]))
     for rule in stored["recurringBlackoutRules"]:
         it.do(it.alex, change("deleteRecurringBlackoutRule", id=rule["id"]))
-    numbers("3. Both removed again")
+    numbers("4. Both removed again")
 
 
 def topic_freshness_and_switches(app):
@@ -520,68 +536,219 @@ def own_fields(it, number):
     return [f for f in it.gql(it.alex, query, {"id": number}, show=False)["data"]["connection"]["additionalFields"] if not f["isPredefined"]]
 
 
-def topic_rest(app):
-    it = Instance(app)
-    connection, level, used, _ = a_used_type(it)
-    number = connection["id"]
+REST_BEFORE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "organisation-set-up-rest-before.json")
+BEFORE_COMMIT = "c9fcfa99c6"
+LEFT_OUT = ("ids (every field named id or ending in Id, except levelId, which is the number of a level), versions, "
+            "concurrency tokens, trace ids, and dates and times (written as <date>)")
+
+# The field that now does what an address does. Neither the deprecation mark nor the API description names it, so this
+# list was written by hand by whoever built this command. None: the part has no GraphQL field for that address.
+REPLACED_BY = {
+    "GET /terminology/all": "query terminology",
+    "PUT /terminology": "mutation saveTerminology",
+    "GET /optionalfeatures": "query optionalFeatures",
+    "GET /optionalfeatures/{}": "query optionalFeatures (pick the entry by its key)",
+    "POST /optionalfeatures/{}": "mutation setOptionalFeature",
+    "GET /appsettings/datafreshness": "query dataFreshness",
+    "PUT /appsettings/datafreshness": "mutation setDataFreshness",
+    "GET /appsettings/featureordering": "query optionalFeatures, as the switch FeatureOrdering",
+    "PUT /appsettings/featureordering": "mutation setOptionalFeature, with the key FeatureOrdering",
+    "GET /blackout-periods": "query blackoutPeriods",
+    "POST /blackout-periods": "mutation createBlackoutPeriod",
+    "PUT /blackout-periods/{}": "mutation editBlackoutPeriod",
+    "DELETE /blackout-periods/{}": "mutation deleteBlackoutPeriod",
+    "GET /recurring-blackout-rules": "query recurringBlackoutRules",
+    "POST /recurring-blackout-rules": "mutation createRecurringBlackoutRule",
+    "PUT /recurring-blackout-rules/{}": "mutation editRecurringBlackoutRule",
+    "DELETE /recurring-blackout-rules/{}": "mutation deleteRecurringBlackoutRule",
+    "GET /levels": "query levels",
+    "GET /levels/mapped-on": "query levels (its field mappedOn)",
+    "POST /levels": "mutation addLevel",
+    "PUT /levels/{}/names": "mutation renameLevel",
+    "DELETE /levels/{}": "mutation removeLevel",
+    "POST /levels/refresh": "mutation refreshEveryUnit",
+    "GET /levels/upgrade-notes": "query upgradeNotes",
+    "POST /levels/upgrade-notes/dismissals": "mutation dismissUpgradeNote",
+    "GET /connection-mappings/{}": "query connectionMapping",
+    "GET /connection-mappings/proposals": "query itemTypeProposals",
+    "PUT /connection-mappings/{}/starting-types": "mutation setStartingTypes",
+    "GET /connection-mappings/{}/levels/{}/readers": "query mappingReaders",
+    "POST /connection-mappings/{}/levels/{}/types": "mutation addItemType",
+    "POST /connection-mappings/{}/levels/{}/removals": "mutation removeItemType",
+    "PUT /connection-mappings/{}/levels/{}/defaults": "mutation saveLevelDefaults",
+    "GET /connection-mappings/{}/copy-preview": "query mappingCopyPreview",
+    "POST /connection-mappings/{}/copies": "mutation copyMapping",
+}
+
+
+def without_what_changes_by_itself(value):
+    if isinstance(value, dict):
+        return {key: without_what_changes_by_itself(held) for key, held in value.items()
+                if not (key == "id" or (key.endswith("Id") and key != "levelId") or key.lower().endswith("version")
+                        or key in ("traceId", "concurrencyToken"))}
+    if isinstance(value, list):
+        return [without_what_changes_by_itself(held) for held in value]
+    if isinstance(value, str):
+        return re.sub(r"\d{4}-\d{2}-\d{2}(T[\d:.]+(Z|[+-]\d\d:\d\d)?)?", "<date>", value)
+    return value
+
+
+def rest_answers(it):
+    """The same REST calls, in the same order, for three kinds of caller. Nothing here asks GraphQL, so that a version
+    without it can be asked the same."""
+    def get(path):
+        return json.loads(ask(it.alex, f"{API}{path}")["body"])
+
+    for connection in get("/worktrackingsystemconnections"):
+        mapping = get(f"/connection-mappings/{connection['id']}")
+        used = [(level["level"], level["types"][0]["name"]) for level in mapping["levels"] if level["types"] and level["unitCount"]]
+        if mapping["usesItemTypes"] and used:
+            break
+    else:
+        raise SystemExit("no connection of the demo data has a level with units and item types")
+    number, (level, kind) = connection["id"], used[0]
+    blocked = next(term["key"] for term in get("/terminology/all") if term["defaultValue"] == "Blocked")
     reads = ("/terminology/all", "/optionalfeatures", "/optionalfeatures/FeatureOrdering", "/appsettings/DataFreshness",
              "/appsettings/FeatureOrdering", "/blackout-periods", "/recurring-blackout-rules", "/levels", "/levels/mapped-on",
              "/levels/upgrade-notes", f"/connection-mappings/{number}", "/connection-mappings/proposals",
-             f"/connection-mappings/{number}/levels/{level}/readers?type={quote(used)}",
+             f"/connection-mappings/{number}/levels/{level}/readers?type={quote(kind)}",
              f"/connection-mappings/{number}/copy-preview?from={number}")
+    answers = []
 
-    def writes():
-        version = it.mapping(number, show=False)["version"] if it.alex else ""
-        words = it.word_list({})
-        return [("/terminology", "PUT", words),
-                ("/optionalfeatures/FeatureOrdering", "POST", {"key": "FeatureOrdering", "enabled": False}),
-                ("/appsettings/DataFreshness", "PUT", {"levelId": 1, "maxAgeMinutes": 120}),
-                ("/appsettings/FeatureOrdering", "PUT", {}),
-                ("/blackout-periods", "POST", {"start": day(2), "end": day(2), "description": "REST day"}),
-                (f"/blackout-periods/{MISSING}", "PUT", {"start": day(2), "end": day(2), "description": "x"}),
-                (f"/blackout-periods/{MISSING}", "DELETE", None),
-                ("/recurring-blackout-rules", "POST", {"weekdays": ["Monday"], "intervalWeeks": 1, "start": day(1), "description": "REST rule"}),
-                (f"/recurring-blackout-rules/{MISSING}", "PUT", {"weekdays": ["Monday"], "intervalWeeks": 1, "start": day(1), "description": "x"}),
-                (f"/recurring-blackout-rules/{MISSING}", "DELETE", None),
-                ("/levels", "POST", names("Tribe", "Goal")), (f"/levels/{level}/names", "PUT", names("Squad", "Task")),
-                (f"/levels/{level}", "DELETE", None), ("/levels/refresh", "POST", None),
-                ("/levels/upgrade-notes/dismissals", "POST", {}),
-                (f"/connection-mappings/{number}/starting-types", "PUT", {"levels": []}),
-                (f"/connection-mappings/{number}/levels/{level}/types", "POST", {"type": "Chore", "version": version}),
-                (f"/connection-mappings/{number}/levels/{level}/removals", "POST", {"type": "NoSuchType", "version": version}),
-                (f"/connection-mappings/{number}/levels/{level}/defaults", "PUT", {}),
-                (f"/connection-mappings/{number}/copies", "POST",
-                 {"from": number, "targetVersion": version, "sourceVersion": version, "confirmedUnits": []})]
+    def note(who, key, phase, path, method="GET", body=None):
+        answer = ask(key, f"{API}{path}", method, body)
+        try:
+            told = json.loads(answer["body"])
+        except ValueError:
+            told = answer["body"]
+        named = path.replace(f"/connection-mappings/{number}", "/connection-mappings/{connection}")
+        named = named.replace(f"from={number}", "from={connection}").replace(str(MISSING), "{none such}")
+        answers.append({"call": f"{who} | {phase} | {method} {named}", "status": answer["status"],
+                        "body": without_what_changes_by_itself(told)})
 
     def ask_all(key, who):
-        say(f"\n== {who}")
+        version = json.loads(ask(it.alex, f"{API}/connection-mappings/{number}")["body"]).get("version", "")
+        rule = {"weekdays": ["Monday"], "intervalWeeks": 1, "start": day(1), "description": "REST rule"}
+        period = {"start": day(2), "end": day(2), "description": "REST day"}
+        writes = [("/terminology", "PUT", [{"key": blocked, "value": "Parcel"}]),
+                  ("/optionalfeatures/FeatureOrdering", "POST", {"key": "FeatureOrdering", "enabled": False}),
+                  ("/appsettings/DataFreshness", "PUT", {"levelId": 1, "maxAgeMinutes": 120}),
+                  ("/appsettings/FeatureOrdering", "PUT", {}),
+                  ("/blackout-periods", "POST", period), (f"/blackout-periods/{MISSING}", "PUT", period),
+                  (f"/blackout-periods/{MISSING}", "DELETE", None),
+                  ("/recurring-blackout-rules", "POST", rule), (f"/recurring-blackout-rules/{MISSING}", "PUT", rule),
+                  (f"/recurring-blackout-rules/{MISSING}", "DELETE", None),
+                  ("/levels", "POST", names("Tribe", "Goal")), (f"/levels/{level}/names", "PUT", names("Squad", "Task")),
+                  (f"/levels/{level}", "DELETE", None), ("/levels/refresh", "POST", None),
+                  ("/levels/upgrade-notes/dismissals", "POST", {}),
+                  (f"/connection-mappings/{number}/starting-types", "PUT", {"levels": []}),
+                  (f"/connection-mappings/{number}/levels/{level}/types", "POST", {"type": "Chore", "version": version}),
+                  (f"/connection-mappings/{number}/levels/{level}/removals", "POST", {"type": "NoSuchType", "version": version}),
+                  (f"/connection-mappings/{number}/levels/{level}/defaults", "PUT", {}),
+                  (f"/connection-mappings/{number}/copies", "POST",
+                   {"from": number, "targetVersion": version, "sourceVersion": version, "confirmedUnits": []})]
         for path in reads:
-            it.rest(key, path, cut=300)
-        for path, method, body in writes():
-            it.rest(key, path, method, body, cut=300)
+            note(who, key, "read", path)
+        for path, method, body in writes:
+            note(who, key, "write", path, method, body)
+        for path in reads:
+            note(who, key, "read after the writes", path)
 
     ask_all(it.sam, "Sam, no rights, with Premium")
     ask_all(it.alex, "the admin, with Premium")
-    say("\n== Changes made in the app, then the same read over REST and GraphQL")
-    it.screen(goto(STRUCTURE), ["changeWord", {"seeded": "Blocked", "word": "Parcel"}], goto(CALENDAR_PAGE),
-              ["addBlackout", {"name": "From the app", "start": day(5), "end": day(6)}], goto(REFRESH_PAGE),
-              ["freshness", {"level": 1, "minutes": 456}])
-    for path, query in (("/terminology/all", WORDS), ("/blackout-periods", CALENDAR), ("/recurring-blackout-rules", CALENDAR),
-                        ("/appsettings/DataFreshness", FRESH), ("/optionalfeatures", FRESH), ("/levels", LEVELS)):
-        it.rest(it.alex, path, cut=700)
-        it.gql(it.alex, query, cut=900)
-    it.rest(it.alex, f"/connection-mappings/{number}", cut=1500)
-    it.mapping(number, cut=1500)
     it.without_premium()
-    ask_all(None, "whoever asks (sign-in off), without Premium; there is no person without rights then")
-    say("\n== The published API description: every address of this part and its deprecated mark")
+    ask_all(None, "without Premium, sign-in off (there is no person without rights then)")
+    return answers
+
+
+def record_rest_before(app):
+    it = Instance(app)
+    recorded = rest_answers(it)
+    note = (f"What the REST addresses of the organisation's set-up answered before they got GraphQL fields: commit {BEFORE_COMMIT}, "
+            "run on a throwaway instance with the demo data. Read by 'organisation-set-up-show rest'. Recorded by running this "
+            f"command's script against a build of that commit: organisation-set-up-show.py <checkout of {BEFORE_COMMIT}> "
+            f"record-rest-before. Left out: {LEFT_OUT}.")
+    lines = ",\n".join(json.dumps(answer, ensure_ascii=False, separators=(",", ":")) for answer in recorded)
+    with open(REST_BEFORE, "w") as kept:
+        kept.write(f'{{"note":{json.dumps(note)},\n"calls":[\n{lines}\n]}}\n')
+    say(f"recorded {len(recorded)} calls in {os.path.basename(REST_BEFORE)}")
+
+
+def compare_with_before(it):
+    with open(REST_BEFORE) as kept:
+        before = {answer["call"]: answer for answer in json.load(kept)["calls"]}
+    say(f"\n== 1. Every REST call of this part, beside the answer of commit {BEFORE_COMMIT} (before the GraphQL fields) to the "
+        f"same call.\n   Left out of the comparison: {LEFT_OUT}.")
+    differing = []
+    answers = rest_answers(it)
+    for now_told in answers:
+        then_told = before.pop(now_told["call"], None)
+        text = json.dumps(now_told["body"], ensure_ascii=False)
+        if then_told == now_told:
+            say(f"  {now_told['call']} -> {now_told['status']} {text[:160]}\n    same as before")
+            continue
+        differing.append(now_told["call"])
+        was = "(the call was not recorded)" if then_told is None else \
+            f"{then_told['status']} {json.dumps(then_told['body'], ensure_ascii=False)}"
+        say(f"  {now_told['call']}\n    NOT the same as before\n    before: {was}\n    now:    {now_told['status']} {text}")
+    say(f"\n  {len(answers)} calls made; {len(differing)} not the same as before: {differing or 'none'}")
+    say(f"  recorded before and not made now: {list(before) or 'none'}")
+
+
+def published_marks(it):
+    say("\n== 3. The published API description: every address of this part, its deprecated mark, and the GraphQL field that now "
+        "does the same.\n   Neither the mark nor the description names that field: the pairing is a list written into this "
+        "command. Whether the field is in the running schema is asked of the server.")
     described = json.loads(ask(None, "/swagger/v1/swagger.json")["body"])
+    def in_the_schema(kind, name):
+        # The server does not describe its schema here. A field asked for without a selection is never run, and the answer
+        # says whether there is a field of that name.
+        answer = it.gql(it.alex, f"{kind} {{ {name} }}", show=False)
+        return "does not exist" not in answer["body"]
+
+    say(f"  (asked for a made-up field, the server says there is one: {in_the_schema('query', 'noSuchFieldAnywhere')})")
     parts = ("terminology", "optionalfeatures", "appsettings", "blackout", "/levels", "connection-mappings")
+    unmarked = []
     for path, operations in sorted(described["paths"].items()):
         lower = path.lower()
-        if any(part in lower for part in parts) and "/units" not in lower:
-            for method, operation in operations.items():
-                say(f"  {method.upper():6} {path}: deprecated={operation.get('deprecated', False)}")
+        if not any(part in lower for part in parts) or "/units" in lower:
+            continue
+        for method, operation in operations.items():
+            address = f"{method.upper()} " + re.sub(r"\{[^}]*\}", "{}", re.sub(r"^/api/(v1|latest|\{version\})", "", lower))
+            if address not in REPLACED_BY:
+                field = "not in this command's list"
+            elif REPLACED_BY[address] is None:
+                field = "no GraphQL field of its own"
+            else:
+                there = in_the_schema(*REPLACED_BY[address].replace(",", "").split()[:2])
+                field = f"{REPLACED_BY[address]} [{'in' if there else 'NOT in'} the schema]"
+            deprecated = operation.get("deprecated", False)
+            if not deprecated:
+                unmarked.append(f"{method.upper()} {path}")
+            say(f"  {method.upper():6} {path}: deprecated={deprecated}; replaced by: {field}")
+    say(f"  addresses of this part that are NOT marked deprecated: {unmarked or 'none'}")
+
+
+def topic_rest(app):
+    compare_with_before(Instance(app))
+    app.remove()
+    second = Lighthouse()
+    try:
+        it = Instance(second)
+        number = a_used_type(it)[0]["id"]
+        say("\n== 2. Changes made in the app, then the same read over REST and GraphQL (a new instance)")
+        it.screen(goto(STRUCTURE), ["changeWord", {"seeded": "Blocked", "word": "Parcel"}], goto(CALENDAR_PAGE),
+                  ["addBlackout", {"name": "From the app", "start": day(5), "end": day(6)}], goto(REFRESH_PAGE),
+                  ["freshness", {"level": 1, "minutes": 456}])
+        for path, query in (("/terminology/all", WORDS), ("/blackout-periods", CALENDAR), ("/recurring-blackout-rules", CALENDAR),
+                            ("/appsettings/DataFreshness", FRESH), ("/optionalfeatures", FRESH), ("/levels", LEVELS)):
+            it.rest(it.alex, path, cut=700)
+            it.gql(it.alex, query, cut=900)
+        it.rest(it.alex, f"/connection-mappings/{number}", cut=1500)
+        it.mapping(number, cut=1500)
+        published_marks(it)
+    finally:
+        second.remove()
 
 
 class Asked(BaseHTTPRequestHandler):
@@ -699,4 +866,7 @@ def topic_mapping_copy(app):
 
 
 TOPICS = {name[len("topic_"):].replace("_", "-"): topic for name, topic in list(globals().items()) if name.startswith("topic_")}
+# Not a topic of an examination: it writes the file the topic rest compares with, from a checkout of the version before.
+if TOPIC == "record-rest-before":
+    TOPICS[TOPIC] = record_rest_before
 run_topic(TOPICS, TOPIC, __doc__)

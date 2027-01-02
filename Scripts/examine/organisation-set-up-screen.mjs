@@ -128,8 +128,13 @@ const steps = {
 		await then(() => terms.changeWord(seeded, word));
 	},
 	addLevel: async (names) => then(() => terms.addLevelOnTop(names)),
-	renameLevel: async ({ ordinal, names }) =>
-		then(async () => (await terms.openRenameLevel(ordinal)).saveNames(names)),
+	renameLevel: async ({ ordinal, names }) => {
+		const button = terms.editLevelButton(ordinal);
+		if (!(await usable(`"Edit" of level ${ordinal}`, button))) return;
+		await then(async () =>
+			(await terms.openRenameLevel(ordinal)).saveNames(names),
+		);
+	},
 	removeLevel: async () => then(() => terms.removeTopLevel()),
 	addBlackout: async ({ name, start, end }) => {
 		if (
@@ -142,12 +147,15 @@ const steps = {
 			await form.saveBlackoutPeriod();
 		});
 	},
-	addRule: async (rule) =>
-		then(async () => {
+	addRule: async (rule) => {
+		if (!(await usable('"Add Recurring Rule"', calendar.addRecurringRuleButton)))
+			return;
+		await then(async () => {
 			const form = await calendar.addRecurringRule();
 			await form.configureRule(rule);
 			await form.saveRule();
-		}),
+		});
+	},
 	deleteEntry: async ({ description }) =>
 		then(() => calendar.deleteEntry(description)),
 	switches: async () =>
