@@ -24,7 +24,7 @@ const OldEditConnectionAddress: React.FC = () => {
 /** Asks the resolver what the address opens, and acts on the answer: wait, move on, or show the area. */
 const SettingsAddress: React.FC = () => {
 	const { area, tab } = useParams();
-	const { search } = useLocation();
+	const { search, key } = useLocation();
 	const { isLoading, isSystemAdmin, isRbacEnabled } = useRbac();
 
 	// The old page opened tabs by ?tab=; only the bare address carries it.
@@ -46,7 +46,9 @@ const SettingsAddress: React.FC = () => {
 				</Box>
 			);
 		case "redirect":
-			return <Navigate to={outcome.path} replace />;
+			// A second click on the area while its page still loads asks for the same address again, and a redirect
+			// that is already there moves on only once. The key makes it a new one for each click.
+			return <Navigate key={key} to={outcome.path} replace />;
 		case "show":
 			return <SettingsAreaPage area={outcome.area} tab={outcome.tab} />;
 	}
