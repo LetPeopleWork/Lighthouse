@@ -4,7 +4,6 @@ using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using HotChocolate;
 using HotChocolate.Execution;
 using HotChocolate.Execution.Configuration;
 using HotChocolate.Transport.Formatters;
@@ -16,10 +15,7 @@ using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Modules.Access;
 using Lighthouse.Backend.Modules.Access.Contracts;
-using Lighthouse.Backend.Modules.FlowMetrics;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
-using Lighthouse.Backend.Modules.OrganisationSetup;
-using Lighthouse.Backend.Modules.Reports;
 using Lighthouse.Backend.Modules.Reports.Application;
 using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
@@ -380,24 +376,5 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
     {
         [ChecksAccessItself("Hands out only the key of a unit; what is read from it is checked there.")]
         public UnitId GetUnitByAnotherWay() => UnitId.ForPortfolio(7);
-    }
-
-    /// <summary>The schema Lighthouse builds, with no database behind it, for the tests that read what it holds rather than ask it.</summary>
-    internal static class TheSchemaLighthouseBuilds
-    {
-        public static async Task<ISchemaDefinition> With(Action<IRequestExecutorBuilder>? moreSchema = null)
-        {
-            var services = new ServiceCollection();
-            services.AddLogging();
-            services.AddAccess();
-            services.AddOrganisationSetup();
-            services.AddReports();
-            services.AddFlowMetrics();
-            var schema = Program.AddGraphQlSchema(services);
-            moreSchema?.Invoke(schema);
-            await using var provider = services.BuildServiceProvider();
-            var executor = await provider.GetRequiredService<IRequestExecutorProvider>().GetExecutorAsync();
-            return executor.Schema;
-        }
     }
 }
