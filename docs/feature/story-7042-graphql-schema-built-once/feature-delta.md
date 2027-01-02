@@ -245,7 +245,7 @@ A row that an existing test already proves is not added. `UnitReportsOverGraphQl
 
 ## DELIVER: measured after the change (2027-01-02)
 
-The five classes of the first measurement, 167 cases, commit `2ef4329c9d`, same machine and method. `measure/time-per-case.patch` now
+The five classes of the first measurement, 167 cases, commit `cf1f8a2fae`, same machine and method. `measure/time-per-case.patch` now
 fits the code after the change; the version for the code before is in the history of that file.
 
 | Part of a case | 1 worker, before | after | 4 workers, before | after |

@@ -18,6 +18,8 @@ ADO Story 7042. Delivered 2027-01-02 in one slice on the nwdes route. Only test 
 | Share of the schema in a case, 1 worker | 67 % | 6 % |
 | Full backend run | not measured | 9 min 53 s, 21,463 passed |
 
+After a rebase onto Story 6966 (14 commits), 899 GraphQL and schema tests passed, its new ones included.
+
 Less other work ran on the machine during the last run of the 52 classes, so part of that gain is not from the change.
 The comparison of the six classes over their time budget comes from the first CI run after the push.
 
