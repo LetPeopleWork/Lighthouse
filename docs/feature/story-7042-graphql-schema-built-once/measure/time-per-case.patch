@@ -1,13 +1,14 @@
 diff --git a/Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/GraphQlAtThePortTest.cs b/Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/GraphQlAtThePortTest.cs
-index 4a7aab4bba..910c5f98f4 100644
+index 6965383329..47e0516164 100644
 --- a/Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/GraphQlAtThePortTest.cs
 +++ b/Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/GraphQlAtThePortTest.cs
-@@ -63,8 +63,43 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
-         // schema can only be disposed asynchronously, and the harness disposes its container synchronously.
-         private ServiceProvider? whereTheSchemaRuns;
+@@ -63,8 +63,44 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
+         // Only a scenario that adds to the schema builds one, in that container; the others ask the shared one.
+         private bool addsToTheSchema;
  
 +        private readonly Dictionary<string, double> spent = [];
 +        private long caseStarted;
++
 +        private static readonly Lock OneWriter = new();
 +
 +        private void Spent(string what, long since)
@@ -44,21 +45,23 @@ index 4a7aab4bba..910c5f98f4 100644
 +
 +        private async Task RemoveIt()
          {
-             if (whereTheSchemaRuns is not null)
+             if (theServicesOfARequest is not null)
              {
-@@ -164,8 +199,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
+@@ -164,10 +200,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
          /// <summary>The whole answer as text, written the way the address writes it. Each request gets a scope of its own.</summary>
          protected async Task<string> WhenAsked(ClaimsPrincipal who, string query, IReadOnlyDictionary<string, object?>? variables = null)
          {
 +            var asked = Now();
-             await using var scope = whereTheSchemaRuns!.CreateAsyncScope();
-             var executor = await scope.ServiceProvider.GetRequiredService<IRequestExecutorProvider>().GetExecutorAsync();
+             await using var scope = theServicesOfARequest!.CreateAsyncScope();
+             var executor = addsToTheSchema
+                 ? await scope.ServiceProvider.GetRequiredService<IRequestExecutorProvider>().GetExecutorAsync()
+                 : await TheSchemaLighthouseBuilds.AskedWithTheLog(scope.ServiceProvider.GetRequiredService<ILoggerFactory>());
 +            Spent("schema", asked);
 +            var executing = Now();
              var request = OperationRequestBuilder.New().SetDocument(query).SetUser(who).SetServices(scope.ServiceProvider);
              if (variables is not null)
              {
-@@ -177,6 +215,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
+@@ -179,6 +218,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
              var writer = PipeWriter.Create(text, new StreamPipeWriterOptions(leaveOpen: true));
              await new JsonResultFormatter().FormatAsync(result, writer, ExecutionResultFormatFlags.None, CancellationToken.None);
              await writer.CompleteAsync();
@@ -66,7 +69,7 @@ index 4a7aab4bba..910c5f98f4 100644
              return Encoding.UTF8.GetString(text.ToArray());
          }
  
-@@ -236,8 +275,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
+@@ -238,8 +278,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
          protected ServicePortHarness TheHarness => harness ?? throw new InvalidOperationException("The scenario says first whether access rules are on.");
  
          private void Compose(bool rulesOn, bool premium, Action<IServiceCollection>? standIns, Action<IRequestExecutorBuilder>? moreSchema)
@@ -80,10 +83,10 @@ index 4a7aab4bba..910c5f98f4 100644
                  foreach (var registration in ReportsAtThePortTest.WhatItRegisters)
                  {
                      services.Add(registration);
-@@ -253,20 +296,30 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
-                 var schema = Program.AddGraphQlSchema(services);
+@@ -256,20 +300,30 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
                  moreSchema?.Invoke(schema);
-                 whereTheSchemaRuns = services.BuildServiceProvider();
+                 addsToTheSchema = moreSchema is not null;
+                 theServicesOfARequest = services.BuildServiceProvider();
 +                Spent("services", began);
 +                inside = System.Diagnostics.Stopwatch.GetElapsedTime(began).TotalMilliseconds;
              });

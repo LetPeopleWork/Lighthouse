@@ -242,3 +242,36 @@ A row that an existing test already proves is not added. `UnitReportsOverGraphQl
 | Platform risk | None: no deployment, configuration, pipeline or dependency changes. |
 | Usage-data event | N/A, because users see nothing and no product code changes. |
 | What to watch | The six classes in the `test-timings-backend` artifact of the first CI run after the push (P6). |
+
+## DELIVER: measured after the change (2027-01-02)
+
+The five classes of the first measurement, 167 cases, commit `2ef4329c9d`, same machine and method. `measure/time-per-case.patch` now
+fits the code after the change; the version for the code before is in the history of that file.
+
+| Part of a case | 1 worker, before | after | 4 workers, before | after |
+|---|---|---|---|---|
+| **Schema** | 39.9 s | **1.3 s** | 64.1 s | **3.9 s** |
+| Services | 0.7 s | 0.6 s | 1.1 s | 0.9 s |
+| Database copy and harness | 0.1 s | 0.1 s | 0.2 s | 0.2 s |
+| Seeding and granting rights | 5.3 s | 6.6 s | 16.8 s | 16.2 s |
+| Running the query and writing the answer | 7.8 s | 7.8 s | 11.6 s | 11.9 s |
+| All | 59.9 s | 22.5 s | 102.9 s | 42.4 s |
+| Median case | 314 ms | 64 ms | 536 ms | 126 ms |
+
+What is left for the schema is the one build, the cases that wait for it, and the cases that add to the schema.
+
+All classes on the base class, 4 workers, the same 674 tests by name, all green before and after:
+
+| | Before | After |
+|---|---|---|
+| Time of the run | 1 min 46 s | 38 s |
+| Summed time | 420 s | 152 s |
+| `BacktestAndRealityCheckOverGraphQlTest` | 32.5 s | 22.0 s |
+| `LevelsOverGraphQlTest` | 25.6 s | 6.8 s |
+| `BlackoutCalendarOverGraphQlTest` | 22.5 s | 1.7 s |
+| `WordsSwitchesAndFreshnessOverGraphQlTest` | 20.2 s | 4.5 s |
+| `MetricsReportsOverGraphQlTest` | 17.0 s | 2.9 s |
+| `ChangingAMetricsReportOverGraphQlTest` | 16.4 s | 1.9 s |
+
+Less other work ran on the machine during the last run, so part of this gain is not from the change. The split per case shows what is:
+only the schema's time went away. The comparison from CI follows after the push.

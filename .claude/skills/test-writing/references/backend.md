@@ -101,6 +101,10 @@ on `IntegrationFixture`, because only that namespace stops the server.
 var connectionString = await SharedPostgresContainer.NewMigratedDatabaseAsync();
 ```
 
+**The GraphQL schema.** Building it takes a few hundred milliseconds, so the run builds it once. A scenario on `GraphQlAtThePortTest`
+asks that one and hands over its own services with each request, so stand-ins need nothing special. Pass `moreSchema` only to add to
+the schema: that builds one for the scenario alone. A test that only reads the schema takes `TheSchemaLighthouseBuilds.With()`.
+
 **When a test migrates by itself.** Only if it goes through an older schema, goes down a migration, tests the start-up or pending
 migrations, or builds or checks the template. On Postgres such a test starts from `SharedPostgresContainer.NewEmptyDatabaseAsync()`, as does
 a test that needs no table. `MigratingInATestGuardTest` names every other file that migrates; a test that only looks at the finished
