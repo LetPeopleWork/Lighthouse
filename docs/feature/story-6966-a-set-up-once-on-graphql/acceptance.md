@@ -3317,19 +3317,13 @@ None.
 
 ### E1
 
-unmet
+met
 
 #### Observations
 
 ```text
-probe words: admin changed Blocked to Stuck (app) and Cycle Time to Lap Time (GraphQL). Admin browser: unit metrics show Stuck and Lap Time Percentiles, unit settings show Lap Time and Stuck Work Items Staleness Threshold; untouched words unchanged. GraphQL and REST as Sam (no rights) return the new words, but Sam's browser pages showed no unit content (no access), so no non-admin page showed a changed word; no dialog was opened after the change.
+re-exam on 7d6e7827ff, probe words: after Blocked->Stuck and Cycle Time->Lap Time, Sam (view right on one unit only) sees in the browser Stuck and Lap Time Percentiles on that unit's metrics and 'Stuck Work Items' / 'Stuck since' in the dialog of its items; admin sees the same plus Lap Time and Stuck in unit settings and the same dialog; none of Sam's or the admin's visited unit pages still shows the old word (editor field labels on Structure & terms aside); untouched words unchanged.
 ```
-
-observation_gap
-
-#### Waiver
-
-None.
 
 ### E2
 
@@ -3343,23 +3337,17 @@ probe words section 4: every terminology read answered 500. Overview, unit page,
 
 ### E4
 
-unmet
+met
 
 #### Observations
 
 ```text
-probe calendar, Premium and sign-in on: GraphQL 'nobody signed in' query blackoutPeriods/recurringBlackoutRules answered 200 with the stored period (Company day) and rule, while REST GET /blackout-periods and /recurring-blackout-rules for the same actor answered 401 and all seven GraphQL mutations by that actor answered 401.
+re-exam, probe calendar, Premium and sign-in on: nobody signed in gets 401 from the GraphQL calendar query, terminology, levels and connectionChoices queries, both REST reads and all seven calendar mutations; admin and Sam read both lists; Sam's changes all refused, nothing changed; admin's app and GraphQL changes stored and still there after reload. Without Premium (sign-in off) everyone reads. This supersedes the earlier observation of an anonymous GraphQL 200: the command had sent an administrator key on that read (stated by the coordinator, commit 7d6e7827ff subject 'the examine command asks without a key when nobody is signed in').
 ```
 
 ```text
 probe calendar: admin added day and rule in app, still there after reload; Sam and no-Premium users read both; Sam all changes refused, nothing changed; admin create/edit/delete stored; invalid range refused 'Start date must be on or before end date.'; without Premium entries remain readable and Add buttons greyed.
 ```
-
-product_violation
-
-#### Waiver
-
-None.
 
 ### E5
 
@@ -3473,4 +3461,24 @@ met
 
 ```text
 probe rest: 144 REST calls (Sam and admin with Premium, without Premium) answer the same as recorded from the commit before the GraphQL fields; app changes of word, blackout day and freshness read back equal over REST and GraphQL; all 34 listed addresses of this part are marked deprecated and their GraphQL replacement exists in the schema, none unmarked.
+```
+
+### E17
+
+met
+
+#### Observations
+
+```text
+re-exam, probe words-refused: Sam with Premium is refused for word, blackout day, recurring rule and level name (GraphQL 'You are not allowed to do this.', REST 403 empty, controls absent in app); admin without Premium refused with 'Access Denied: Premium Features Required' (GraphQL NOT_PREMIUM, REST 403) and greyed controls with a premium reason; stored words, calendar and levels unchanged.
+```
+
+### E18
+
+met
+
+#### Observations
+
+```text
+re-exam, probe item-types-trouble section 1-2: someone else adds Chore while the admin's page is open; admin's add of Spike is refused, dialog says 'Could not save. Try again.', GraphQL answers CHANGED_MEANWHILE 'The mapping or the units reading it changed since you looked. Load the mapping again and confirm.', REST 409 'Mapping changed meanwhile'; after reload Chore is there and Spike is not.
 ```

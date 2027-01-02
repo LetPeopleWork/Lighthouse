@@ -3078,18 +3078,12 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h3>E1</h3>
 
-<p>unmet</p>
+<p>met</p>
 
 <h4>Observations</h4>
 
-<pre><code>probe words: admin changed Blocked to Stuck (app) and Cycle Time to Lap Time (GraphQL). Admin browser: unit metrics show Stuck and Lap Time Percentiles, unit settings show Lap Time and Stuck Work Items Staleness Threshold; untouched words unchanged. GraphQL and REST as Sam (no rights) return the new words, but Sam&#x27;s browser pages showed no unit content (no access), so no non-admin page showed a changed word; no dialog was opened after the change.
+<pre><code>re-exam on 7d6e7827ff, probe words: after Blocked-&gt;Stuck and Cycle Time-&gt;Lap Time, Sam (view right on one unit only) sees in the browser Stuck and Lap Time Percentiles on that unit&#x27;s metrics and &#x27;Stuck Work Items&#x27; / &#x27;Stuck since&#x27; in the dialog of its items; admin sees the same plus Lap Time and Stuck in unit settings and the same dialog; none of Sam&#x27;s or the admin&#x27;s visited unit pages still shows the old word (editor field labels on Structure &amp; terms aside); untouched words unchanged.
 </code></pre>
-
-<p>observation_gap</p>
-
-<h4>Waiver</h4>
-
-<p>None.</p>
 
 <h3>E2</h3>
 
@@ -3102,21 +3096,15 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h3>E4</h3>
 
-<p>unmet</p>
+<p>met</p>
 
 <h4>Observations</h4>
 
-<pre><code>probe calendar, Premium and sign-in on: GraphQL &#x27;nobody signed in&#x27; query blackoutPeriods/recurringBlackoutRules answered 200 with the stored period (Company day) and rule, while REST GET /blackout-periods and /recurring-blackout-rules for the same actor answered 401 and all seven GraphQL mutations by that actor answered 401.
+<pre><code>re-exam, probe calendar, Premium and sign-in on: nobody signed in gets 401 from the GraphQL calendar query, terminology, levels and connectionChoices queries, both REST reads and all seven calendar mutations; admin and Sam read both lists; Sam&#x27;s changes all refused, nothing changed; admin&#x27;s app and GraphQL changes stored and still there after reload. Without Premium (sign-in off) everyone reads. This supersedes the earlier observation of an anonymous GraphQL 200: the command had sent an administrator key on that read (stated by the coordinator, commit 7d6e7827ff subject &#x27;the examine command asks without a key when nobody is signed in&#x27;).
 </code></pre>
 
 <pre><code>probe calendar: admin added day and rule in app, still there after reload; Sam and no-Premium users read both; Sam all changes refused, nothing changed; admin create/edit/delete stored; invalid range refused &#x27;Start date must be on or before end date.&#x27;; without Premium entries remain readable and Add buttons greyed.
 </code></pre>
-
-<p>product_violation</p>
-
-<h4>Waiver</h4>
-
-<p>None.</p>
 
 <h3>E5</h3>
 
@@ -3218,6 +3206,24 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h4>Observations</h4>
 
 <pre><code>probe rest: 144 REST calls (Sam and admin with Premium, without Premium) answer the same as recorded from the commit before the GraphQL fields; app changes of word, blackout day and freshness read back equal over REST and GraphQL; all 34 listed addresses of this part are marked deprecated and their GraphQL replacement exists in the schema, none unmarked.
+</code></pre>
+
+<h3>E17</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>re-exam, probe words-refused: Sam with Premium is refused for word, blackout day, recurring rule and level name (GraphQL &#x27;You are not allowed to do this.&#x27;, REST 403 empty, controls absent in app); admin without Premium refused with &#x27;Access Denied: Premium Features Required&#x27; (GraphQL NOT_PREMIUM, REST 403) and greyed controls with a premium reason; stored words, calendar and levels unchanged.
+</code></pre>
+
+<h3>E18</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>re-exam, probe item-types-trouble section 1-2: someone else adds Chore while the admin&#x27;s page is open; admin&#x27;s add of Spike is refused, dialog says &#x27;Could not save. Try again.&#x27;, GraphQL answers CHANGED_MEANWHILE &#x27;The mapping or the units reading it changed since you looked. Load the mapping again and confirm.&#x27;, REST 409 &#x27;Mapping changed meanwhile&#x27;; after reload Chore is there and Spike is not.
 </code></pre>
 
 </body></html>

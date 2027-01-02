@@ -1367,7 +1367,7 @@
 "C": 1,
 "D": 15,
 "E": 18,
-"F": 557,
+"F": 572,
 "K": 5,
 "P": 9,
 "S": 5,
@@ -8415,11 +8415,10 @@
 },
 "examination": {
 "E1": {
-"class": "observation_gap",
 "observations": [
-"F524"
+"F558"
 ],
-"verdict": "unmet"
+"verdict": "met"
 },
 "E10": {
 "observations": [
@@ -8458,6 +8457,18 @@
 ],
 "verdict": "met"
 },
+"E17": {
+"observations": [
+"F560"
+],
+"verdict": "met"
+},
+"E18": {
+"observations": [
+"F561"
+],
+"verdict": "met"
+},
 "E2": {
 "observations": [
 "F525"
@@ -8465,12 +8476,11 @@
 "verdict": "met"
 },
 "E4": {
-"class": "product_violation",
 "observations": [
-"F527",
+"F559",
 "F528"
 ],
-"verdict": "unmet"
+"verdict": "met"
 },
 "E5": {
 "observations": [
@@ -9081,9 +9091,7 @@
 "F521": "Compare the committed schema with the one the code builds",
 "F522": "They are equal and the schema names no Team or Portfolio",
 "F523": "The app and the server agree on the fields for preview and copy",
-"F524": "probe words: admin changed Blocked to Stuck (app) and Cycle Time to Lap Time (GraphQL). Admin browser: unit metrics show Stuck and Lap Time Percentiles, unit settings show Lap Time and Stuck Work Items Staleness Threshold; untouched words unchanged. GraphQL and REST as Sam (no rights) return the new words, but Sam's browser pages showed no unit content (no access), so no non-admin page showed a changed word; no dialog was opened after the change.",
 "F525": "probe words section 4: every terminology read answered 500. Overview, unit page, unit metrics, unit settings, Structure & terms and Connection mapping opened with built-in words (Blocked, Cycle Time); no blank label or key; terminology editor section says Failed to load terminology configuration, rest of page usable.",
-"F527": "probe calendar, Premium and sign-in on: GraphQL 'nobody signed in' query blackoutPeriods/recurringBlackoutRules answered 200 with the stored period (Company day) and rule, while REST GET /blackout-periods and /recurring-blackout-rules for the same actor answered 401 and all seven GraphQL mutations by that actor answered 401.",
 "F528": "probe calendar: admin added day and rule in app, still there after reload; Sam and no-Premium users read both; Sam all changes refused, nothing changed; admin create/edit/delete stored; invalid range refused 'Start date must be on or before end date.'; without Premium entries remain readable and Add buttons greyed.",
 "F529": "probe calendar-in-charts: after adding period+weekly rule the run charts, PBCs and cycle time scatterplot mark the days (0 to 7), after editing (11-12 days) and after deleting (0 again); forecast likelihood and dates moved and returned; no new sign-in.",
 "F53": "The committed OpenAPI document and REST answers",
@@ -9094,30 +9102,34 @@
 "F535": "probe defaults: GraphQL save of level 2 with four invalid entries beside a valid estimation answers one refusal listing all four reasons and stores nothing; on screen a single invalid save shows the reason and stores nothing; valid saves persist after reload. REST PUT .../levels/2/defaults with nonexistent field ids 987654 answers 204 and stores nothing.",
 "F536": "probe mapping-copy: dialog on Jira target offers only Jira source (not the CSV kind, not itself); preview lists types, removed Chore and Team Zenith stops reading, stored mapping unchanged; other kind, same connection, missing connection 987654, stale versions and Sam refused over GraphQL and REST; copy applies the previewed types, persists after reload, REST agrees.",
 "F537": "probe rest: 144 REST calls (Sam and admin with Premium, without Premium) answer the same as recorded from the commit before the GraphQL fields; app changes of word, blackout day and freshness read back equal over REST and GraphQL; all 34 listed addresses of this part are marked deprecated and their GraphQL replacement exists in the schema, none unmarked.",
-"F538": "Some refusals do not say why or how to fix: 'You are not allowed to do this.' names no role, REST 403 for a missing right is empty, and a stale item type add or mapping copy shows only 'Could not save. Try again.' / 'Could not copy. Try again.'",
-"F539": "EXA-2: expected what failed, why and the remedy; observed a generic sentence",
 "F54": "Which class inside the module produced the answer",
 "F540": "Name the needed right, and show the server's changed-meanwhile sentence in the dialog",
-"F541": "words-refused; item-types-trouble section 1; mapping-copy section 4",
-"F542": "REST PUT of level defaults with nonexistent field ids on a CSV connection answers 204 and stores nothing",
 "F543": "A caller reads 204 as saved; not compared with the earlier release for this body",
 "F544": "PUT /connection-mappings/{connection}/levels/2/defaults with dependencyFieldDefinitionId 987654",
-"F545": "defaults section 1",
 "F546": "A unit viewer who opens a unit's settings URL sees 'Error loading data. Please try again later.'",
 "F547": "The text suggests a temporary fault, not a missing right; not known whether older than this feature",
-"F548": "Give a person read on one unit, open /levels/1/units/1/settings",
-"F549": "levels section 1-4, browser as Sam",
 "F55": "A GraphQL read equals the REST answer for the same data and caller in every field the app shows; a change equals the REST change in what is stored afterwards and in the refusal sentence.",
-"F550": "Blackout periods and recurring rules can be read over GraphQL with no sign-in and no API key (HTTP 200 with data) on an instance with sign-in on",
-"F551": "REST answers 401 to the same caller, E4/P3 limit the read to signed-in people, and the public API page promises 401 without a valid key",
-"F552": "POST /api/graphql without credentials: query { blackoutPeriods { start end description } recurringBlackoutRules { summary description } }; require sign-in for these queries and check which other queries answer anonymously",
-"F553": "organisation-set-up-show calendar, section 2 'nobody signed in'",
 "F554": "Trying to change a word, the calendar (a blackout day or a recurring rule) or a level name, a System Admin without Premium is refused and told that Premium is missing, and a person with Premium who is not a System Admin is refused. This holds in the app (control absent, disabled or refused) and in the public answer, and nothing changes.\n",
 "F555": "Neither public answer says which right a person without the System Admin right is missing: GraphQL says \"You are not allowed to do this.\" and REST answers 403 without a text, as it did before. A person who misses both may be told only one of the two.\n",
 "F556": "When someone else changed the item types of a level after the admin opened them, the change by that admin is refused and the admin is told that it was not saved, the public answer says that somebody else changed them in the meantime, and the change of the other person is kept, not overwritten.\n",
 "F557": "The dialog in the app does not say why: it says \"Could not save. Try again.\", as the user documentation states. Only one order of the two changes is tried, not two saves arriving at the same instant.\n",
+"F558": "re-exam on 7d6e7827ff, probe words: after Blocked->Stuck and Cycle Time->Lap Time, Sam (view right on one unit only) sees in the browser Stuck and Lap Time Percentiles on that unit's metrics and 'Stuck Work Items' / 'Stuck since' in the dialog of its items; admin sees the same plus Lap Time and Stuck in unit settings and the same dialog; none of Sam's or the admin's visited unit pages still shows the old word (editor field labels on Structure & terms aside); untouched words unchanged.",
+"F559": "re-exam, probe calendar, Premium and sign-in on: nobody signed in gets 401 from the GraphQL calendar query, terminology, levels and connectionChoices queries, both REST reads and all seven calendar mutations; admin and Sam read both lists; Sam's changes all refused, nothing changed; admin's app and GraphQL changes stored and still there after reload. Without Premium (sign-in off) everyone reads. This supersedes the earlier observation of an anonymous GraphQL 200: the command had sent an administrator key on that read (stated by the coordinator, commit 7d6e7827ff subject 'the examine command asks without a key when nobody is signed in').",
 "F56": "The services of this part hold every rule, so GraphQL needs only adapters",
+"F560": "re-exam, probe words-refused: Sam with Premium is refused for word, blackout day, recurring rule and level name (GraphQL 'You are not allowed to do this.', REST 403 empty, controls absent in app); admin without Premium refused with 'Access Denied: Premium Features Required' (GraphQL NOT_PREMIUM, REST 403) and greyed controls with a premium reason; stored words, calendar and levels unchanged.",
+"F561": "re-exam, probe item-types-trouble section 1-2: someone else adds Chore while the admin's page is open; admin's add of Spike is refused, dialog says 'Could not save. Try again.', GraphQL answers CHANGED_MEANWHILE 'The mapping or the units reading it changed since you looked. Load the mapping again and confirm.', REST 409 'Mapping changed meanwhile'; after reload Chore is there and Spike is not.",
+"F562": "The security finding of the first examination (anonymous GraphQL read of the blackout calendar) is withdrawn: it does not hold",
+"F563": "That read carried an administrator key; with no key the same query answers 401, as do the terminology, levels and connection-choice queries",
+"F564": "No product change needed; observation O3 is kept as superseded history, O14 replaces it",
+"F565": "organisation-set-up-show calendar, section 2",
+"F566": "Some refusals do not say why or how to fix: 'You are not allowed to do this.' names no right, REST 403 for a missing right is empty, a stale item type add shows only 'Could not save. Try again.'",
+"F567": "EXA-2: expected what failed, why and the remedy; rows E17 and E18 now name these as their lacunae",
+"F568": "words-refused; item-types-trouble section 1",
+"F569": "Carried from the first examination: REST PUT of level defaults with nonexistent field ids on a CSV connection answers 204 and stores nothing",
 "F57": "Premium, level selection and missing-connection judgements sit in REST controllers and filter attributes, which do not run for GraphQL",
+"F570": "defaults section 1, first examination",
+"F571": "Give a person view on one unit, open /levels/1/units/1/settings",
+"F572": "words section 3, browser as Sam",
 "F58": "POST optionalfeatures/{key} of a premium switch without Premium is refused in OptionalFeaturesController, not in any service; DELETE levels/{n} of a level below the top is refused in LevelsController",
 "F59": "No change over GraphQL happens without the right and, where required, Premium",
 "F6": "Data freshness is set per level, and switches in Settings keep their Premium rule",
@@ -9166,32 +9178,28 @@
 "F99": "REST statuses, bodies, sentences and the raised blackout events"
 },
 "outside": {
-"findings": [
-{
-"floor": "security",
-"how": "F552",
-"locator": "F553",
-"observation": "F527",
-"what": "F550",
-"why": "F551"
-}
-],
 "notes": [
 {
+"how": "F564",
+"locator": "F565",
+"what": "F562",
+"why": "F563"
+},
+{
 "how": "F540",
-"locator": "F541",
-"what": "F538",
-"why": "F539"
+"locator": "F568",
+"what": "F566",
+"why": "F567"
 },
 {
 "how": "F544",
-"locator": "F545",
-"what": "F542",
+"locator": "F570",
+"what": "F569",
 "why": "F543"
 },
 {
-"how": "F548",
-"locator": "F549",
+"how": "F571",
+"locator": "F572",
 "what": "F546",
 "why": "F547"
 }
