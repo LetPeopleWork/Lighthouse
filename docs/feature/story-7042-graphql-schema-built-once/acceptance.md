@@ -352,4 +352,86 @@ None.
 
 ## Examination
 
+### E1
+
+met
+
+#### Observations
+
+```text
+Probe backend-tests fragment CasesShareOneGraphQlSchemaTest, exit 0: 5 of 5 passed: Tests_that_only_read_the_schema_are_handed_the_same_one; Each_case_is_answered_from_its_own_database_and_its_own_stand_ins; Cases_alive_at_the_same_time_are_answered_without_a_schema_built_from_their_own_services; A_field_one_case_added_is_unknown_to_the_other; An_unexpected_error_is_in_the_log_of_the_case_it_happened_in_only. Output: probe output only, no counts of schema builds or timings besides per-test durations (1 ms for the read-only test).
+```
+
+### E2
+
+not_examined
+
+#### Observations
+
+```text
+Probe backend-tests fragment CasesShareOneGraphQlSchemaTest, exit 0: 5 of 5 passed: Tests_that_only_read_the_schema_are_handed_the_same_one; Each_case_is_answered_from_its_own_database_and_its_own_stand_ins; Cases_alive_at_the_same_time_are_answered_without_a_schema_built_from_their_own_services; A_field_one_case_added_is_unknown_to_the_other; An_unexpected_error_is_in_the_log_of_the_case_it_happened_in_only. Output: probe output only, no counts of schema builds or timings besides per-test durations (1 ms for the read-only test).
+```
+
+```text
+Partial: per-case database, services and log seen in one fixed-order run (O1). Any-order and parallel-class runs are not covered by the declared commands, so the order and parallel part of the promise is not shown. Evidence-capture owner: the examine-command owner, via a declared run with reordered or parallel classes.
+```
+
+#### Waiver
+
+None.
+
+### E3
+
+met
+
+#### Observations
+
+```text
+Probe backend-tests fragment CasesShareOneGraphQlSchemaTest, exit 0: 5 of 5 passed: Tests_that_only_read_the_schema_are_handed_the_same_one; Each_case_is_answered_from_its_own_database_and_its_own_stand_ins; Cases_alive_at_the_same_time_are_answered_without_a_schema_built_from_their_own_services; A_field_one_case_added_is_unknown_to_the_other; An_unexpected_error_is_in_the_log_of_the_case_it_happened_in_only. Output: probe output only, no counts of schema builds or timings besides per-test durations (1 ms for the read-only test).
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+Probe backend-tests fragment CasesShareOneGraphQlSchemaTest, exit 0: 5 of 5 passed: Tests_that_only_read_the_schema_are_handed_the_same_one; Each_case_is_answered_from_its_own_database_and_its_own_stand_ins; Cases_alive_at_the_same_time_are_answered_without_a_schema_built_from_their_own_services; A_field_one_case_added_is_unknown_to_the_other; An_unexpected_error_is_in_the_log_of_the_case_it_happened_in_only. Output: probe output only, no counts of schema builds or timings besides per-test durations (1 ms for the read-only test).
+```
+
+### E5
+
+not_examined
+
+#### Observations
+
+```text
+Probe test-suite-compare base 58b0fb4398 vs HEAD (candidate d18c8f62a): base 21701 tests, candidate 21707; base tests missing from candidate: 0; tests only in candidate: 6 (5 in CasesShareOneGraphQlSchemaTest, 1 in TheSchemaIsHandedOnlyTheLogTest); production files that differ: 0; other files that differ (tests, docs, scripts) not listed: 21. Name comparison shows presence of tests by name only; it shows no assertion content and no weakening.
+```
+
+```text
+Partial: presence of the same tests by name (none removed) and zero production files changed are observed (O5). Assertion weakening is not visible from names or file lists. Evidence-capture owner: the reviewer of test bodies, via a test-body comparison the examiner cannot run.
+```
+
+#### Waiver
+
+None.
+
+### E6
+
+not_examined
+
+#### Observations
+
+```text
+Probe backend-tests fragment TheSchemaIsHandedOnlyTheLogTest, exit 0: 1 of 1 passed: The_schema_is_handed_no_service_but_the_log.
+```
+
+```text
+Partial: the schema being handed no service but the log passes in the run (O2). That a check fails when this changes is not shown: it needs a deliberate break the examiner may not make. Evidence-capture owner: the acceptance designer, via a deliberate-break run of the check.
+```
+
+#### Waiver
+
 None.

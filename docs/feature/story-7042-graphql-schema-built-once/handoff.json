@@ -100,7 +100,7 @@
 },
 "counters": {
 "E": 6,
-"F": 61,
+"F": 67,
 "P": 6,
 "S": 1
 },
@@ -184,6 +184,47 @@
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter (FullyQualifiedName~CasesShareOneGraphQlSchemaTest|FullyQualifiedName~TheSchemaIsHandedOnlyTheLogTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration"
 ]
 }
+}
+},
+"examination": {
+"E1": {
+"observations": [
+"F62"
+],
+"verdict": "met"
+},
+"E2": {
+"observations": [
+"F62"
+],
+"reason": "F63",
+"verdict": "not_examined"
+},
+"E3": {
+"observations": [
+"F62"
+],
+"verdict": "met"
+},
+"E4": {
+"observations": [
+"F62"
+],
+"verdict": "met"
+},
+"E5": {
+"observations": [
+"F64"
+],
+"reason": "F65",
+"verdict": "not_examined"
+},
+"E6": {
+"observations": [
+"F66"
+],
+"reason": "F67",
+"verdict": "not_examined"
 }
 },
 "expectations": {
@@ -309,6 +350,12 @@
 "F6": "A case that adds to the schema gets its addition, and no other case sees it",
 "F60": "The same tests protect the product as before",
 "F61": "No port observes the list of tests or the diff; it is compared at delivery",
+"F62": "Probe backend-tests fragment CasesShareOneGraphQlSchemaTest, exit 0: 5 of 5 passed: Tests_that_only_read_the_schema_are_handed_the_same_one; Each_case_is_answered_from_its_own_database_and_its_own_stand_ins; Cases_alive_at_the_same_time_are_answered_without_a_schema_built_from_their_own_services; A_field_one_case_added_is_unknown_to_the_other; An_unexpected_error_is_in_the_log_of_the_case_it_happened_in_only. Output: probe output only, no counts of schema builds or timings besides per-test durations (1 ms for the read-only test).",
+"F63": "Partial: per-case database, services and log seen in one fixed-order run (O1). Any-order and parallel-class runs are not covered by the declared commands, so the order and parallel part of the promise is not shown. Evidence-capture owner: the examine-command owner, via a declared run with reordered or parallel classes.",
+"F64": "Probe test-suite-compare base 58b0fb4398 vs HEAD (candidate d18c8f62a): base 21701 tests, candidate 21707; base tests missing from candidate: 0; tests only in candidate: 6 (5 in CasesShareOneGraphQlSchemaTest, 1 in TheSchemaIsHandedOnlyTheLogTest); production files that differ: 0; other files that differ (tests, docs, scripts) not listed: 21. Name comparison shows presence of tests by name only; it shows no assertion content and no weakening.",
+"F65": "Partial: presence of the same tests by name (none removed) and zero production files changed are observed (O5). Assertion weakening is not visible from names or file lists. Evidence-capture owner: the reviewer of test bodies, via a test-body comparison the examiner cannot run.",
+"F66": "Probe backend-tests fragment TheSchemaIsHandedOnlyTheLogTest, exit 0: 1 of 1 passed: The_schema_is_handed_no_service_but_the_log.",
+"F67": "Partial: the schema being handed no service but the log passes in the run (O2). That a check fails when this changes is not shown: it needs a deliberate break the examiner may not make. Evidence-capture owner: the acceptance designer, via a deliberate-break run of the check.",
 "F7": "The same tests, by name, run before and after, none is removed or weakened, and no product code changes",
 "F8": "The schema is handed no service of a case except the log, and a check fails when that changes",
 "F9": "The in-process GraphQL tests share one built schema, and each case still has its own database, services, stand-ins, added fields and log"
