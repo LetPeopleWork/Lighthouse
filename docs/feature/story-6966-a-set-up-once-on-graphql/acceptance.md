@@ -2620,6 +2620,277 @@ a field of this slice is missing from both; the other rows of this slice see tha
 ###### Obligations
 
 
+### S5
+
+##### Covers
+
+P8
+
+```text
+Preview the copy over GraphQL, with a copy that changes lists and one that is already the same
+```
+
+```text
+The preview names the same versions, lists, removed types, units that stop reading and units left with none as the REST answer
+```
+
+```text
+The admin sees exactly what a copy would change
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/MappingCopyOverGraphQlTest\.cs
+
+The\_preview\_of\_a\_copy\_says\_what\_REST\_says
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+```text
+Copy over GraphQL with the previewed versions and named units
+```
+
+```text
+The target lists what was previewed, its defaults stay, the named units are narrowed
+```
+
+```text
+The copy applies exactly what was shown
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/MappingCopyOverGraphQlTest\.cs
+
+A\_copy\_stores\_exactly\_the\_previewed\_lists\_and\_leaves\_the\_rest\_of\_the\_target\_alone
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+```text
+Preview and copy onto itself, across tracker kinds, and on a tracker without item types
+```
+
+```text
+Both are refused with today's sentence and nothing is stored
+```
+
+```text
+The admin learns why nothing can be copied
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/MappingCopyOverGraphQlTest\.cs
+
+A\_pair\_that\_cannot\_be\_copied\_is\_refused\_for\_the\_preview\_and\_the\_copy
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+```text
+Copy when already the same, with an older target or source version, or for other units
+```
+
+```text
+Refused with its reason and today's sentence, nothing stored
+```
+
+```text
+Nothing is copied that the admin did not see
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/MappingCopyOverGraphQlTest\.cs
+
+A\_copy\_that\_no\_longer\_holds\_is\_refused\_and\_stores\_nothing
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+```text
+Copy while another save of a unit gets in between
+```
+
+```text
+Refused as changed meanwhile
+```
+
+```text
+The admin is asked to look again, not shown an unexpected error
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/MappingCopyOverGraphQlTest\.cs
+
+A\_copy\_that\_another\_save\_overtakes\_is\_refused\_as\_changed\_meanwhile
+
+```text
+The store itself turned every conflict into a refusal and the field did not; the row uses a stand-in service that throws
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+```text
+Preview and copy with a missing target, a missing source and both missing
+```
+
+```text
+The refusal names the target when it is missing, else the source
+```
+
+```text
+The admin knows which connection to pick again
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/MappingCopyOverGraphQlTest\.cs
+
+The\_refusal\_names\_the\_connection\_that\_does\_not\_exist
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+```text
+A signed-in person without the right previews and copies, with existing and missing connections
+```
+
+```text
+Not allowed every time, nothing stored
+```
+
+```text
+Nobody else learns which connections exist or changes a mapping
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/MappingCopyOverGraphQlTest\.cs
+
+Only\_a\_System\_Admin\_previews\_or\_copies\_whether\_or\_not\_the\_connections\_exist
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+```text
+Open the copy dialog and copy; see an already-same, a refused preview and a refused copy
+```
+
+```text
+The dialog shows the preview, copies with both versions and the named units, offers no copy when already the same, says Could not copy when refused, reads the preview again after a refused copy, and calls no REST mapping address
+```
+
+```text
+Copying looks and behaves as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/mappingCopy\.test\.ts
+
+copying the mapping of a connection
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P9
+
+```text
+Read the published API document
+```
+
+```text
+The preview and copy addresses are marked deprecated
+```
+
+```text
+Script writers learn the addresses are going
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/MappingCopyOverGraphQlTest\.cs
+
+The\_published\_API\_marks\_a\_replaced\_address\_deprecated
+
+None.
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

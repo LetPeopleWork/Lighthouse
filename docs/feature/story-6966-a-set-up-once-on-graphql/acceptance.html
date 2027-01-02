@@ -2450,6 +2450,249 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S5</h3>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Preview the copy over GraphQL, with a copy that changes lists and one that is already the same
+</code></pre>
+
+<pre><code>The preview names the same versions, lists, removed types, units that stop reading and units left with none as the REST answer
+</code></pre>
+
+<pre><code>The admin sees exactly what a copy would change
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/MappingCopyOverGraphQlTest.cs</p>
+
+<p>The_preview_of_a_copy_says_what_REST_says</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Copy over GraphQL with the previewed versions and named units
+</code></pre>
+
+<pre><code>The target lists what was previewed, its defaults stay, the named units are narrowed
+</code></pre>
+
+<pre><code>The copy applies exactly what was shown
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/MappingCopyOverGraphQlTest.cs</p>
+
+<p>A_copy_stores_exactly_the_previewed_lists_and_leaves_the_rest_of_the_target_alone</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Preview and copy onto itself, across tracker kinds, and on a tracker without item types
+</code></pre>
+
+<pre><code>Both are refused with today&#x27;s sentence and nothing is stored
+</code></pre>
+
+<pre><code>The admin learns why nothing can be copied
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/MappingCopyOverGraphQlTest.cs</p>
+
+<p>A_pair_that_cannot_be_copied_is_refused_for_the_preview_and_the_copy</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Copy when already the same, with an older target or source version, or for other units
+</code></pre>
+
+<pre><code>Refused with its reason and today&#x27;s sentence, nothing stored
+</code></pre>
+
+<pre><code>Nothing is copied that the admin did not see
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/MappingCopyOverGraphQlTest.cs</p>
+
+<p>A_copy_that_no_longer_holds_is_refused_and_stores_nothing</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Copy while another save of a unit gets in between
+</code></pre>
+
+<pre><code>Refused as changed meanwhile
+</code></pre>
+
+<pre><code>The admin is asked to look again, not shown an unexpected error
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/MappingCopyOverGraphQlTest.cs</p>
+
+<p>A_copy_that_another_save_overtakes_is_refused_as_changed_meanwhile</p>
+
+<pre><code>The store itself turned every conflict into a refusal and the field did not; the row uses a stand-in service that throws
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Preview and copy with a missing target, a missing source and both missing
+</code></pre>
+
+<pre><code>The refusal names the target when it is missing, else the source
+</code></pre>
+
+<pre><code>The admin knows which connection to pick again
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/MappingCopyOverGraphQlTest.cs</p>
+
+<p>The_refusal_names_the_connection_that_does_not_exist</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>A signed-in person without the right previews and copies, with existing and missing connections
+</code></pre>
+
+<pre><code>Not allowed every time, nothing stored
+</code></pre>
+
+<pre><code>Nobody else learns which connections exist or changes a mapping
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/MappingCopyOverGraphQlTest.cs</p>
+
+<p>Only_a_System_Admin_previews_or_copies_whether_or_not_the_connections_exist</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Open the copy dialog and copy; see an already-same, a refused preview and a refused copy
+</code></pre>
+
+<pre><code>The dialog shows the preview, copies with both versions and the named units, offers no copy when already the same, says Could not copy when refused, reads the preview again after a refused copy, and calls no REST mapping address
+</code></pre>
+
+<pre><code>Copying looks and behaves as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/organisation/mappingCopy.test.ts</p>
+
+<p>copying the mapping of a connection</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>Read the published API document
+</code></pre>
+
+<pre><code>The preview and copy addresses are marked deprecated
+</code></pre>
+
+<pre><code>Script writers learn the addresses are going
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/MappingCopyOverGraphQlTest.cs</p>
+
+<p>The_published_API_marks_a_replaced_address_deprecated</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

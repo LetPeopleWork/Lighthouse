@@ -1192,6 +1192,135 @@
 "stimulus": "F472",
 "user_result": "F474"
 }
+],
+"S5": [
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T12"
+],
+"test": "The_preview_of_a_copy_says_what_REST_says",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/MappingCopyOverGraphQlTest.cs"
+},
+"expected": "F487",
+"stimulus": "F486",
+"user_result": "F488"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T11"
+],
+"test": "A_copy_stores_exactly_the_previewed_lists_and_leaves_the_rest_of_the_target_alone",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/MappingCopyOverGraphQlTest.cs"
+},
+"expected": "F490",
+"stimulus": "F489",
+"user_result": "F491"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_pair_that_cannot_be_copied_is_refused_for_the_preview_and_the_copy",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/MappingCopyOverGraphQlTest.cs"
+},
+"expected": "F493",
+"stimulus": "F492",
+"user_result": "F494"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_copy_that_no_longer_holds_is_refused_and_stores_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/MappingCopyOverGraphQlTest.cs"
+},
+"expected": "F496",
+"stimulus": "F495",
+"user_result": "F497"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F501",
+"test": "A_copy_that_another_save_overtakes_is_refused_as_changed_meanwhile",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/MappingCopyOverGraphQlTest.cs"
+},
+"expected": "F499",
+"stimulus": "F498",
+"user_result": "F500"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "The_refusal_names_the_connection_that_does_not_exist",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/MappingCopyOverGraphQlTest.cs"
+},
+"expected": "F503",
+"stimulus": "F502",
+"user_result": "F504"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Only_a_System_Admin_previews_or_copies_whether_or_not_the_connections_exist",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/MappingCopyOverGraphQlTest.cs"
+},
+"expected": "F506",
+"stimulus": "F505",
+"user_result": "F507"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T10"
+],
+"test": "copying the mapping of a connection",
+"test_path": "Lighthouse.Frontend/src/modules/organisation/mappingCopy.test.ts"
+},
+"expected": "F509",
+"stimulus": "F508",
+"user_result": "F510"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"test": "The_published_API_marks_a_replaced_address_deprecated",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/MappingCopyOverGraphQlTest.cs"
+},
+"expected": "F512",
+"stimulus": "F511",
+"user_result": "F256"
+}
 ]
 },
 "counters": {
@@ -1199,7 +1328,7 @@
 "C": 1,
 "D": 15,
 "E": 16,
-"F": 485,
+"F": 512,
 "K": 5,
 "P": 9,
 "S": 5,
@@ -8787,10 +8916,37 @@
 "F483": "A System Admin saves defaults that leave some settings out and send others empty, then moves size, owner and dependency to three different fields, then sends size and owner empty, and saves the first defaults of an untouched level",
 "F484": "Left-out settings stay, empty ones are cleared, each field is read back in its own place, the estimation keeps its four parts",
 "F485": "Editing one setting never loses or swaps another",
+"F486": "Preview the copy over GraphQL, with a copy that changes lists and one that is already the same",
+"F487": "The preview names the same versions, lists, removed types, units that stop reading and units left with none as the REST answer",
+"F488": "The admin sees exactly what a copy would change",
+"F489": "Copy over GraphQL with the previewed versions and named units",
 "F49": "The payload of a GraphQL query or mutation: values, or a refusal with reason and sentence",
+"F490": "The target lists what was previewed, its defaults stay, the named units are narrowed",
+"F491": "The copy applies exactly what was shown",
+"F492": "Preview and copy onto itself, across tracker kinds, and on a tracker without item types",
+"F493": "Both are refused with today's sentence and nothing is stored",
+"F494": "The admin learns why nothing can be copied",
+"F495": "Copy when already the same, with an older target or source version, or for other units",
+"F496": "Refused with its reason and today's sentence, nothing stored",
+"F497": "Nothing is copied that the admin did not see",
+"F498": "Copy while another save of a unit gets in between",
+"F499": "Refused as changed meanwhile",
 "F5": "Blackout days and recurring rules can be read by everyone signed in, and changed under today's rules. Forecasts and charts react as before",
 "F50": "Which store method ran, and the order of writes",
+"F500": "The admin is asked to look again, not shown an unexpected error",
+"F501": "The store itself turned every conflict into a refusal and the field did not; the row uses a stand-in service that throws",
+"F502": "Preview and copy with a missing target, a missing source and both missing",
+"F503": "The refusal names the target when it is missing, else the source",
+"F504": "The admin knows which connection to pick again",
+"F505": "A signed-in person without the right previews and copies, with existing and missing connections",
+"F506": "Not allowed every time, nothing stored",
+"F507": "Nobody else learns which connections exist or changes a mapping",
+"F508": "Open the copy dialog and copy; see an already-same, a refused preview and a refused copy",
+"F509": "The dialog shows the preview, copies with both versions and the named units, offers no copy when already the same, says Could not copy when refused, reads the preview again after a refused copy, and calls no REST mapping address",
 "F51": "What a screen shows after reading or changing through the module",
+"F510": "Copying looks and behaves as before",
+"F511": "Read the published API document",
+"F512": "The preview and copy addresses are marked deprecated",
 "F52": "How long the answer was cached beyond the existing query keys",
 "F53": "The committed OpenAPI document and REST answers",
 "F54": "Which class inside the module produced the answer",
