@@ -208,9 +208,8 @@ namespace Lighthouse.Backend.Tests.API
 
         /// <summary>
         /// This response answers before anybody is authorised, because the shell needs the version and
-        /// the authentication posture to render — and a viewer who opens Lighthouse inside an embedded
-        /// frame satisfies "signed in". The emergency administrators are not a category: they are the
-        /// names of real people who can administer this installation.
+        /// the authentication posture to render. The emergency administrators are not a category: they are
+        /// the names of real people who can administer this installation.
         /// </summary>
         [Test]
         public async Task GetSystemInfo_ACallerWhoIsOnlySignedIn_IsToldNothingOnlyAnAdministratorMaySee()

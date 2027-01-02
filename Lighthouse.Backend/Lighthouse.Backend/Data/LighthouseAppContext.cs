@@ -91,7 +91,6 @@ namespace Lighthouse.Backend.Data
 
         public DbSet<ApiKeyPermission> ApiKeyPermissions { get; set; } = null!;
 
-
         public DbSet<OAuthCredential> OAuthCredentials { get; set; } = null!;
 
         public DbSet<WorkItemBlockedTransition> WorkItemBlockedTransitions { get; set; } = null!;

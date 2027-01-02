@@ -357,7 +357,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             {
                 Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK), payload.Raw);
                 Assert.That(payload.PropertyNames, Is.EquivalentTo(EverythingSystemInfoDiscloses),
-                    $"every caller who can sign in reads this, framed viewers included; response was: {payload.Raw}");
+                    $"every caller who can sign in reads this; response was: {payload.Raw}");
             }
         }
 

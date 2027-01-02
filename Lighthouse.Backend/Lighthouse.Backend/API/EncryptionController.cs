@@ -9,9 +9,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace Lighthouse.Backend.API
 {
     // Which key an instance runs on, and where it keeps it, is not part of the system information
-    // response. That one asks only that the caller be signed in, and a viewer who opens Lighthouse inside
-    // an embedded frame satisfies exactly that - so putting key state there would hand the security
-    // posture of the installation to anyone who can reach the frame. Everything on this controller is
+    // response. That one asks only that the caller be signed in, so putting key state there would hand the
+    // security posture of the installation to every account on it. Everything on this controller is
     // System Administrator only, which is why it is a controller of its own rather than a few more
     // properties on that response.
     [Route("api/v1/[controller]")]

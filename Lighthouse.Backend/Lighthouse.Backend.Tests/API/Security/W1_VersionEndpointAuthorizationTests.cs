@@ -130,9 +130,8 @@ namespace Lighthouse.Backend.Tests.API.Security
             Assert.That(guard?.Requirement, Is.EqualTo(RbacGuardRequirement.SystemAdmin));
         }
 
-        // The Jira Forge app and the platform's served-version probe both call this endpoint without a
-        // session, from outside this repository, against instances nobody here upgrades. It has to keep
-        // answering anonymously even though every other version route now requires a signed-in caller.
+        // The platform's served-version probe calls this endpoint without a session, from outside this
+        // repository. It has to keep answering anonymously even though every other version route now requires a signed-in caller.
         [Test]
         public async Task CurrentVersion_AuthEnabled_AnonymousCaller_StillAnswers()
         {

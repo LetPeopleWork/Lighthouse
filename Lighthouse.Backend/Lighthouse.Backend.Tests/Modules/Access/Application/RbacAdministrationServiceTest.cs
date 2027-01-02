@@ -1035,9 +1035,8 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
         }
 
         /// <summary>
-        /// The stored-snapshot fallback is gated on
-        /// auth_method, so an ordinary cookie principal never reaches it even though the same profile
-        /// carries a snapshot that an API key resolves through.
+        /// The stored-snapshot fallback is gated on auth_method, so an ordinary cookie principal never reaches
+        /// it even though the same profile carries a snapshot that an API key resolves through.
         /// </summary>
         [Test]
         public async Task CanReadTeamAsync_StoredGroupSnapshot_ReachesAnApiKeyButNotAnOrdinarySession()

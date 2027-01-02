@@ -20,8 +20,8 @@ namespace Lighthouse.Backend.API
             this.lighthouseReleaseService = lighthouseReleaseService;
         }
 
-        // The Jira app and the platform's served-version probe both call this from outside Lighthouse
-        // with no session, against instances nobody here upgrades, so it has to keep answering anonymously.
+        // The platform's served-version probe calls this from outside Lighthouse with no session, so it has to
+        // keep answering anonymously.
         [AllowAnonymous]
         [HttpGet("current")]
         [ProducesResponseType<string>(StatusCodes.Status200OK)]

@@ -10,10 +10,8 @@ using Lighthouse.Backend.Platform.Host;
 namespace Lighthouse.Backend.API
 {
     // The log file is instance-wide: every team and portfolio name, every work-tracking URL, every
-    // connector error, whatever the current level captures. Until 2026-08-06 this controller carried
-    // no guard at all and was admitted by the fallback policy, which asks only that the caller be
-    // authenticated — so any account on the instance could download it, and that set now includes
-    // every viewer who reaches the embedded Jira frame.
+    // connector error, whatever the current level captures. Being signed in is therefore not enough to
+    // read it.
     // S6960 counts the injected services and reads two of them as two jobs. They are one: this is the
     // instance's own record of what it has been doing, and what has gone wrong lately is the part of it an
     // operator reads first. Splitting it puts a second controller on the same material and gives the

@@ -1,11 +1,14 @@
 ﻿using Lighthouse.Backend.API;
+using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Models.Logging;
+using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Platform.Logging;
 using Lighthouse.Backend.Tests.TestDoubles;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Moq;
 using System.Globalization;
+using System.Reflection;
 
 namespace Lighthouse.Backend.Tests.API
 {
@@ -25,6 +28,18 @@ namespace Lighthouse.Backend.Tests.API
             recentProblemsMock = new Mock<IRecentProblemsReport>();
             loggerMock = new Mock<ILogger<LogsController>>();
             clock = new FakeLighthouseClock(new DateTimeOffset(2026, 7, 15, 12, 0, 0, TimeSpan.Zero));
+        }
+
+        [Test]
+        public void EveryLogRoute_RequiresSystemAdmin()
+        {
+            var guard = typeof(LogsController).GetCustomAttribute<RbacGuardAttribute>();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(guard?.Requirement, Is.EqualTo(RbacGuardRequirement.SystemAdmin), "the log names every Team, Portfolio and connection on the instance, so being signed in must not be enough to read it");
+                Assert.That(guard?.Check, Is.True, "a guard that does not check lets every signed-in account download the log");
+            }
         }
 
         [Test]

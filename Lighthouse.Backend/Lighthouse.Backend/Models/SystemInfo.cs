@@ -22,8 +22,7 @@ namespace Lighthouse.Backend.Models
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Encryption = null)
     {
         // This response answers before anybody is authorised, because the application shell needs the
-        // version and the authentication posture to render at all - and a viewer who opens Lighthouse
-        // inside an embedded frame satisfies "signed in". Most of what is here is fine to hand to them.
+        // version and the authentication posture to render at all. Most of what is here is fine for anybody signed in.
         // Three things are not, and they are named here rather than at the call site so that a fourth one
         // added later is withheld by this sentence instead of by somebody remembering to guard it.
         //

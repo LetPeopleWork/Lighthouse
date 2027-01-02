@@ -57,8 +57,7 @@ namespace Lighthouse.Backend.API
 
         // Guarded where GetSystemInfo is not: the refresh history is instance-wide operational
         // detail, while GetSystemInfo carries the version and auth status the app shell needs for
-        // every signed-in user. [Authorize] alone asks only that the caller be somebody, and that
-        // includes any viewer who opens Lighthouse embedded inside Jira.
+        // every signed-in user. [Authorize] alone asks only that the caller be somebody.
         [HttpGet("refreshlog")]
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         [ProducesResponseType<IEnumerable<RefreshLogDto>>(StatusCodes.Status200OK)]
