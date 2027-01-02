@@ -49,8 +49,7 @@ S5 `standard` (crafter and designer `sonnet`, reviewers `haiku`), B0 `thorough` 
 - H13: "Linear does not use types; nothing to map." could read "This connection does not use item types; there is nothing to map."
 - EXAMINE may stumble over E3: it says a person is told that the System Admin right is missing. GraphQL says "You are not
   allowed to do this.", from the gate all changes share since Story 6967; REST answers a bare 403.
-- Seven of the ten classes over the CI test-time budget are `...OverGraphQl` classes. Each case builds its own container,
-  database and schema. Building the schema once per class would help them all: an improvement item of its own.
+- The `...OverGraphQl` classes that were over the CI test-time budget are within it since Story 7042 shares one schema between the tests.
 - The examine command for S1 to S5 is built beside S5, on the Playwright page objects.
 - Found by the S3 review and older than this Story: adding, renaming or removing a level does not read the upgrade notes again
   (`UpgradeNotesBox`, on the same tab), nor the "mapped on" column. Both can show an old answer until the page is opened again.
@@ -59,3 +58,6 @@ S5 `standard` (crafter and designer `sonnet`, reviewers `haiku`), B0 `thorough` 
 - EXAMINE may also stumble over E11: when someone else changed the item types, the public answer says so, but the app says "Could not
   save. Try again.", as it did before this Story. Published expectations cannot be reworded in nwdes, so E3 and E11 stay as written. If
   the examiner finds one unmet as `expectation_defect`, it is removed after the first EXAMINE, because O1 says that nothing changes for the user.
+- A level change that somebody else's overtook is refused with the reason `NOT_ACCEPTED`, a change of a mapping with `CHANGED_MEANWHILE`. The
+  sentences are right in both, and no page reacts to the reason (H8), so it was left. The approved test of S3 pins it.
+- For the finalize: `ARCHITECTURE.md` section 4 does not name `Adapters.GraphQl`, `Mapping`, `Structure` and `Units` of the organisation set-up yet.
