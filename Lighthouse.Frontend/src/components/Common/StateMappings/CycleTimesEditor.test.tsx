@@ -9,6 +9,13 @@ import CycleTimesEditor from "./CycleTimesEditor";
 vi.mock("../../../hooks/useLicenseRestrictions");
 const mockedUseLicenseRestrictions = vi.mocked(useLicenseRestrictions);
 
+const term = vi.hoisted(() => ({ cycleTime: "Cycle Time" }));
+vi.mock("../../../services/TerminologyContext", () => ({
+	useTerminology: () => ({
+		getTerm: (key: string) => (key === "cycleTime" ? term.cycleTime : key),
+	}),
+}));
+
 const setPremium = (canUsePremiumFeatures: boolean) => {
 	mockedUseLicenseRestrictions.mockReturnValue({
 		status: "ready",
@@ -54,13 +61,44 @@ const definition = (
 describe("CycleTimesEditor", () => {
 	beforeEach(() => {
 		setPremium(true);
+		term.cycleTime = "Cycle Time";
+	});
+
+	it("calls the measure by the organisation's own word everywhere, and builds no plural from it", () => {
+		term.cycleTime = "Lead Time";
+		renderEditor([
+			definition({ name: "" }),
+			definition({ id: 1, name: "Twice" }),
+			definition({ id: 2, name: "Twice" }),
+		]);
+
+		expect(screen.getByText("Lead Time")).toBeInTheDocument();
+		expect(
+			screen.getByText(
+				/^The default Lead Time measures the full started-to-closed duration\. Add a named Lead Time to measure a sub-window of the workflow — pick/,
+			),
+		).toBeInTheDocument();
+		expect(screen.getByText("Default Lead Time")).toBeInTheDocument();
+		expect(
+			screen.getByRole("button", { name: "Add Lead Time" }),
+		).toBeInTheDocument();
+		expect(
+			screen.getByRole("button", { name: "Delete Lead Time 1" }),
+		).toBeInTheDocument();
+		expect(
+			screen.getByText("A Lead Time name is required."),
+		).toBeInTheDocument();
+		expect(
+			screen.getAllByText("Duplicate Lead Time name 'Twice'."),
+		).toHaveLength(2);
+		expect(document.body.textContent).not.toMatch(/cycle time/i);
 	});
 
 	it("renders nothing for a non-premium user", () => {
 		setPremium(false);
 		renderEditor([definition()]);
 
-		expect(screen.queryByText("Cycle Times")).not.toBeInTheDocument();
+		expect(screen.queryByText("Cycle Time")).not.toBeInTheDocument();
 	});
 
 	it("offers the workflow as the charts show it, a mapping's name in place of its states, in a boundary picker", async () => {
@@ -173,7 +211,7 @@ describe("CycleTimesEditor", () => {
 		]);
 
 		expect(
-			screen.getAllByText(/Duplicate cycle time name 'Same'/),
+			screen.getAllByText(/Duplicate Cycle Time name 'Same'/),
 		).not.toHaveLength(0);
 	});
 
@@ -197,7 +235,7 @@ describe("CycleTimesEditor", () => {
 		renderEditor([]);
 
 		expect(
-			within(screen.getByText("Cycle Times").closest("div") as HTMLElement),
+			within(screen.getByText("Cycle Time").closest("div") as HTMLElement),
 		).toBeTruthy();
 		expect(screen.getByText("Default Cycle Time")).toBeInTheDocument();
 	});

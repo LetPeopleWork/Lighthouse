@@ -516,7 +516,9 @@ describe("ModifyUpperUnitSettings", () => {
 		expect(screen.getByText("WorkItemTypesComponent")).toBeInTheDocument();
 		expect(screen.getByText("StatesList")).toBeInTheDocument();
 		expect(screen.getByText("Change Work Tracking System")).toBeInTheDocument();
-		expect(screen.getByText("Cycle Times")).toBeInTheDocument();
+		expect(
+			screen.getByRole("button", { name: "Add Cycle Time" }),
+		).toBeInTheDocument();
 	});
 
 	it("handles project settings change", async () => {

@@ -4,9 +4,16 @@ export class CycleTimesEditor {
 	constructor(public readonly page: Page) {}
 
 	get section(): Locator {
+		// The heading is the organisation's word alone, which other parts of the page show too.
 		return this.page
-			.getByText("Cycle Times", { exact: true })
-			.locator('xpath=ancestor::div[contains(@class,"MuiCard-root")][1]');
+			.locator(".MuiCard-root")
+			.filter({
+				has: this.page.getByRole("button", {
+					name: "Add Cycle Time",
+					exact: true,
+				}),
+			})
+			.last();
 	}
 
 	definitionRow(name: string): Locator {

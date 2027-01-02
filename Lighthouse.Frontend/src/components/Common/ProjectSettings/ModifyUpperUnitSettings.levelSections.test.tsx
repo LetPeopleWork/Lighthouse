@@ -117,7 +117,9 @@ describe("The settings page of an upper unit", () => {
 
 			expect(shownSections()).toEqual([]);
 			expect(screen.getByLabelText("Name")).toBeInTheDocument();
-			expect(screen.getByText("Cycle Times")).toBeInTheDocument();
+			expect(
+				screen.getByRole("button", { name: "Add Cycle Time" }),
+			).toBeInTheDocument();
 			expect(
 				screen.getByText("Flow Metrics Configuration"),
 			).toBeInTheDocument();

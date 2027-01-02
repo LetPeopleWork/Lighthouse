@@ -15,6 +15,8 @@ import { useId, useRef } from "react";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import type { IStateMapping } from "../../../models/Common/StateMapping";
 import type { ICycleTimeDefinition } from "../../../models/Metrics/NamedCycleTime";
+import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
+import { useTerminology } from "../../../services/TerminologyContext";
 import {
 	cycleTimeBoundaryIndex,
 	isCycleTimeDefinitionValid,
@@ -30,7 +32,6 @@ interface CycleTimesEditorProps {
 	stateMappings: IStateMapping[];
 	onChange: (definitions: ICycleTimeDefinition[]) => void;
 	validationErrors?: string[];
-	cycleTimeTerm?: string;
 }
 
 const CycleTimesEditor: React.FC<CycleTimesEditorProps> = ({
@@ -41,9 +42,10 @@ const CycleTimesEditor: React.FC<CycleTimesEditorProps> = ({
 	stateMappings,
 	onChange,
 	validationErrors = [],
-	cycleTimeTerm = "Cycle Time",
 }) => {
 	const { licenseStatus } = useLicenseRestrictions();
+	const { getTerm } = useTerminology();
+	const cycleTimeTerm = getTerm(TERMINOLOGY_KEYS.CYCLE_TIME);
 	const labelId = useId();
 	const nextTempId = useRef(-1);
 
@@ -88,10 +90,10 @@ const CycleTimesEditor: React.FC<CycleTimesEditorProps> = ({
 
 	const rowError = (definition: ICycleTimeDefinition): string | null => {
 		if (definition.name.trim() === "") {
-			return "A cycle time name is required.";
+			return `A ${cycleTimeTerm} name is required.`;
 		}
 		if (duplicateNames.has(definition.name.trim().toLowerCase())) {
-			return `Duplicate cycle time name '${definition.name.trim()}'.`;
+			return `Duplicate ${cycleTimeTerm} name '${definition.name.trim()}'.`;
 		}
 		if (
 			definition.startState.trim() === "" ||
@@ -121,11 +123,11 @@ const CycleTimesEditor: React.FC<CycleTimesEditorProps> = ({
 	};
 
 	return (
-		<InputGroup title="Cycle Times">
+		<InputGroup title={cycleTimeTerm}>
 			<Grid size={{ xs: 12 }}>
 				<Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
 					The default {cycleTimeTerm} measures the full started-to-closed
-					duration. Add named cycle times to measure a sub-window of the
+					duration. Add a named {cycleTimeTerm} to measure a sub-window of the
 					workflow — pick a start and an end state (raw states or State-Mapping
 					names, in workflow order). The end state must come after the start
 					state.
@@ -210,7 +212,7 @@ const CycleTimesEditor: React.FC<CycleTimesEditorProps> = ({
 								)}
 							/>
 							<IconButton
-								aria-label={`Delete cycle time ${definition.name || index + 1}`}
+								aria-label={`Delete ${cycleTimeTerm} ${definition.name || index + 1}`}
 								onClick={() => removeDefinition(index)}
 							>
 								<DeleteIcon />
@@ -236,7 +238,7 @@ const CycleTimesEditor: React.FC<CycleTimesEditorProps> = ({
 
 			<Grid size={{ xs: 12 }}>
 				<Button variant="outlined" size="small" onClick={addDefinition}>
-					Add Cycle Time
+					Add {cycleTimeTerm}
 				</Button>
 			</Grid>
 		</InputGroup>
