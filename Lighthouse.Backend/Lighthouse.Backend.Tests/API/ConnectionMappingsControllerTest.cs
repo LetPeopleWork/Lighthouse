@@ -152,6 +152,21 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
+        public async Task A_removal_and_a_copy_hand_over_the_type_the_versions_and_the_units_the_request_names()
+        {
+            var administration = new Mock<IConnectionMappingAdministration>();
+            administration.SetReturnsDefault(Task.FromResult<MappingWriteOutcome>(new MappingWriteOutcome.Done()));
+            IReadOnlyList<UnitKeyDto> confirmed = [new UnitKeyDto(1, 7)];
+            var subject = Subject(administration);
+
+            await subject.RemoveType(ConnectionId, 1, new ItemTypeRemovalRequest("Spike", "v3", confirmed));
+            await subject.CopyMapping(ConnectionId, new MappingCopyRequest(9, "t1", "s1", confirmed));
+
+            administration.Verify(each => each.Remove(ConnectionId, LevelId.Team, "Spike", "v3", It.Is<IReadOnlyList<UnitId>>(units => units.Single() == new UnitId(LevelId.Team, 7))));
+            administration.Verify(each => each.Copy(ConnectionId, 9, "t1", "s1", It.Is<IReadOnlyList<UnitId>>(units => units.Single() == new UnitId(LevelId.Team, 7))));
+        }
+
+        [Test]
         public async Task A_copy_and_its_preview_name_the_missing_connection_the_mapping_names()
         {
             var administration = new Mock<IConnectionMappingAdministration>();

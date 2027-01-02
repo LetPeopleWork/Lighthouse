@@ -1,0 +1,45 @@
+{
+	"packageManager": "pnpm",
+	"testRunner": "vitest",
+	"plugins": [
+		"@stryker-mutator/vitest-runner"
+	],
+	"vitest": {
+		"configFile": "vitest.stryker.6966-A-S5.mutation.ts"
+	},
+	"reporters": [
+		"clear-text",
+		"progress",
+		"json"
+	],
+	"coverageAnalysis": "perTest",
+	"concurrency": 2,
+	"timeoutMS": 120000,
+	"inPlace": true,
+	"incremental": true,
+	"incrementalFile": "reports/mutation/stryker-incremental-6966-A-S5.json",
+	"disableTypeChecks": false,
+	"ignorePatterns": [
+		"/dist",
+		"/coverage",
+		"/playwright-report",
+		"/reports",
+		"/src-tauri/target"
+	],
+	"mutate": [
+		"src/modules/organisation/mappings/copyMappingOperations.ts",
+		"src/modules/organisation/mappings/connectionMappingOperations.ts:131-144",
+		"src/modules/organisation/mappings/connectionMappingOperations.ts:150-196",
+		"src/modules/organisation/ConnectionMappingApi.ts:140-161",
+		"src/pages/Settings/Organization/CopyMappingDialog.tsx:103-135"
+	],
+	"thresholds": {
+		"high": 90,
+		"low": 80,
+		"break": 0
+	},
+	"jsonReporter": {
+		"fileName": "reports/mutation/stryker-6966-A-S5-frontend.json"
+	},
+	"tempDirName": ".stryker-tmp-6966-A-S5"
+}

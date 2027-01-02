@@ -1,0 +1,35 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/ConnectionMappingChangeFields.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/CopiedLevel.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/MappingCopyFields.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/MappingCopyPreviewAnswer.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/MappingCopyPreviewPayload.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/RemovedItemType.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/UnitStoppingReadingAnswer.cs",
+      "**/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs",
+      "**/API/ConnectionMappingsController.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.MappingCopyOverGraphQlTest|FullyQualifiedName~.ItemTypesAndLevelDefaultsOverGraphQlTest|FullyQualifiedName~.ConnectionMappingFieldsTest|FullyQualifiedName~.ConnectionMappingChangeFieldsTest|FullyQualifiedName~.ConnectionMappingsControllerTest|FullyQualifiedName~.ConnectionMappingsControllerLevelDefaultsTest|FullyQualifiedName~.CopyMappingTest|FullyQualifiedName~.ConnectionMappingEditTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
