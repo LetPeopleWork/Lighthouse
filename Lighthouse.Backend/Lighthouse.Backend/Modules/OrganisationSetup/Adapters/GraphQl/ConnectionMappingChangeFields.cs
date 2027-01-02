@@ -25,35 +25,39 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl
         /// <param name="confirmedUnits">The units the admin was shown as reading the type; the removal is refused when others read it by now.</param>
         [NeedsRight(RbacGuardRequirement.SystemAdmin)]
         [UseResolverScope]
-        public async Task<SetUpPayload> RemoveItemType(
+        public Task<SetUpPayload> RemoveItemType(
             int connectionId,
             int level,
             string type,
             string version,
             IReadOnlyList<UnitKey> confirmedUnits,
             [Service] IConnectionMappingAdministration mappings)
-            => Answer(await mappings.Remove(connectionId, LevelId.FromNumber(level), type, version, [.. confirmedUnits.Select(unit => unit.ToUnitId())]), connectionId);
+            => MappingRefusal.WhenOvertaken(async () => Answer(
+                await mappings.Remove(connectionId, LevelId.FromNumber(level), type, version, [.. confirmedUnits.Select(unit => unit.ToUnitId())]),
+                connectionId));
 
         [NeedsRight(RbacGuardRequirement.SystemAdmin)]
         [UseResolverScope]
-        public async Task<SetUpPayload> SaveLevelDefaults(
+        public Task<SetUpPayload> SaveLevelDefaults(
             int connectionId,
             int level,
             LevelDefaultsEditInput edit,
             [Service] ILevelDefaultsAdministration defaults,
             CancellationToken cancellationToken)
+            => MappingRefusal.WhenOvertaken(async () => Answer(
+                await defaults.Set(connectionId, LevelId.FromNumber(level), edit.Entered(), LevelDefaultsEdit.VersionNamed(edit.Version), edit.StartUpdates, cancellationToken),
+                connectionId,
+                level));
+
+        private static SetUpPayload Answer(LevelDefaultsWriteOutcome outcome, int connectionId, int level) => outcome switch
         {
-            var outcome = await defaults.Set(connectionId, LevelId.FromNumber(level), edit.Entered(), LevelDefaultsEdit.VersionNamed(edit.Version), edit.StartUpdates, cancellationToken);
-            return outcome switch
-            {
-                LevelDefaultsWriteOutcome.Done => SetUpPayload.Done,
-                LevelDefaultsWriteOutcome.ConnectionNotFound => SetUpPayload.Refused(MappingRefusal.NoSuchConnection(connectionId)),
-                LevelDefaultsWriteOutcome.LevelNotFound => SetUpPayload.Refused(MappingRefusal.NoSuchLevel(level)),
-                LevelDefaultsWriteOutcome.ChangedMeanwhile => SetUpPayload.Refused(MappingRefusal.ChangedMeanwhile),
-                LevelDefaultsWriteOutcome.Refused refused => NotAccepted(refused.Message),
-                _ => throw new UnreachableException($"No answer is written for {outcome.GetType().Name}."),
-            };
-        }
+            LevelDefaultsWriteOutcome.Done => SetUpPayload.Done,
+            LevelDefaultsWriteOutcome.ConnectionNotFound => SetUpPayload.Refused(MappingRefusal.NoSuchConnection(connectionId)),
+            LevelDefaultsWriteOutcome.LevelNotFound => SetUpPayload.Refused(MappingRefusal.NoSuchLevel(level)),
+            LevelDefaultsWriteOutcome.ChangedMeanwhile => SetUpPayload.Refused(MappingRefusal.ChangedMeanwhile),
+            LevelDefaultsWriteOutcome.Refused refused => NotAccepted(refused.Message),
+            _ => throw new UnreachableException($"No answer is written for {outcome.GetType().Name}."),
+        };
 
         private static SetUpPayload Answer(MappingWriteOutcome outcome, int connectionId) => outcome switch
         {

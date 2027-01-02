@@ -1,6 +1,5 @@
 using HotChocolate;
 using Lighthouse.Backend.Modules.Access.Contracts;
-using Microsoft.EntityFrameworkCore;
 
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl
 {
@@ -22,16 +21,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl
             => new(ErrorBuilder.New().SetMessage("No such connection.").SetCode(UnitRefusalCodes.NotFound).Build());
 
         /// <summary>Answers a save that someone else's save overtook, between reading the connection and writing it.</summary>
-        internal static async Task<T> WhenOvertaken<T>(Func<Task<T>> save, Func<ConnectionRefusal, T> refused)
-        {
-            try
-            {
-                return await save();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                return refused(ChangedMeanwhile);
-            }
-        }
+        internal static Task<T> WhenOvertaken<T>(Func<Task<T>> save, Func<ConnectionRefusal, T> refused)
+            => OvertakenSave.AnsweredWith(() => refused(ChangedMeanwhile), save);
     }
 }
