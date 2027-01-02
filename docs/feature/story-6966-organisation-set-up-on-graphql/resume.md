@@ -54,6 +54,8 @@ S5 `standard` (crafter and designer `sonnet`, reviewers `haiku`), B0 `thorough` 
 - The examine command for S1 to S5 is built beside S5, on the Playwright page objects.
 - Found by the S3 review and older than this Story: adding, renaming or removing a level does not read the upgrade notes again
   (`UpgradeNotesBox`, on the same tab), nor the "mapped on" column. Both can show an old answer until the page is opened again.
-- Seen once on 2027-01-02 and not explained: in the browser test of the CSV connection, Settings › System stayed empty for two
-  minutes after the click, without a spinner. Seven further runs passed, one of them on an equally fresh instance. Nothing this
-  Story changed lies between the click and that page. If it shows up again, keep the trace (`--trace retain-on-failure`).
+- Older bug, found by the CSV browser test and fixed in `ec35ad2fb0`: a second click on a settings area while its first page
+  was still loading left the page empty. CI had hidden it behind its retries. No ADO Bug was created for it.
+- EXAMINE may also stumble over E11: when someone else changed the item types, the public answer says so, but the app says "Could not
+  save. Try again.", as it did before this Story. Published expectations cannot be reworded in nwdes, so E3 and E11 stay as written. If
+  the examiner finds one unmet as `expectation_defect`, it is removed after the first EXAMINE, because O1 says that nothing changes for the user.
