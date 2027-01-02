@@ -1795,6 +1795,831 @@ the fields are not built yet; the level rows see that
 ###### Obligations
 
 
+### S4
+
+##### Covers
+
+P6
+
+```text
+Someone signed in without a role asks for the mapping of a filled connection on three levels and of an untouched connection of each tracker
+```
+
+```text
+The same types, unit counts, versions, offered settings and defaults as the REST answer, and whether the tracker uses item types
+```
+
+```text
+Everybody sees how a connection is mapped
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/ItemTypesAndLevelDefaultsOverGraphQlTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/ItemTypesAndLevelDefaultsOverGraphQlTest\.cs
+
+```text
+the order of the offered settings differs
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+The mapping, or the units that read a type, are asked for a connection that does not exist
+```
+
+```text
+An error with the code for not found
+```
+
+```text
+The page does not show an empty mapping for a deleted connection
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/ItemTypesAndLevelDefaultsOverGraphQlTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/ItemTypesAndLevelDefaultsOverGraphQlTest\.cs
+
+```text
+a missing level is answered as an ordinary error with another text
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+Someone signed in without a role asks which types each tracker proposes
+```
+
+```text
+The same levels and types as the REST answer for every tracker
+```
+
+```text
+A new connection starts with the types the tracker knows
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/ItemTypesAndLevelDefaultsOverGraphQlTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/ItemTypesAndLevelDefaultsOverGraphQlTest\.cs
+
+```text
+none declared
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+Someone without the right asks who reads a type and tries each of the four changes, on an existing connection and on a missing one
+```
+
+```text
+Not allowed every time, and nothing stored
+```
+
+```text
+Only a System Admin changes a mapping, and nobody learns which connections exist
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/ItemTypesAndLevelDefaultsOverGraphQlTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/ItemTypesAndLevelDefaultsOverGraphQlTest\.cs
+
+```text
+the right is asked after a lookup that changes nothing and leaks nothing
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+A System Admin adds a type, asks who reads another one, and removes that one for the unit named
+```
+
+```text
+The added type is listed, the removed one is gone, the unit is named with level, number and name and no longer reads the type
+```
+
+```text
+The admin knows who stops reading before it happens
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/ItemTypesAndLevelDefaultsOverGraphQlTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/ItemTypesAndLevelDefaultsOverGraphQlTest\.cs
+
+```text
+the page is not told to read the mapping again
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+Types are chosen for a new connection, then chosen again
+```
+
+```text
+The first choice is stored, the second is refused as changed meanwhile
+```
+
+```text
+Types an admin stored are never replaced by a second start
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/ItemTypesAndLevelDefaultsOverGraphQlTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/ItemTypesAndLevelDefaultsOverGraphQlTest\.cs
+
+```text
+a blank type in the start list is refused with other words
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+A type is added or removed on a missing connection, a missing level, without a name, twice, where it is not listed, on a connection to cards, above the reach of the tracker, with an older version, or with other units than the ones found
+```
+
+```text
+Each is refused with its reason and today's sentence, without the REST address, and nothing is stored
+```
+
+```text
+The admin reads what to do, and a change by someone else is never overwritten
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/ItemTypesAndLevelDefaultsOverGraphQlTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/ItemTypesAndLevelDefaultsOverGraphQlTest\.cs
+
+```text
+a refusal nobody named in this row changes its words
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+```text
+A System Admin saves defaults that leave some settings out and send others empty, and saves the first defaults of an untouched level
+```
+
+```text
+Left-out settings stay, empty ones are cleared, the estimation keeps its four parts
+```
+
+```text
+Editing one setting never loses another
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/ItemTypesAndLevelDefaultsOverGraphQlTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/ItemTypesAndLevelDefaultsOverGraphQlTest\.cs
+
+```text
+the units that follow are told twice
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+```text
+A System Admin changes the parent sources and chooses to update now or only to save
+```
+
+```text
+The units that follow are told to update only when that was chosen
+```
+
+```text
+The admin decides when units update
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/ItemTypesAndLevelDefaultsOverGraphQlTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/ItemTypesAndLevelDefaultsOverGraphQlTest\.cs
+
+```text
+which units are told is wrong; the service tests cover that
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+```text
+Three defaults are sent together and none of them can be kept
+```
+
+```text
+One refusal with the same three sentences as the REST answer, and nothing stored
+```
+
+```text
+The admin corrects all reasons at once
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/ItemTypesAndLevelDefaultsOverGraphQlTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/ItemTypesAndLevelDefaultsOverGraphQlTest\.cs
+
+```text
+none declared
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+```text
+Defaults are saved on an older version, without the version, on a missing connection and on a missing level
+```
+
+```text
+Changed meanwhile for the first two, not found for the others, and nothing stored
+```
+
+```text
+Nobody overwrites a newer default
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/ItemTypesAndLevelDefaultsOverGraphQlTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/ItemTypesAndLevelDefaultsOverGraphQlTest\.cs
+
+```text
+none declared
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+The published schema is read
+```
+
+```text
+The defaults of a connection speak of leaf and non-leaf units; the old word is gone
+```
+
+```text
+One word for one thing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/ItemTypesAndLevelDefaultsOverGraphQlTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/ItemTypesAndLevelDefaultsOverGraphQlTest\.cs
+
+```text
+the order of the names changes
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+The published REST document is read
+```
+
+```text
+The seven replaced addresses are still there and marked deprecated; the addresses for copying are not part of this row
+```
+
+```text
+Script writers learn what is going while their scripts still work
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/ItemTypesAndLevelDefaultsOverGraphQlTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/ItemTypesAndLevelDefaultsOverGraphQlTest\.cs
+
+```text
+a copying address is marked too early
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+An admin opens the mapping of a connection in Settings
+```
+
+```text
+Types per level, only the settings each level offers, write-back only where a level writes back; asked over GraphQL only, kept under the same key for the same time
+```
+
+```text
+The screen looks as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/itemTypesAndDefaults\.test\.ts
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/itemTypesAndDefaults\.test\.ts
+
+```text
+the mapping is asked once more than needed
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+The mapping cannot be read, then can
+```
+
+```text
+The failure line, then the types after Try again
+```
+
+```text
+The page never looks as if nothing were mapped
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/itemTypesAndDefaults\.test\.ts
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/itemTypesAndDefaults\.test\.ts
+
+```text
+none declared
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+The server says a connection named Jira uses no item types, and one named Linear does
+```
+
+```text
+Nothing to map for the first, the types for the second
+```
+
+```text
+The screen follows the server, not the name of the tracker
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/itemTypesAndDefaults\.test\.ts
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/itemTypesAndDefaults\.test\.ts
+
+```text
+the wizard still decides its step by the name
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+An admin adds a type; the change is accepted or refused
+```
+
+```text
+The level, the type and the version are sent; a refusal keeps the dialog open with the could-not-save line; the mapping is read again either way
+```
+
+```text
+The next change is decided on what is stored now
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/itemTypesAndDefaults\.test\.ts
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/itemTypesAndDefaults\.test\.ts
+
+```text
+none declared
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+An admin removes a type after seeing who reads it; the removal is accepted or refused
+```
+
+```text
+Exactly the units shown are confirmed; a refused removal says could not save and asks again who reads the type; the mapping is read again either way
+```
+
+```text
+Nobody stops reading a type unseen
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/itemTypesAndDefaults\.test\.ts
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/itemTypesAndDefaults\.test\.ts
+
+```text
+none declared
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+The units that read a type cannot be loaded, then can
+```
+
+```text
+A line that they could not be loaded in the level's own word, with Retry; Remove stays off until the units are shown; no could-not-save line
+```
+
+```text
+The admin knows nothing was saved or tried, and can go on
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/RemoveItemTypeDialog\.couldNotLoad\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/RemoveItemTypeDialog\.couldNotLoad\.test\.tsx
+
+```text
+Retry shows no spinner while it loads
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+```text
+An admin saves the parent sources, the estimation or a dependency field left empty
+```
+
+```text
+Only that setting is sent, with the version it was read at and the answer to the update question; the mapping is read again
+```
+
+```text
+Other settings of the level stay
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/itemTypesAndDefaults\.test\.ts
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/itemTypesAndDefaults\.test\.ts
+
+```text
+an unchanged save is sent although nothing changed
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+```text
+A default is refused because someone changed it, or because it cannot be kept
+```
+
+```text
+The reason is shown at that setting and the edit stays open; the first has the page's own sentence, the second the server's
+```
+
+```text
+The admin sees where to correct what
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/itemTypesAndDefaults\.test\.ts
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/itemTypesAndDefaults\.test\.ts
+
+```text
+none declared
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+An admin creates a connection and drops one proposed type; storing the types is accepted or refused
+```
+
+```text
+The proposal for that tracker is shown; the chosen types are stored after the connection exists; a refusal is shown and the wizard does not finish
+```
+
+```text
+A new connection starts with the chosen types
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/itemTypesAndDefaults\.test\.ts
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/itemTypesAndDefaults\.test\.ts
+
+```text
+none declared
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+The wizard that creates a connection decides whether to show the step with the item types
+```
+
+```text
+It follows what the server says about the tracker, not its name
+```
+
+```text
+The step appears for the trackers that use item types
+```
+
+##### Disposition
+
+NotTested
+
+```text
+The design gives no answer about a tracker before a connection exists, and the server counts CSV among the trackers with item types, so following it would add a step for CSV that the user does not have today
+```
+
+architect
+
+##### Covers
+
+P9
+
+```text
+The imports of all frontend code are read
+```
+
+```text
+Code outside a module imports only its entry file, and components and hooks import no module
+```
+
+```text
+Later changes stay in one place
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/layerBoundaries\.enforcement\.test\.ts
+
+Lighthouse\.Frontend\/src\/layerBoundaries\.enforcement\.test\.ts
+
+```text
+a screen still asks REST; the screen rows of this slice see that
+```
+
+###### Obligations
+
+
+##### Covers
+
+P9
+
+```text
+The dependencies of the set-up module are read
+```
+
+```text
+The module keeps its boundaries
+```
+
+```text
+Later changes stay in one place
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OrganisationSetupModuleBoundariesArchUnitTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OrganisationSetupModuleBoundariesArchUnitTest\.cs
+
+```text
+a field answers wrong values; the other rows of this slice see that
+```
+
+###### Obligations
+
+
+##### Covers
+
+P9
+
+```text
+The committed schema and the schema the code builds are compared
+```
+
+```text
+They are the same, every field says how it checks access, and no name speaks of Teams or Portfolios
+```
+
+```text
+The app asks for what the server answers, on any level
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/CommittedGraphQlSchemaTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/CommittedGraphQlSchemaTest\.cs
+
+```text
+a field of this slice is missing from both; the other rows of this slice see that
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

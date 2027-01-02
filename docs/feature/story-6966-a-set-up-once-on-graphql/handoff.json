@@ -818,6 +818,380 @@
 "stimulus": "F281",
 "user_result": "F376"
 }
+],
+"S4": [
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F385",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/ItemTypesAndLevelDefaultsOverGraphQlTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/ItemTypesAndLevelDefaultsOverGraphQlTest.cs"
+},
+"expected": "F383",
+"stimulus": "F382",
+"user_result": "F384"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F389",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/ItemTypesAndLevelDefaultsOverGraphQlTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/ItemTypesAndLevelDefaultsOverGraphQlTest.cs"
+},
+"expected": "F387",
+"stimulus": "F386",
+"user_result": "F388"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F307",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/ItemTypesAndLevelDefaultsOverGraphQlTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/ItemTypesAndLevelDefaultsOverGraphQlTest.cs"
+},
+"expected": "F391",
+"stimulus": "F390",
+"user_result": "F392"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F396",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/ItemTypesAndLevelDefaultsOverGraphQlTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/ItemTypesAndLevelDefaultsOverGraphQlTest.cs"
+},
+"expected": "F394",
+"stimulus": "F393",
+"user_result": "F395"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F400",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/ItemTypesAndLevelDefaultsOverGraphQlTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/ItemTypesAndLevelDefaultsOverGraphQlTest.cs"
+},
+"expected": "F398",
+"stimulus": "F397",
+"user_result": "F399"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F404",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/ItemTypesAndLevelDefaultsOverGraphQlTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/ItemTypesAndLevelDefaultsOverGraphQlTest.cs"
+},
+"expected": "F402",
+"stimulus": "F401",
+"user_result": "F403"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F408",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/ItemTypesAndLevelDefaultsOverGraphQlTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/ItemTypesAndLevelDefaultsOverGraphQlTest.cs"
+},
+"expected": "F406",
+"stimulus": "F405",
+"user_result": "F407"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F412",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/ItemTypesAndLevelDefaultsOverGraphQlTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/ItemTypesAndLevelDefaultsOverGraphQlTest.cs"
+},
+"expected": "F410",
+"stimulus": "F409",
+"user_result": "F411"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F416",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/ItemTypesAndLevelDefaultsOverGraphQlTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/ItemTypesAndLevelDefaultsOverGraphQlTest.cs"
+},
+"expected": "F414",
+"stimulus": "F413",
+"user_result": "F415"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F307",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/ItemTypesAndLevelDefaultsOverGraphQlTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/ItemTypesAndLevelDefaultsOverGraphQlTest.cs"
+},
+"expected": "F418",
+"stimulus": "F417",
+"user_result": "F419"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F307",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/ItemTypesAndLevelDefaultsOverGraphQlTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/ItemTypesAndLevelDefaultsOverGraphQlTest.cs"
+},
+"expected": "F421",
+"stimulus": "F420",
+"user_result": "F422"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F426",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/ItemTypesAndLevelDefaultsOverGraphQlTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/ItemTypesAndLevelDefaultsOverGraphQlTest.cs"
+},
+"expected": "F424",
+"stimulus": "F423",
+"user_result": "F425"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F429",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/ItemTypesAndLevelDefaultsOverGraphQlTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/ItemTypesAndLevelDefaultsOverGraphQlTest.cs"
+},
+"expected": "F427",
+"stimulus": "F254",
+"user_result": "F428"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F433",
+"test": "Lighthouse.Frontend/src/modules/organisation/itemTypesAndDefaults.test.ts",
+"test_path": "Lighthouse.Frontend/src/modules/organisation/itemTypesAndDefaults.test.ts"
+},
+"expected": "F431",
+"stimulus": "F430",
+"user_result": "F432"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F307",
+"test": "Lighthouse.Frontend/src/modules/organisation/itemTypesAndDefaults.test.ts",
+"test_path": "Lighthouse.Frontend/src/modules/organisation/itemTypesAndDefaults.test.ts"
+},
+"expected": "F435",
+"stimulus": "F434",
+"user_result": "F436"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F440",
+"test": "Lighthouse.Frontend/src/modules/organisation/itemTypesAndDefaults.test.ts",
+"test_path": "Lighthouse.Frontend/src/modules/organisation/itemTypesAndDefaults.test.ts"
+},
+"expected": "F438",
+"stimulus": "F437",
+"user_result": "F439"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F307",
+"test": "Lighthouse.Frontend/src/modules/organisation/itemTypesAndDefaults.test.ts",
+"test_path": "Lighthouse.Frontend/src/modules/organisation/itemTypesAndDefaults.test.ts"
+},
+"expected": "F442",
+"stimulus": "F441",
+"user_result": "F443"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F307",
+"test": "Lighthouse.Frontend/src/modules/organisation/itemTypesAndDefaults.test.ts",
+"test_path": "Lighthouse.Frontend/src/modules/organisation/itemTypesAndDefaults.test.ts"
+},
+"expected": "F445",
+"stimulus": "F444",
+"user_result": "F446"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F450",
+"test": "Lighthouse.Frontend/src/pages/Settings/Organization/RemoveItemTypeDialog.couldNotLoad.test.tsx",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/RemoveItemTypeDialog.couldNotLoad.test.tsx"
+},
+"expected": "F448",
+"stimulus": "F447",
+"user_result": "F449"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F454",
+"test": "Lighthouse.Frontend/src/modules/organisation/itemTypesAndDefaults.test.ts",
+"test_path": "Lighthouse.Frontend/src/modules/organisation/itemTypesAndDefaults.test.ts"
+},
+"expected": "F452",
+"stimulus": "F451",
+"user_result": "F453"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F307",
+"test": "Lighthouse.Frontend/src/modules/organisation/itemTypesAndDefaults.test.ts",
+"test_path": "Lighthouse.Frontend/src/modules/organisation/itemTypesAndDefaults.test.ts"
+},
+"expected": "F456",
+"stimulus": "F455",
+"user_result": "F457"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F307",
+"test": "Lighthouse.Frontend/src/modules/organisation/itemTypesAndDefaults.test.ts",
+"test_path": "Lighthouse.Frontend/src/modules/organisation/itemTypesAndDefaults.test.ts"
+},
+"expected": "F459",
+"stimulus": "F458",
+"user_result": "F460"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "architect",
+"reason": "F464"
+},
+"expected": "F462",
+"stimulus": "F461",
+"user_result": "F463"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T7"
+],
+"still_passes_if": "F468",
+"test": "Lighthouse.Frontend/src/layerBoundaries.enforcement.test.ts",
+"test_path": "Lighthouse.Frontend/src/layerBoundaries.enforcement.test.ts"
+},
+"expected": "F466",
+"stimulus": "F465",
+"user_result": "F467"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T8"
+],
+"still_passes_if": "F471",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupModuleBoundariesArchUnitTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F470",
+"stimulus": "F469",
+"user_result": "F467"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T9"
+],
+"still_passes_if": "F475",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs"
+},
+"expected": "F473",
+"stimulus": "F472",
+"user_result": "F474"
+}
 ]
 },
 "counters": {
@@ -825,7 +1199,7 @@
 "C": 1,
 "D": 15,
 "E": 16,
-"F": 381,
+"F": 475,
 "K": 5,
 "P": 9,
 "S": 5,
@@ -8308,16 +8682,110 @@
 "F38": "OrganisationSetup stores",
 "F380": "the fields are not built yet; the level rows see that",
 "F381": "Byte for byte equal, every field says how it checks access, no Team or Portfolio named",
+"F382": "Someone signed in without a role asks for the mapping of a filled connection on three levels and of an untouched connection of each tracker",
+"F383": "The same types, unit counts, versions, offered settings and defaults as the REST answer, and whether the tracker uses item types",
+"F384": "Everybody sees how a connection is mapped",
+"F385": "the order of the offered settings differs",
+"F386": "The mapping, or the units that read a type, are asked for a connection that does not exist",
+"F387": "An error with the code for not found",
+"F388": "The page does not show an empty mapping for a deleted connection",
+"F389": "a missing level is answered as an ordinary error with another text",
 "F39": "Licensing Contracts ILicenseService",
+"F390": "Someone signed in without a role asks which types each tracker proposes",
+"F391": "The same levels and types as the REST answer for every tracker",
+"F392": "A new connection starts with the types the tracker knows",
+"F393": "Someone without the right asks who reads a type and tries each of the four changes, on an existing connection and on a missing one",
+"F394": "Not allowed every time, and nothing stored",
+"F395": "Only a System Admin changes a mapping, and nobody learns which connections exist",
+"F396": "the right is asked after a lookup that changes nothing and leaks nothing",
+"F397": "A System Admin adds a type, asks who reads another one, and removes that one for the unit named",
+"F398": "The added type is listed, the removed one is gone, the unit is named with level, number and name and no longer reads the type",
+"F399": "The admin knows who stops reading before it happens",
 "F4": "Changing words, the calendar and level names needs a System Admin and Premium, as today. A refusal says which of the two is missing",
 "F40": "GraphQl adapter -> OrganisationSetup Application -> Domain and Contracts; module operations -> askGraphQl; screens and hooks -> ApiServiceContext port -> module",
+"F400": "the page is not told to read the mapping again",
+"F401": "Types are chosen for a new connection, then chosen again",
+"F402": "The first choice is stored, the second is refused as changed meanwhile",
+"F403": "Types an admin stored are never replaced by a second start",
+"F404": "a blank type in the start list is refused with other words",
+"F405": "A type is added or removed on a missing connection, a missing level, without a name, twice, where it is not listed, on a connection to cards, above the reach of the tracker, with an older version, or with other units than the ones found",
+"F406": "Each is refused with its reason and today's sentence, without the REST address, and nothing is stored",
+"F407": "The admin reads what to do, and a change by someone else is never overwritten",
+"F408": "a refusal nobody named in this row changes its words",
+"F409": "A System Admin saves defaults that leave some settings out and send others empty, and saves the first defaults of an untouched level",
 "F41": "A caller lacks the right",
+"F410": "Left-out settings stay, empty ones are cleared, the estimation keeps its four parts",
+"F411": "Editing one setting never loses another",
+"F412": "the units that follow are told twice",
+"F413": "A System Admin changes the parent sources and chooses to update now or only to save",
+"F414": "The units that follow are told to update only when that was chosen",
+"F415": "The admin decides when units update",
+"F416": "which units are told is wrong; the service tests cover that",
+"F417": "Three defaults are sent together and none of them can be kept",
+"F418": "One refusal with the same three sentences as the REST answer, and nothing stored",
+"F419": "The admin corrects all reasons at once",
 "F42": "GraphQL error not allowed, before anything is looked up",
+"F420": "Defaults are saved on an older version, without the version, on a missing connection and on a missing level",
+"F421": "Changed meanwhile for the first two, not found for the others, and nothing stored",
+"F422": "Nobody overwrites a newer default",
+"F423": "The published schema is read",
+"F424": "The defaults of a connection speak of leaf and non-leaf units; the old word is gone",
+"F425": "One word for one thing",
+"F426": "the order of the names changes",
+"F427": "The seven replaced addresses are still there and marked deprecated; the addresses for copying are not part of this row",
+"F428": "Script writers learn what is going while their scripts still work",
+"F429": "a copying address is marked too early",
 "F43": "Premium is missing for a change that needs it",
+"F430": "An admin opens the mapping of a connection in Settings",
+"F431": "Types per level, only the settings each level offers, write-back only where a level writes back; asked over GraphQL only, kept under the same key for the same time",
+"F432": "The screen looks as before",
+"F433": "the mapping is asked once more than needed",
+"F434": "The mapping cannot be read, then can",
+"F435": "The failure line, then the types after Try again",
+"F436": "The page never looks as if nothing were mapped",
+"F437": "The server says a connection named Jira uses no item types, and one named Linear does",
+"F438": "Nothing to map for the first, the types for the second",
+"F439": "The screen follows the server, not the name of the tracker",
 "F44": "Payload refusal with reason NOT_PREMIUM and nothing stored",
+"F440": "the wizard still decides its step by the name",
+"F441": "An admin adds a type; the change is accepted or refused",
+"F442": "The level, the type and the version are sent; a refusal keeps the dialog open with the could-not-save line; the mapping is read again either way",
+"F443": "The next change is decided on what is stored now",
+"F444": "An admin removes a type after seeing who reads it; the removal is accepted or refused",
+"F445": "Exactly the units shown are confirmed; a refused removal says could not save and asks again who reads the type; the mapping is read again either way",
+"F446": "Nobody stops reading a type unseen",
+"F447": "The units that read a type cannot be loaded, then can",
+"F448": "A line that they could not be loaded in the level's own word, with Retry; Remove stays off until the units are shown; no could-not-save line",
+"F449": "The admin knows nothing was saved or tried, and can go on",
 "F45": "Someone else changed a mapping or the levels in between",
+"F450": "Retry shows no spinner while it loads",
+"F451": "An admin saves the parent sources, the estimation or a dependency field left empty",
+"F452": "Only that setting is sent, with the version it was read at and the answer to the update question; the mapping is read again",
+"F453": "Other settings of the level stay",
+"F454": "an unchanged save is sent although nothing changed",
+"F455": "A default is refused because someone changed it, or because it cannot be kept",
+"F456": "The reason is shown at that setting and the edit stays open; the first has the page's own sentence, the second the server's",
+"F457": "The admin sees where to correct what",
+"F458": "An admin creates a connection and drops one proposed type; storing the types is accepted or refused",
+"F459": "The proposal for that tracker is shown; the chosen types are stored after the connection exists; a refusal is shown and the wizard does not finish",
 "F46": "Payload refusal with the changed-meanwhile reason and sentence",
+"F460": "A new connection starts with the chosen types",
+"F461": "The wizard that creates a connection decides whether to show the step with the item types",
+"F462": "It follows what the server says about the tracker, not its name",
+"F463": "The step appears for the trackers that use item types",
+"F464": "The design gives no answer about a tracker before a connection exists, and the server counts CSV among the trackers with item types, so following it would add a step for CSV that the user does not have today",
+"F465": "The imports of all frontend code are read",
+"F466": "Code outside a module imports only its entry file, and components and hooks import no module",
+"F467": "Later changes stay in one place",
+"F468": "a screen still asks REST; the screen rows of this slice see that",
+"F469": "The dependencies of the set-up module are read",
 "F47": "A read cannot be answered",
+"F470": "The module keeps its boundaries",
+"F471": "a field answers wrong values; the other rows of this slice see that",
+"F472": "The committed schema and the schema the code builds are compared",
+"F473": "They are the same, every field says how it checks access, and no name speaks of Teams or Portfolios",
+"F474": "The app asks for what the server answers, on any level",
+"F475": "a field of this slice is missing from both; the other rows of this slice see that",
 "F48": "The screen's could-not-load look with Retry, or built-in words",
 "F49": "The payload of a GraphQL query or mutation: values, or a refusal with reason and sentence",
 "F5": "Blackout days and recurring rules can be read by everyone signed in, and changed under today's rules. Forecasts and charts react as before",
