@@ -31,7 +31,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
     /// <summary>
     /// Asks the GraphQL schema in process, with no web host: the schema Lighthouse itself builds, the real access rules, the
     /// real report services and a database per scenario. Alex is System Admin and may read every unit; Ines reads only what
-    /// a scenario gives her. It is nine in the morning of Friday 2 Oct 2026 in Zurich.
+    /// a scenario gives her. It is nine in the morning of Friday 2 Oct 2026 in Zurich. The scenarios share one built schema,
+    /// and each hands it its own services with every request.
     /// </summary>
     public abstract class GraphQlAtThePortTest
     {
@@ -55,17 +56,20 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
 
         private ServicePortHarness? harness;
 
-        // The schema runs in a container of its own, built from the same registrations over the same database: what holds the
-        // schema can only be disposed asynchronously, and the harness disposes its container synchronously.
-        private ServiceProvider? whereTheSchemaRuns;
+        // A request finds its services in a container of its own, built from the same registrations over the same database:
+        // what holds GraphQL can only be disposed asynchronously, and the harness disposes its container synchronously.
+        private ServiceProvider? theServicesOfARequest;
+
+        // Only a scenario that adds to the schema builds one, in that container; the others ask the shared one.
+        private bool addsToTheSchema;
 
         [TearDown]
         public async Task RemoveTheScenariosDatabase()
         {
-            if (whereTheSchemaRuns is not null)
+            if (theServicesOfARequest is not null)
             {
-                await whereTheSchemaRuns.DisposeAsync();
-                whereTheSchemaRuns = null;
+                await theServicesOfARequest.DisposeAsync();
+                theServicesOfARequest = null;
             }
 
             harness?.Dispose();
@@ -160,8 +164,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
         /// <summary>The whole answer as text, written the way the address writes it. Each request gets a scope of its own.</summary>
         protected async Task<string> WhenAsked(ClaimsPrincipal who, string query, IReadOnlyDictionary<string, object?>? variables = null)
         {
-            await using var scope = whereTheSchemaRuns!.CreateAsyncScope();
-            var executor = await scope.ServiceProvider.GetRequiredService<IRequestExecutorProvider>().GetExecutorAsync();
+            await using var scope = theServicesOfARequest!.CreateAsyncScope();
+            var executor = addsToTheSchema
+                ? await scope.ServiceProvider.GetRequiredService<IRequestExecutorProvider>().GetExecutorAsync()
+                : await TheSchemaLighthouseBuilds.AskedWithTheLog(scope.ServiceProvider.GetRequiredService<ILoggerFactory>());
             var request = OperationRequestBuilder.New().SetDocument(query).SetUser(who).SetServices(scope.ServiceProvider);
             if (variables is not null)
             {
@@ -248,7 +254,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
 
                 var schema = Program.AddGraphQlSchema(services);
                 moreSchema?.Invoke(schema);
-                whereTheSchemaRuns = services.BuildServiceProvider();
+                addsToTheSchema = moreSchema is not null;
+                theServicesOfARequest = services.BuildServiceProvider();
             });
 
         protected async Task Seed(Action<LighthouseAppContext> add)
