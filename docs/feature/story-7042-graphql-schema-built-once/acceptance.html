@@ -156,7 +156,196 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Two cases that add nothing are alive at the same time and each asks for the reports of its unit
+</code></pre>
+
+<pre><code>Both are answered, and no schema is built from the services of either case
+</code></pre>
+
+<pre><code>A developer&#x27;s test case no longer pays for building the schema
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CasesShareOneGraphQlSchemaTest.cs</p>
+
+<p>Cases_alive_at_the_same_time_are_answered_without_a_schema_built_from_their_own_services</p>
+
+<pre><code>Each case builds a schema from services other than its own; the measured time per case shows that
+</code></pre>
+
+<h6>Obligations</h6>
+
 <p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Two tests read the schema without adding to it
+</code></pre>
+
+<pre><code>Both are handed the same schema
+</code></pre>
+
+<pre><code>Readers of the schema use the one built schema
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CasesShareOneGraphQlSchemaTest.cs</p>
+
+<p>Tests_that_only_read_the_schema_are_handed_the_same_one</p>
+
+<pre><code>Readers share a schema that the asking cases do not use
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<pre><code>Three cases alive together ask in turn; one has a stand-in that answers nothing to list
+</code></pre>
+
+<pre><code>Each is answered from its own database, and only the case with the stand-in gets it
+</code></pre>
+
+<pre><code>Data and stand-ins never carry from one case to another
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CasesShareOneGraphQlSchemaTest.cs</p>
+
+<p>Each_case_is_answered_from_its_own_database_and_its_own_stand_ins</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>One case adds a field and asks it, then a case that added nothing asks the same
+</code></pre>
+
+<pre><code>The first is answered; the second is told the field does not exist
+</code></pre>
+
+<pre><code>A case gets its addition and no other case sees it
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CasesShareOneGraphQlSchemaTest.cs</p>
+
+<p>A_field_one_case_added_is_unknown_to_the_other</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Two cases are inside their request at the same time and both fail unexpectedly
+</code></pre>
+
+<pre><code>Each log holds its own error and not the other&#x27;s
+</code></pre>
+
+<pre><code>A developer reads only the errors of the failing case
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CasesShareOneGraphQlSchemaTest.cs</p>
+
+<p>An_unexpected_error_is_in_the_log_of_the_case_it_happened_in_only</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>The compiled product is read for the services it hands the schema
+</code></pre>
+
+<pre><code>Only the log is handed over
+</code></pre>
+
+<pre><code>A new service handed to the schema is noticed before a case silently gets a shared one
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/TheSchemaIsHandedOnlyTheLogTest.cs</p>
+
+<p>The_schema_is_handed_no_service_but_the_log</p>
+
+<pre><code>The product hands a service to the schema by another means than the one that is read
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The tests are listed by name before and after the change
+</code></pre>
+
+<pre><code>No test is gone or weakened and no product file changed
+</code></pre>
+
+<pre><code>The same tests protect the product as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>No port observes the list of tests or the diff; it is compared at delivery
+</code></pre>
+
+<p>root</p>
 
 <h2>Expectations</h2>
 

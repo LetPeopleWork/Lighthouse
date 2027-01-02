@@ -1,7 +1,106 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F40",
+"test": "Cases_alive_at_the_same_time_are_answered_without_a_schema_built_from_their_own_services",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CasesShareOneGraphQlSchemaTest.cs"
+},
+"expected": "F38",
+"stimulus": "F37",
+"user_result": "F39"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F44",
+"test": "Tests_that_only_read_the_schema_are_handed_the_same_one",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CasesShareOneGraphQlSchemaTest.cs"
+},
+"expected": "F42",
+"stimulus": "F41",
+"user_result": "F43"
+},
+{
+"covers": [
+"P2",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Each_case_is_answered_from_its_own_database_and_its_own_stand_ins",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CasesShareOneGraphQlSchemaTest.cs"
+},
+"expected": "F46",
+"stimulus": "F45",
+"user_result": "F47"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_field_one_case_added_is_unknown_to_the_other",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CasesShareOneGraphQlSchemaTest.cs"
+},
+"expected": "F49",
+"stimulus": "F48",
+"user_result": "F50"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "An_unexpected_error_is_in_the_log_of_the_case_it_happened_in_only",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CasesShareOneGraphQlSchemaTest.cs"
+},
+"expected": "F52",
+"stimulus": "F51",
+"user_result": "F53"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F57",
+"test": "The_schema_is_handed_no_service_but_the_log",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/TheSchemaIsHandedOnlyTheLogTest.cs"
+},
+"expected": "F55",
+"stimulus": "F54",
+"user_result": "F56"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "root",
+"reason": "F61"
+},
+"expected": "F59",
+"stimulus": "F58",
+"user_result": "F60"
+}
+]
+},
 "counters": {
 "E": 6,
-"F": 36,
+"F": 61,
 "P": 6,
 "S": 1
 },
@@ -182,9 +281,34 @@
 "F34": "Name comparison shows presence, not whether an assertion inside a test body was weakened, and it does not show source diffs.",
 "F35": "The schema is given no service of a test case except its log, and a check fails when that changes.",
 "F36": "Shows only whether the check passes or fails in the runs made; it cannot show that the check covers every service or that no unrun path breaks it.",
+"F37": "Two cases that add nothing are alive at the same time and each asks for the reports of its unit",
+"F38": "Both are answered, and no schema is built from the services of either case",
+"F39": "A developer's test case no longer pays for building the schema",
 "F4": "Each case has a database, services and a log of its own; nothing carries over from one case to another, in any order and with classes running in parallel",
+"F40": "Each case builds a schema from services other than its own; the measured time per case shows that",
+"F41": "Two tests read the schema without adding to it",
+"F42": "Both are handed the same schema",
+"F43": "Readers of the schema use the one built schema",
+"F44": "Readers share a schema that the asking cases do not use",
+"F45": "Three cases alive together ask in turn; one has a stand-in that answers nothing to list",
+"F46": "Each is answered from its own database, and only the case with the stand-in gets it",
+"F47": "Data and stand-ins never carry from one case to another",
+"F48": "One case adds a field and asks it, then a case that added nothing asks the same",
+"F49": "The first is answered; the second is told the field does not exist",
 "F5": "A case that puts a stand-in in place of a service gets that stand-in, and no other case does",
+"F50": "A case gets its addition and no other case sees it",
+"F51": "Two cases are inside their request at the same time and both fail unexpectedly",
+"F52": "Each log holds its own error and not the other's",
+"F53": "A developer reads only the errors of the failing case",
+"F54": "The compiled product is read for the services it hands the schema",
+"F55": "Only the log is handed over",
+"F56": "A new service handed to the schema is noticed before a case silently gets a shared one",
+"F57": "The product hands a service to the schema by another means than the one that is read",
+"F58": "The tests are listed by name before and after the change",
+"F59": "No test is gone or weakened and no product file changed",
 "F6": "A case that adds to the schema gets its addition, and no other case sees it",
+"F60": "The same tests protect the product as before",
+"F61": "No port observes the list of tests or the diff; it is compared at delivery",
 "F7": "The same tests, by name, run before and after, none is removed or weakened, and no product code changes",
 "F8": "The schema is handed no service of a case except the log, and a check fails when that changes",
 "F9": "The in-process GraphQL tests share one built schema, and each case still has its own database, services, stand-ins, added fields and log"
